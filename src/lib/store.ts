@@ -35,6 +35,8 @@ export interface State {
   qIdx: number;
   /** Set when a question was opened from the interim result, the result or the overview; "Weiter" returns there. */
   returnTo: 'interim' | 'result' | 'overview' | null;
+  /** R2-14/R2-15: answering only the open questions; "Weiter" skips answered ones and returns to `returnTo` after the last. */
+  openRun?: boolean;
   /** One-off notice, e.g. "Wir haben … in Ihren Einstellungen abgewählt." (ST3). */
   notice: string | null;
   tasks: Record<string, TaskMeta>;
@@ -310,6 +312,9 @@ export function go(target: Screen, extra: Partial<State> = {}) {
     extra = { ...extra, qIdx: first >= 0 ? first : Math.min(state.qIdx, Math.max(0, list.length - 1)) };
   }
   if (screen !== 'deep' && extra.returnTo === undefined) extra = { ...extra, returnTo: null };
+  if (screen !== 'deep' && extra.openRun === undefined) extra = { ...extra, openRun: false };
+  // R2-15: the change notice shows on the overview and the first question after it only.
+  if (state.screen === 'deep' && extra.notice === undefined) extra = { ...extra, notice: null };
   write(touch({ screen, resumeTo, ...extra }));
   scheduleAssessmentSave();
   remote.track(screen === 'saved' ? 'save' : 'stage_view', state.remoteId, { stage: TRACK_STAGE[screen], profile: profileOf(state.ctx) });
@@ -320,6 +325,18 @@ export function go(target: Screen, extra: Partial<State> = {}) {
   }
 }
 
+/**
+ * R2-14/R2-15: answer the open questions only. Starts at the first question
+ * without a response; "Weiter" moves to the next open one and, after the
+ * last, back to the result.
+ */
+export function answerOpenQuestions() {
+  const list = deepList(state.ctx, state.answers);
+  const first = firstOpenIndex(list, state.answers);
+  if (first < 0) { go('result'); return; }
+  go('deep', { qIdx: first, returnTo: 'result', openRun: true });
+}
+
 /** Opens one question, remembering where to return. */
 export function openQuestion(id: string, returnTo: State['returnTo']) {
   const list = deepList(state.ctx, state.answers);
@@ -328,7 +345,7 @@ export function openQuestion(id: string, returnTo: State['returnTo']) {
 }
 
 export function setPosition(qIdx: number) {
-  write(touch({ qIdx }));
+  write(touch({ qIdx, notice: null }));
   scheduleAssessmentSave();
   try {
     window.scrollTo({ top: 0, behavior: 'smooth' });

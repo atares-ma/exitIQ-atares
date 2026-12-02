@@ -20,9 +20,10 @@ export interface CardData {
   answered: number;
   total: number;
   /**
-   * Answered questions from which the value appears when the open questions
-   * are answered in the order offered (the 80 % rule applies to weights, so
-   * this is the count for the guided path). Null when not reachable.
+   * R2-16: "Der Wert erscheint nach rund N beantworteten Fragen", N = 80 % of
+   * the card's questions, rounded up. Approximate by design: the 80 % rule
+   * applies to weights. Null when the card has a value or only waits for a
+   * contradiction to be resolved.
    */
   valueFrom: number | null;
   /** Open questions in this card, in chapter order. */
@@ -41,19 +42,8 @@ export function cardData(d: DimensionResult, score: ScoreResult, ctx: Assessment
   const given = (id: string) => isKnown(answers[id]); // a contradicting answer is still an answer the user gave
   const answered = shown.filter((q) => given(q.id)).length;
 
-  let valueFrom: number | null = null;
-  if (d.displayIndex == null) {
-    let cov = d.coverage + d.contradictedCoverage;
-    let n = answered;
-    if (cov + 1e-9 >= DISPLAY_COVERAGE_MIN) valueFrom = contradictedIds.length ? null : n;
-    else {
-      for (const id of d.openIds) {
-        cov += (score.controls[id]?.effectiveWeight ?? 0) / 100;
-        n++;
-        if (cov + 1e-9 >= DISPLAY_COVERAGE_MIN) { valueFrom = n; break; }
-      }
-    }
-  }
+  const blocked = d.displayIndex == null && contradictedIds.length > 0 && d.coverage + d.contradictedCoverage + 1e-9 >= DISPLAY_COVERAGE_MIN;
+  const valueFrom = d.displayIndex == null && !blocked && shown.length ? Math.ceil(shown.length * DISPLAY_COVERAGE_MIN - 1e-9) : null;
 
   const areas: AreaLine[] = d.domains.map((m) => {
     const qs = shown.filter((q) => q.domain === m.key);
@@ -67,7 +57,7 @@ export function cardData(d: DimensionResult, score: ScoreResult, ctx: Assessment
 
   return {
     answered, total: shown.length, valueFrom, openIds: d.openIds, contradictedIds,
-    blockedByContradiction: d.displayIndex == null && contradictedIds.length > 0 && d.coverage + d.contradictedCoverage + 1e-9 >= DISPLAY_COVERAGE_MIN,
+    blockedByContradiction: blocked,
     areas,
   };
 }

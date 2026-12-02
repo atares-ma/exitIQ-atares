@@ -164,6 +164,16 @@ export function activeModules(routes: RouteMap): RouteCode[] {
   return (Object.keys(routes) as RouteCode[]).filter((k) => k !== 'CORE' && routes[k]);
 }
 
+/**
+ * R2-19: perspective owner or family, not "Teil des Unternehmens", with the
+ * topic "Leistungen oder Immobilie des Eigentümers": separation asks only Q46
+ * and Q49, both in owner wording. Konzern, PE, VC and "Teil" keep all six.
+ */
+export const ownerSharedServices = (ctx: AssessmentContext) => profileOf(ctx) === 'OWNER' && !isPart(ctx) && activeTopics(ctx).includes('shared_services');
+const OWNER_SHARED_SKIPPED = new Set(['Q44', 'Q47', 'Q45', 'Q48']);
+/** Owner wording of Q46 and Q49 (R2-19, R2-25): perspective owner or family, not "Teil". */
+const ownerWording = (ctx: AssessmentContext) => profileOf(ctx) === 'OWNER' && !isPart(ctx);
+
 // ── automatic answers (RO4, RO5) ─────────────────────────────────────────────
 
 /** Q09 = 100 without asking: largest customer under 10 %, not for Konzern or "Teil" (J8). */
@@ -192,8 +202,11 @@ export function isAutoAnswered(id: string, ctx: AssessmentContext): boolean {
 export function scopeQuestions(ctx: AssessmentContext, answers: AnswerMap): QuestionDef[] {
   const routes = resolveRoutes(ctx);
   const part = isPart(ctx);
+  const ownerShared = ownerSharedServices(ctx);
   return CHAPTERS.flatMap((ch) => ch.ids.map((id) => QUESTION_BY_ID[id])).filter((q) => {
     if (!routes[q.route]) return false;
+    // R2-19: for owners the specialist topic only asks Q46 and Q49 (owner wording).
+    if (ownerShared && OWNER_SHARED_SKIPPED.has(q.id)) return false;
     if (q.id === 'Q21' && part) return false;
     if (q.id === 'Q34' && part) return answers.Q53?.status === 'not_applicable' && !answers.Q53.inactiveSince;
     return true;
@@ -233,7 +246,9 @@ export const q07Growth = (ctx: AssessmentContext) =>
 export function questionText(q: QuestionDef, ctx: AssessmentContext, answers: AnswerMap = {}): QuestionText {
   const b = q.base;
   const [a0, a50, a100] = b.anchors;
-  const T = (question: string, anchors: [string, string, string] = b.anchors): QuestionText => ({ question, anchors });
+  // The Erläuterung belongs to the base wording; a variant with its own question text has none unless given.
+  const T = (question: string, anchors: [string, string, string] = b.anchors, hint: string | undefined = question === b.question ? b.hint : undefined): QuestionText =>
+    ({ question, anchors, ...(hint ? { hint } : {}) });
   switch (q.id) {
     case 'Q01': {
       const question = isEmployedOrMixed(ctx) ? ex(b.question, 'Mitarbeitende, Ihre Rolle oder der Zeitpunkt', 'Mitarbeitende, die Rolle der Geschäftsführung oder der Zeitpunkt') : b.question;
@@ -278,10 +293,16 @@ export function questionText(q: QuestionDef, ctx: AssessmentContext, answers: An
       if (ctx.managementModel === 'mixed') return T('Was würde ins Stocken geraten, wenn ein zentraler Entscheider vier Wochen nicht da wäre?');
       return T(b.question);
     case 'Q46':
+      if (ownerWording(ctx)) {
+        return T('Ist geklärt, wie Leistungen, die Ihr Unternehmen heute von Ihnen privat oder von einer anderen Ihrer Firmen bezieht, nach dem Verkauf weiterlaufen?',
+          [a0, 'Teilweise: Wir wissen, welche Leistungen betroffen sind, aber nicht für alle gibt es eine Lösung.', 'Ja, für jede dieser Leistungen gibt es eine Lösung.'],
+          'z. B. Immobilie, IT, Buchhaltung oder Einkauf. Eine Lösung kann ein Miet- oder Übergangsvertrag sein, oder das Unternehmen übernimmt die Leistung künftig selbst.');
+      }
       return T(isWhole(ctx) ? ex(b.question, 'vom Konzern oder vom übrigen Unternehmen kommen', 'vom Konzern oder von einer anderen Firma des Eigentümers kommen') : b.question);
     case 'Q21':
       return activeTopics(ctx).includes('acquisitions')
-        ? T(b.question, [a0, 'Abschlüsse und Monatszahlen liegen vor, die Bereinigung um Einmaliges oder die Zahlen der Zukäufe fehlen.', 'Ja, Monatszahlen, Abschlüsse und die Bereinigung um einmalige Erträge und Kosten passen zusammen, auch für die zugekauften Unternehmen.'])
+        ? T('Passen Ihre Monatszahlen der letzten drei Jahre zu Ihren Jahresabschlüssen, auch für die zugekauften Unternehmen?',
+          [a0, 'Teilweise: Die Unterlagen liegen vor, aber nicht alle Abweichungen sind erklärt oder die Zahlen der Zukäufe fehlen.', 'Ja, Monatszahlen und Abschlüsse sind abgestimmt, auch für die zugekauften Unternehmen; Abweichungen sind erklärt.'], b.hint)
         : T(b.question);
     case 'Q45':
       return isWhole(ctx)
@@ -312,6 +333,7 @@ export function questionText(q: QuestionDef, ctx: AssessmentContext, answers: An
     case 'Q48':
       return T(isWhole(ctx) ? ex(b.question, 'der Konzern oder das übrige Unternehmen', 'der Konzern oder eine andere Firma des Eigentümers') : b.question);
     case 'Q49':
+      if (ownerWording(ctx)) return T('Hat ein Steuerberater geprüft, welche Steuerfolgen es hat, wenn Immobilie oder andere Leistungen beim Eigentümer bleiben, z. B. bei einer Betriebsaufspaltung?');
       return T(isWhole(ctx) ? ex(b.question, 'des verkauften Teils', 'des verkauften Unternehmens') : b.question);
     default:
       return T(b.question);

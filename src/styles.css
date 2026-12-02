@@ -930,3 +930,7 @@ select.input option { color: var(--navy); }
 .report-req-note { margin: 0; font-size: 12px; color: var(--grey-4); }
 .report-req-done { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
 .report-req-done p { margin: 0; font-size: 15px; }
+
+/* Runde 2, R2-13 bis R2-27 */
+.q-hint { margin: 0; font-size: 14px; line-height: 1.55; color: rgba(255, 255, 255, 0.7); }
+.unsure-note textarea { resize: vertical; }

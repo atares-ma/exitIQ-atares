@@ -322,19 +322,44 @@ export function eventChannel(event: EventName, search: string | null): string | 
   return event === 'assessment_start' ? takeEntry()?.slice(0, 60) ?? null : null;
 }
 
+const INTERNAL_KEY = 'exitiq-internal';
+
+/**
+ * R2-13: test runs are marked once. The first visit with ?internal stores the
+ * mark in this browser and every later event carries is_internal = true, also
+ * after the app moves to /assessment without the parameter. ?internal=off
+ * removes it again.
+ */
+export function isInternal(search: string | null = typeof location !== 'undefined' ? location.search : null): boolean {
+  const params = search != null ? new URLSearchParams(search) : null;
+  try {
+    if (params?.has('internal')) {
+      const v = (params.get('internal') ?? '').toLowerCase();
+      if (v === 'off' || v === '0' || v === 'false') localStorage.removeItem(INTERNAL_KEY);
+      else localStorage.setItem(INTERNAL_KEY, '1');
+    }
+    return localStorage.getItem(INTERNAL_KEY) === '1';
+  } catch {
+    // Storage blocked: fall back to the current address.
+    return !!params?.has('internal') && !['off', '0', 'false'].includes((params.get('internal') ?? '').toLowerCase());
+  }
+}
+
+if (typeof window !== 'undefined') isInternal();
+
 /** Minimal analytics (section 20): no answer text, tax details or evidence. Best effort, never blocks. */
 export function track(event: EventName, assessmentId: string | null, meta: { stage?: string; profile?: string | null } = {}) {
   if (!remoteAvailable()) return;
   const w = typeof window !== 'undefined' ? window.innerWidth : 1200;
   const device = w < 640 ? 'mobile' : w < 1024 ? 'tablet' : 'desktop';
   const search = typeof location !== 'undefined' ? location.search : null;
-  const params = search != null ? new URLSearchParams(search) : null;
+  const internal = isInternal(search);
   void ensureUser().then((uid) => {
     if (!uid) return;
     // Query builders are lazy: without .then() the request is never sent.
     void supabase.from('analytics_events').insert({
       assessment_id: assessmentId, event, stage: meta.stage?.slice(0, 40) ?? null, broad_context: meta.profile ?? null, device,
-      channel: eventChannel(event, search), is_internal: params?.has('internal') ?? false,
+      channel: eventChannel(event, search), is_internal: internal,
     }).then(() => undefined, () => undefined);
   });
 }

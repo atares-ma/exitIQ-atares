@@ -25,6 +25,8 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: 'Erfolgskennzahlen', text: 'Zahlen, an denen Sie messen, ob eine Maßnahme wirkt, zum Beispiel Umsatz mit einem neuen Produkt.' },
   { term: 'Wiederkaufquote', text: 'Der Anteil der Kunden, die erneut bei Ihnen kaufen oder ihren Vertrag verlängern.' },
   { term: 'Integration', text: 'Die Eingliederung eines gekauften Unternehmens in Ihre Abläufe, Systeme und Organisation.' },
+  { term: 'integriert', text: 'Die Eingliederung eines gekauften Unternehmens in Ihre Abläufe, Systeme und Organisation.' },
+  { term: 'Betriebsaufspaltung', text: 'Die Immobilie gehört Ihnen privat und ist an Ihre Firma vermietet. Endet das mit dem Verkauf, können stille Reserven der Immobilie steuerpflichtig werden.' },
   { term: 'Befugnisse', text: 'Wer was entscheiden und unterschreiben darf, zum Beispiel über Prokura oder Freigabegrenzen.' },
   { term: 'Pensionszusagen', text: 'Zusagen des Unternehmens auf eine Betriebsrente. Käufer ziehen sie meist wie Schulden vom Kaufpreis ab.' },
   { term: 'Betriebsprüfung', text: 'Eine Prüfung des Unternehmens durch das Finanzamt.' },

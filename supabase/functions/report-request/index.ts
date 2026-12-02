@@ -15,6 +15,7 @@ function blankContext() {
     topics: [],
     topicsNone: false,
     uncertainTopics: [],
+    uncertainNote: null,
     seller: null,
     sellerTax: null,
     fundingGapConfirmed: null
@@ -22,7 +23,7 @@ function blankContext() {
 }
 
 // src/model/catalogue.ts
-var CATALOGUE_VERSION = "catalogue-2026.11-v2.0";
+var CATALOGUE_VERSION = "catalogue-2026.12-v2.1";
 var SCORING_VERSION = "scoring-2.0.0";
 var REPORT_VERSION = "report-2.0.0";
 var DIMENSIONS = [
@@ -83,7 +84,7 @@ var ROUTE_LABELS = {
   PRIMARY_CAPITAL: "Wachstumskapital"
 };
 var c = (d, owner, family = null) => ({ default: d, owner, family });
-var t = (question, a0, a50, a100) => ({ question, anchors: [a0, a50, a100] });
+var t = (question, a0, a50, a100, hint) => ({ question, anchors: [a0, a50, a100], ...hint ? { hint } : {} });
 function q(id, domain, localWeight, route, name, statusType, contributors, evidence, base, extra = {}) {
   const chapter = CHAPTERS.findIndex((ch) => ch.ids.includes(id));
   if (chapter < 0) throw new Error(`${id} has no chapter`);
@@ -242,14 +243,15 @@ var QUESTIONS = [
     3,
     "CORE",
     "Dauerhafter Gewinn",
-    "F",
+    "K",
     c("CFO", "Sie"),
     "Datiertes Dokument mit verantwortlicher Person, das den bereinigten, dauerhaften Gewinn herleitet",
     t(
-      "K\xF6nnen Sie erkl\xE4ren, welchen Gewinn Ihr Unternehmen dauerhaft erwirtschaftet, also ohne einmalige Ertr\xE4ge oder Kosten?",
-      "Nein, das haben wir noch nicht hergeleitet.",
-      "Die Treiber kennen wir, eine saubere Herleitung fehlt.",
-      "Ja, hergeleitet und mit bereinigten Zahlen belegt."
+      "Wissen Sie, wie viel Ihr Unternehmen in einem normalen Jahr verdient, also ohne Sondereffekte?",
+      "Nein, das haben wir noch nicht ermittelt.",
+      "Ungef\xE4hr: Wir wissen, welche Sondereffekte es gab, haben sie aber nicht schriftlich aufbereitet.",
+      "Ja, es gibt eine schriftliche \xDCberleitung mit bereinigten Zahlen, z. B. vom Steuerberater.",
+      "Sondereffekte sind z. B. einmalige Verk\xE4ufe, ein Rechtsstreit, private Kosten \xFCber die Firma oder ein Gesch\xE4ftsf\xFChrergehalt, das nicht dem Marktniveau entspricht."
     )
   ),
   q(
@@ -323,14 +325,15 @@ var QUESTIONS = [
     2,
     "CORE",
     "Kundenbindung",
-    "F",
+    "K",
     c("Vertriebsleitung", "Sie"),
     "Auswertung Kundenbindung \xFCber 3 Jahre plus Vertrags\xFCbersicht",
     t(
-      "K\xF6nnen Sie mit Zahlen zeigen, dass Ihre Kunden bleiben und wieder kaufen?",
+      "K\xF6nnen Sie mit Zahlen belegen, wie treu Ihre Kunden sind?",
       "Nein, das werten wir nicht aus.",
       "Teilweise, die Zahlen sind l\xFCckenhaft.",
-      "Ja, mit Zahlen \xFCber mehrere Jahre, z. B. Wiederkaufquote oder Vertragslaufzeiten."
+      "Ja, mit Zahlen \xFCber mehrere Jahre.",
+      "z. B. Anteil Stammkunden am Umsatz, Folgeauftr\xE4ge von Bestandskunden, Verl\xE4ngerungen von Vertr\xE4gen oder wie lange Kunden im Schnitt bei Ihnen bleiben"
     )
   ),
   q(
@@ -503,12 +506,13 @@ var QUESTIONS = [
     "Zahlen der letzten drei Jahre",
     "K",
     c("CFO", "Sie oder Ihr Steuerberater"),
-    "Finanzpaket 3 Jahre (Abschl\xFCsse, Monatszahlen, \xDCberleitung der Bereinigungen) mit verantwortlicher Person",
+    "Abstimmung Monatszahlen zu Jahresabschluss f\xFCr 3 Jahre mit Erkl\xE4rung der Abweichungen; die \xDCberleitung der Bereinigungen liegt bei der Frage \u201EDauerhafter Gewinn\u201C",
     t(
-      "K\xF6nnten Sie einem K\xE4ufer Ihre Zahlen der letzten drei Jahre so vorlegen, dass alles zusammenpasst?",
-      "Nein, Unterlagen fehlen oder passen nicht zusammen.",
-      "Abschl\xFCsse und Monatszahlen liegen vor, die Bereinigung um Einmaliges fehlt.",
-      "Ja, Monatszahlen, Abschl\xFCsse und die Bereinigung um einmalige Ertr\xE4ge und Kosten passen zusammen."
+      "Passen Ihre Monatszahlen der letzten drei Jahre zu Ihren Jahresabschl\xFCssen?",
+      "Nein, Unterlagen fehlen oder die Zahlen weichen ohne Erkl\xE4rung ab.",
+      "Teilweise: Die Unterlagen liegen vor, aber nicht alle Abweichungen sind erkl\xE4rt.",
+      "Ja, Monatszahlen und Abschl\xFCsse sind abgestimmt, Abweichungen sind erkl\xE4rt.",
+      "z. B. ob die Monatsauswertungen (BWA) eines Jahres zum Ergebnis im Jahresabschluss passen. Abweichungen durch Abschlussbuchungen sind normal, sollten aber erkl\xE4rbar sein."
     )
   ),
   q(
@@ -646,15 +650,16 @@ var QUESTIONS = [
     "T2",
     2,
     "CORE",
-    "Offene Steuerthemen",
+    "Steuerliche Risiken",
     "K",
     c("Steuerberater / CFO", "Sie oder Ihr Steuerberater"),
-    "Liste steuerlicher Themen seit der letzten Betriebspr\xFCfung mit Bewertung und Verantwortlichen",
+    "Liste steuerlicher Risiken seit der letzten Betriebspr\xFCfung mit Bewertung und Verantwortlichen",
     t(
-      "Haben Sie pr\xFCfen lassen, ob es offene Steuerthemen gibt, die ein K\xE4ufer finden k\xF6nnte?",
-      "Nein, das haben wir nicht gepr\xFCft.",
-      "Teilweise, z. B. bei der letzten Betriebspr\xFCfung; seither nicht systematisch.",
-      "Ja, gepr\xFCft; Themen sind bewertet und zugeordnet, oder es gibt keine."
+      "Haben Sie mit Blick auf einen Verkauf pr\xFCfen lassen, ob es steuerliche Risiken gibt, die ein K\xE4ufer finden k\xF6nnte?",
+      "Nein, das haben wir nicht gezielt gepr\xFCft.",
+      "Teilweise, z. B. bei der letzten Betriebspr\xFCfung, seither aber nicht systematisch.",
+      "Ja, gezielt gepr\xFCft: Es gibt keine offenen Risiken, oder sie sind bewertet und dokumentiert.",
+      "z. B. private Kosten \xFCber die Firma, Gesch\xE4ftsf\xFChrergehalt, Umsatzsteuer oder Folgen fr\xFCherer Umstrukturierungen. Die laufende Steuererkl\xE4rung durch Ihren Steuerberater z\xE4hlt nicht als Pr\xFCfung."
     )
   ),
   q(
@@ -1060,6 +1065,9 @@ function resolveRoutes(ctx) {
 function activeModules(routes) {
   return Object.keys(routes).filter((k) => k !== "CORE" && routes[k]);
 }
+var ownerSharedServices = (ctx) => profileOf(ctx) === "OWNER" && !isPart(ctx) && activeTopics(ctx).includes("shared_services");
+var OWNER_SHARED_SKIPPED = /* @__PURE__ */ new Set(["Q44", "Q47", "Q45", "Q48"]);
+var ownerWording = (ctx) => profileOf(ctx) === "OWNER" && !isPart(ctx);
 var q09Auto = (ctx) => ctx.company.largestCustomer === "u10" && !hasCorporate(ctx) && !isPart(ctx);
 function q26Auto(ctx) {
   if (ctx.seller === "individuals_domestic") return "individuals";
@@ -1072,8 +1080,10 @@ function isAutoAnswered(id, ctx) {
 function scopeQuestions(ctx, answers) {
   const routes = resolveRoutes(ctx);
   const part = isPart(ctx);
+  const ownerShared = ownerSharedServices(ctx);
   return CHAPTERS.flatMap((ch) => ch.ids.map((id) => QUESTION_BY_ID[id])).filter((q2) => {
     if (!routes[q2.route]) return false;
+    if (ownerShared && OWNER_SHARED_SKIPPED.has(q2.id)) return false;
     if (q2.id === "Q21" && part) return false;
     if (q2.id === "Q34" && part) return answers.Q53?.status === "not_applicable" && !answers.Q53.inactiveSince;
     return true;
@@ -1100,7 +1110,7 @@ var q07Growth = (ctx) => ctx.company.earnings === "growth_loss" || ctx.company.e
 function questionText(q2, ctx, answers = {}) {
   const b = q2.base;
   const [a0, a50, a100] = b.anchors;
-  const T = (question, anchors = b.anchors) => ({ question, anchors });
+  const T = (question, anchors = b.anchors, hint = question === b.question ? b.hint : void 0) => ({ question, anchors, ...hint ? { hint } : {} });
   switch (q2.id) {
     case "Q01": {
       const question = isEmployedOrMixed(ctx) ? ex(b.question, "Mitarbeitende, Ihre Rolle oder der Zeitpunkt", "Mitarbeitende, die Rolle der Gesch\xE4ftsf\xFChrung oder der Zeitpunkt") : b.question;
@@ -1141,9 +1151,20 @@ function questionText(q2, ctx, answers = {}) {
       if (ctx.managementModel === "mixed") return T("Was w\xFCrde ins Stocken geraten, wenn ein zentraler Entscheider vier Wochen nicht da w\xE4re?");
       return T(b.question);
     case "Q46":
+      if (ownerWording(ctx)) {
+        return T(
+          "Ist gekl\xE4rt, wie Leistungen, die Ihr Unternehmen heute von Ihnen privat oder von einer anderen Ihrer Firmen bezieht, nach dem Verkauf weiterlaufen?",
+          [a0, "Teilweise: Wir wissen, welche Leistungen betroffen sind, aber nicht f\xFCr alle gibt es eine L\xF6sung.", "Ja, f\xFCr jede dieser Leistungen gibt es eine L\xF6sung."],
+          "z. B. Immobilie, IT, Buchhaltung oder Einkauf. Eine L\xF6sung kann ein Miet- oder \xDCbergangsvertrag sein, oder das Unternehmen \xFCbernimmt die Leistung k\xFCnftig selbst."
+        );
+      }
       return T(isWhole(ctx) ? ex(b.question, "vom Konzern oder vom \xFCbrigen Unternehmen kommen", "vom Konzern oder von einer anderen Firma des Eigent\xFCmers kommen") : b.question);
     case "Q21":
-      return activeTopics(ctx).includes("acquisitions") ? T(b.question, [a0, "Abschl\xFCsse und Monatszahlen liegen vor, die Bereinigung um Einmaliges oder die Zahlen der Zuk\xE4ufe fehlen.", "Ja, Monatszahlen, Abschl\xFCsse und die Bereinigung um einmalige Ertr\xE4ge und Kosten passen zusammen, auch f\xFCr die zugekauften Unternehmen."]) : T(b.question);
+      return activeTopics(ctx).includes("acquisitions") ? T(
+        "Passen Ihre Monatszahlen der letzten drei Jahre zu Ihren Jahresabschl\xFCssen, auch f\xFCr die zugekauften Unternehmen?",
+        [a0, "Teilweise: Die Unterlagen liegen vor, aber nicht alle Abweichungen sind erkl\xE4rt oder die Zahlen der Zuk\xE4ufe fehlen.", "Ja, Monatszahlen und Abschl\xFCsse sind abgestimmt, auch f\xFCr die zugekauften Unternehmen; Abweichungen sind erkl\xE4rt."],
+        b.hint
+      ) : T(b.question);
     case "Q45":
       return isWhole(ctx) ? T("K\xF6nnen Sie die Zahlen des verkauften Unternehmens so zeigen, als w\xE4re es schon eigenst\xE4ndig?", ["Nein, eigene Zahlen f\xFCr das Unternehmen gibt es nicht.", a50, a100]) : T(b.question);
     case "Q22": {
@@ -1169,6 +1190,7 @@ function questionText(q2, ctx, answers = {}) {
     case "Q48":
       return T(isWhole(ctx) ? ex(b.question, "der Konzern oder das \xFCbrige Unternehmen", "der Konzern oder eine andere Firma des Eigent\xFCmers") : b.question);
     case "Q49":
+      if (ownerWording(ctx)) return T("Hat ein Steuerberater gepr\xFCft, welche Steuerfolgen es hat, wenn Immobilie oder andere Leistungen beim Eigent\xFCmer bleiben, z. B. bei einer Betriebsaufspaltung?");
       return T(isWhole(ctx) ? ex(b.question, "des verkauften Teils", "des verkauften Unternehmens") : b.question);
     default:
       return T(b.question);
@@ -1564,7 +1586,8 @@ function buildTasks(ctx, answers, score, risks) {
     tasks.push(settingTask("SCOPE", "scope", "Verkaufsumfang festlegen", "Ihr Verkaufsumfang ist noch offen. Verkaufen Sie nur einen Teil, kommen bis zu 7 Fragen hinzu.", timing[1]));
   }
   for (const topic of uncertainTopics(ctx)) {
-    tasks.push(settingTask(`TOPIC:${topic}`, "setting", TOPIC_TASK[topic], `Sie waren unsicher, ob das Thema \u201E${TOPIC_SHORT[topic]}\u201C zutrifft. Bis es gekl\xE4rt ist, bleibt der Wert vorl\xE4ufig.`, timing[1]));
+    const note = ctx.uncertainNote?.trim() ? ` Ihre Notiz: ${ctx.uncertainNote.trim().slice(0, 300)}` : "";
+    tasks.push(settingTask(`TOPIC:${topic}`, "setting", TOPIC_TASK[topic], `Sie waren unsicher, ob das Thema \u201E${TOPIC_SHORT[topic]}\u201C zutrifft. Bis es gekl\xE4rt ist, bleibt der Wert vorl\xE4ufig.${note}`, timing[1]));
   }
   if (sellerUnresolved(ctx)) {
     tasks.push(settingTask("SELLER", "setting", "Kl\xE4ren, wer verkauft und wo die Verk\xE4ufer steuerpflichtig sind", "Bis das gekl\xE4rt ist, bleibt die Transaktionsvorbereitung vorl\xE4ufig.", timing[1]));

@@ -51,12 +51,12 @@ export const HORIZON_OPTIONS: Opt<Horizon>[] = [
 
 /** EI9: specialist topics with their sub-line, in the order of the change list. */
 export const TOPIC_OPTIONS: Opt<Topic>[] = [
-  { value: 'debt', label: 'Kredite, Gesellschafterdarlehen oder Sicherheiten', sub: 'z. B. Bankkredit, Darlehen eines Gesellschafters, Bürgschaft oder Grundschuld' },
-  { value: 'acquisitions', label: 'Ein früherer Zukauf mit laufender Integration', sub: 'Sie haben ein Unternehmen gekauft, und die Eingliederung oder eine Kaufpreiszahlung läuft noch' },
+  { value: 'debt', label: 'Kredite, Gesellschafterdarlehen oder Sicherheiten', sub: 'z. B. Bankkredit, Darlehen eines Gesellschafters, Grundschuld oder Ihre persönliche Bürgschaft' },
+  { value: 'acquisitions', label: 'Zugekauftes Unternehmen, das noch integriert wird', sub: 'Sie haben ein Unternehmen gekauft, und die Eingliederung oder eine Kaufpreiszahlung läuft noch' },
   { value: 'employee_equity', label: 'Beteiligung von Mitarbeitenden oder Management', sub: 'Mitarbeitende oder Geschäftsführer haben Anteile, Optionen oder eine virtuelle Beteiligung' },
-  { value: 'regulated', label: 'Genehmigungen oder Zulassungen', sub: 'Erlaubnisse, ohne die Sie nicht arbeiten dürfen, z. B. Gewerbeerlaubnis oder Zulassung' },
-  { value: 'contingent', label: 'Earn-out oder Rückbeteiligung im Gespräch', sub: 'Ein Teil des Kaufpreises soll später oder erfolgsabhängig fließen, oder Sie bleiben beteiligt' },
-  { value: 'shared_services', label: 'Wir nutzen Leistungen einer anderen Firma des Eigentümers, die nicht mitverkauft wird', sub: 'z. B. IT, Buchhaltung, Büroräume' },
+  { value: 'regulated', label: 'Behördliche Erlaubnis für Ihr Geschäft nötig', sub: 'z. B. Meisterpflicht, Konzession, Kassenzulassung oder BaFin-Lizenz, nicht die normale Gewerbeanmeldung' },
+  { value: 'contingent', label: 'Earn-out oder Rückbeteiligung denkbar', sub: 'Sie können sich vorstellen, dass ein Teil des Kaufpreises später fließt oder Sie beteiligt bleiben' },
+  { value: 'shared_services', label: 'Leistungen oder Immobilie des Eigentümers, die nicht mitverkauft werden', sub: 'Das Unternehmen nutzt etwas, das dem Eigentümer privat oder einer anderen seiner Firmen gehört, z. B. Betriebsimmobilie, IT oder Buchhaltung' },
   { value: 'restructuring', label: 'Frühere Umstrukturierungen', sub: 'z. B. Holding gegründet oder Anteile in eine andere Firma eingebracht, in den letzten sieben Jahren' },
   { value: 'cross_border_ops', label: 'Tätigkeit in mehreren Ländern', sub: 'Standorte, Tochterfirmen oder Mitarbeitende im Ausland' },
 ];

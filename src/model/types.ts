@@ -99,6 +99,8 @@ export interface AssessmentContext {
   topicsNone: boolean;
   /** Topics marked via "Bei einem Punkt bin ich unsicher" (P9). */
   uncertainTopics: Topic[];
+  /** Optional comment on the uncertain topics, max. 300 characters (R2-22). */
+  uncertainNote?: string | null;
   seller: Seller | null;
   sellerTax: SellerTax | null;
   /** Optional, only for perspective ≠ OWNER (EI11, R06). */
@@ -121,6 +123,8 @@ export interface QuestionText {
   question: string;
   /** [0 points, 50 points, 100 points] */
   anchors: [string, string, string];
+  /** Erläuterung: small grey line under the question (R2-23 to R2-27). */
+  hint?: string;
 }
 
 export interface QuestionDef {

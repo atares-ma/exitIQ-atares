@@ -49,7 +49,17 @@ export function Deep() {
     else setAnswer(q.id, { status: 'substantive', points: v });
   };
 
+  // R2-15: in an open-questions run, "Weiter" skips answered questions and returns to the result after the last open one.
+  const nextOpen = s.openRun ? list.findIndex((x, k) => k !== qi && needsVisit(x.q.id, s.answers)) : -1;
   const next = () => {
+    if (s.openRun) {
+      const fresh = deepList(s.ctx, s.answers);
+      const i = fresh.findIndex((x) => x.q.id === q.id);
+      const after = fresh.findIndex((x, k) => k > i && needsVisit(x.q.id, s.answers));
+      const any = after >= 0 ? after : fresh.findIndex((x, k) => k !== i && needsVisit(x.q.id, s.answers));
+      if (any >= 0) setPosition(any); else go(s.returnTo ?? 'result');
+      return;
+    }
     if (s.returnTo) { go(s.returnTo); return; }
     const fresh = deepList(s.ctx, s.answers); // an answer can change the list (Q53 → Q34)
     const i = fresh.findIndex((x) => x.q.id === q.id);
@@ -76,6 +86,7 @@ export function Deep() {
       <section key={q.id} className="q-card fade-up" aria-labelledby="deep-q">
         <div className="q-head">
           <h1 id="deep-q" className="q-title"><Glossed text={text.question} /></h1>
+          {text.hint && <p className="q-hint">{text.hint}</p>}
         </div>
         {a?.requiresReconfirmation && (
           <div className="banner banner-lime">
@@ -98,7 +109,7 @@ export function Deep() {
         <div className="right">
           {!done && <span className="hint">Bitte wählen Sie eine Antwort.</span>}
           <button type="button" className="btn btn-lime" disabled={!done} onClick={next}>
-            {s.returnTo === 'result' ? 'Zurück zum Ergebnis' : s.returnTo === 'interim' ? 'Zurück zum Zwischenergebnis' : s.returnTo === 'overview' ? 'Zurück zur Übersicht' : qi === list.length - 1 ? 'Zum Ergebnis' : 'Weiter'}
+            {s.openRun ? (nextOpen >= 0 ? 'Weiter' : 'Zurück zum Ergebnis') : s.returnTo === 'result' ? 'Zurück zum Ergebnis' : s.returnTo === 'interim' ? 'Zurück zum Zwischenergebnis' : s.returnTo === 'overview' ? 'Zurück zur Übersicht' : qi === list.length - 1 ? 'Zum Ergebnis' : 'Weiter'}
           </button>
         </div>
       </div>

@@ -38,7 +38,7 @@ export function ValueCard({ d, score, returnTo, light = false }: { d: DimensionR
             <i style={{ width: `${c.total ? (c.answered / c.total) * 100 : 0}%` }} />
           </div>
           {c.blockedByContradiction ? <p className="vcard-sub">Wird angezeigt, sobald der Widerspruch geklärt ist.</p>
-            : c.valueFrom != null ? <p className="vcard-sub">Der Wert erscheint ab {c.valueFrom} beantworteten Fragen.</p> : null}
+            : c.valueFrom != null ? <p className="vcard-sub">Der Wert erscheint nach rund {c.valueFrom} beantworteten Fragen.</p> : null}
           {open > 0 && (
             <button type="button" className={`btn btn-sm ${light ? 'btn-navy' : 'btn-lime'} vcard-action no-print`} onClick={() => openQuestion(c.openIds[0], returnTo)}>{openLabel}</button>
           )}

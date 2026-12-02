@@ -118,7 +118,7 @@ describe('VC-finanziert, Wachstum (CFO, gemischt)', () => {
   it('uses the growth wording for Q07 without an earnings answer and the profit wording with it', () => {
     expect(questionText(QUESTION_BY_ID.Q07, ctx).question).toBe('Können Sie zeigen, wie sich Ihr Wachstum in dauerhaften Gewinn übersetzt?');
     const profit = ctxOf({ ...ctx, company: { ...ctx.company, earnings: 'profit' } });
-    expect(questionText(QUESTION_BY_ID.Q07, profit).question).toContain('dauerhaft erwirtschaftet');
+    expect(questionText(QUESTION_BY_ID.Q07, profit).question).toBe('Wissen Sie, wie viel Ihr Unternehmen in einem normalen Jahr verdient, also ohne Sondereffekte?');
   });
 });
 

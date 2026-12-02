@@ -9,7 +9,7 @@
 
 import type { Contributors, DimensionKey, DomainKey, Profile, QuestionDef, QuestionText, RouteCode, StatusType } from './types';
 
-export const CATALOGUE_VERSION = 'catalogue-2026.11-v2.0';
+export const CATALOGUE_VERSION = 'catalogue-2026.12-v2.1';
 export const SCORING_VERSION = 'scoring-2.0.0';
 export const REPORT_VERSION = 'report-2.0.0';
 
@@ -100,7 +100,7 @@ export const DOMAIN_LEAD: Record<DomainKey, { default: string; family: string; o
 };
 
 const c = (d: string, owner: string, family: string | null = null): Contributors => ({ default: d, owner, family });
-const t = (question: string, a0: string, a50: string, a100: string): QuestionText => ({ question, anchors: [a0, a50, a100] });
+const t = (question: string, a0: string, a50: string, a100: string, hint?: string): QuestionText => ({ question, anchors: [a0, a50, a100], ...(hint ? { hint } : {}) });
 
 function q(
   id: string, domain: DomainKey, localWeight: 1 | 2 | 3, route: RouteCode, name: string, statusType: StatusType,
@@ -160,11 +160,12 @@ export const QUESTIONS: QuestionDef[] = [
       'Nein, darüber haben wir nicht gesprochen.', 'Erste Vorstellungen gibt es, wichtige Punkte sind offen.', 'Ja, unsere Vorstellungen und Grenzen für die Verhandlung sind festgehalten.')),
 
   // ── Kapitel 2: Wirtschaftlichkeit und Leistungsversprechen ────────────────
-  q('Q07', 'O1', 3, 'CORE', 'Dauerhafter Gewinn', 'F',
+  q('Q07', 'O1', 3, 'CORE', 'Dauerhafter Gewinn', 'K',
     c('CFO', 'Sie'),
     'Datiertes Dokument mit verantwortlicher Person, das den bereinigten, dauerhaften Gewinn herleitet',
-    t('Können Sie erklären, welchen Gewinn Ihr Unternehmen dauerhaft erwirtschaftet, also ohne einmalige Erträge oder Kosten?',
-      'Nein, das haben wir noch nicht hergeleitet.', 'Die Treiber kennen wir, eine saubere Herleitung fehlt.', 'Ja, hergeleitet und mit bereinigten Zahlen belegt.')),
+    t('Wissen Sie, wie viel Ihr Unternehmen in einem normalen Jahr verdient, also ohne Sondereffekte?',
+      'Nein, das haben wir noch nicht ermittelt.', 'Ungefähr: Wir wissen, welche Sondereffekte es gab, haben sie aber nicht schriftlich aufbereitet.', 'Ja, es gibt eine schriftliche Überleitung mit bereinigten Zahlen, z. B. vom Steuerberater.',
+      'Sondereffekte sind z. B. einmalige Verkäufe, ein Rechtsstreit, private Kosten über die Firma oder ein Geschäftsführergehalt, das nicht dem Marktniveau entspricht.')),
   q('Q08', 'O1', 2, 'CORE', 'Liquiditätsplanung', 'F',
     c('CFO', 'Sie'),
     'Datierte Liquiditätsplanung über 12 Monate mit Szenarien und verantwortlicher Person',
@@ -187,11 +188,12 @@ export const QUESTIONS: QuestionDef[] = [
     'Kundenliste mit Umsatzanteilen und Gegenmaßnahmen',
     t('Wissen Sie, was Sie tun würden, wenn ein großer Kunde wegfällt?',
       'Nein, darüber haben wir noch nicht nachgedacht.', 'Die Auswirkung kennen wir, ein Plan fehlt noch.', 'Ja, Gegenmaßnahmen sind festgehalten, oder kein Kunde bringt über 10 % Umsatz.')),
-  q('Q10', 'O2', 2, 'CORE', 'Kundenbindung', 'F',
+  q('Q10', 'O2', 2, 'CORE', 'Kundenbindung', 'K',
     c('Vertriebsleitung', 'Sie'),
     'Auswertung Kundenbindung über 3 Jahre plus Vertragsübersicht',
-    t('Können Sie mit Zahlen zeigen, dass Ihre Kunden bleiben und wieder kaufen?',
-      'Nein, das werten wir nicht aus.', 'Teilweise, die Zahlen sind lückenhaft.', 'Ja, mit Zahlen über mehrere Jahre, z. B. Wiederkaufquote oder Vertragslaufzeiten.')),
+    t('Können Sie mit Zahlen belegen, wie treu Ihre Kunden sind?',
+      'Nein, das werten wir nicht aus.', 'Teilweise, die Zahlen sind lückenhaft.', 'Ja, mit Zahlen über mehrere Jahre.',
+      'z. B. Anteil Stammkunden am Umsatz, Folgeaufträge von Bestandskunden, Verlängerungen von Verträgen oder wie lange Kunden im Schnitt bei Ihnen bleiben')),
   q('Q11', 'O2', 1, 'CORE', 'Ausfall eines Lieferanten', 'F',
     c('Operations', 'Sie'),
     'Liste kritischer Lieferanten und Dienstleister mit Ausweichlösung',
@@ -248,11 +250,12 @@ export const QUESTIONS: QuestionDef[] = [
   // ── Kapitel 5: Finanzen ───────────────────────────────────────────────────
   q('Q21', 'T1', 3, 'CORE', 'Zahlen der letzten drei Jahre', 'K',
     c('CFO', 'Sie oder Ihr Steuerberater'),
-    'Finanzpaket 3 Jahre (Abschlüsse, Monatszahlen, Überleitung der Bereinigungen) mit verantwortlicher Person',
-    t('Könnten Sie einem Käufer Ihre Zahlen der letzten drei Jahre so vorlegen, dass alles zusammenpasst?',
-      'Nein, Unterlagen fehlen oder passen nicht zusammen.',
-      'Abschlüsse und Monatszahlen liegen vor, die Bereinigung um Einmaliges fehlt.',
-      'Ja, Monatszahlen, Abschlüsse und die Bereinigung um einmalige Erträge und Kosten passen zusammen.')),
+    'Abstimmung Monatszahlen zu Jahresabschluss für 3 Jahre mit Erklärung der Abweichungen; die Überleitung der Bereinigungen liegt bei der Frage „Dauerhafter Gewinn“',
+    t('Passen Ihre Monatszahlen der letzten drei Jahre zu Ihren Jahresabschlüssen?',
+      'Nein, Unterlagen fehlen oder die Zahlen weichen ohne Erklärung ab.',
+      'Teilweise: Die Unterlagen liegen vor, aber nicht alle Abweichungen sind erklärt.',
+      'Ja, Monatszahlen und Abschlüsse sind abgestimmt, Abweichungen sind erklärt.',
+      'z. B. ob die Monatsauswertungen (BWA) eines Jahres zum Ergebnis im Jahresabschluss passen. Abweichungen durch Abschlussbuchungen sind normal, sollten aber erklärbar sein.')),
   q('Q45', 'T1', 3, 'SEPARATION', 'Eigene Zahlen des verkauften Teils', 'K',
     c('CFO / Carve-out-Finanzteam', 'Sie oder Ihr Steuerberater', 'CFO / Ihr Steuerberater'),
     'Carve-out-Zahlen für 3 Jahre mit Schlüsseln für gemeinsame Kosten und Stand-alone-Anpassungen',
@@ -296,11 +299,12 @@ export const QUESTIONS: QuestionDef[] = [
     t('Hat Ihr Steuerberater geprüft, ob frühere Umstrukturierungen einen Verkauf steuerlich einschränken (z. B. Sperrfristen)?',
       'Nein, das wurde nicht geprüft.', 'Die Unterlagen sind gesammelt, eine Beurteilung fehlt noch.', 'Ja, geprüft; Fristen oder Einschränkungen sind festgehalten.'),
     { naAllowed: true }),
-  q('Q29', 'T2', 2, 'CORE', 'Offene Steuerthemen', 'K',
+  q('Q29', 'T2', 2, 'CORE', 'Steuerliche Risiken', 'K',
     c('Steuerberater / CFO', 'Sie oder Ihr Steuerberater'),
-    'Liste steuerlicher Themen seit der letzten Betriebsprüfung mit Bewertung und Verantwortlichen',
-    t('Haben Sie prüfen lassen, ob es offene Steuerthemen gibt, die ein Käufer finden könnte?',
-      'Nein, das haben wir nicht geprüft.', 'Teilweise, z. B. bei der letzten Betriebsprüfung; seither nicht systematisch.', 'Ja, geprüft; Themen sind bewertet und zugeordnet, oder es gibt keine.')),
+    'Liste steuerlicher Risiken seit der letzten Betriebsprüfung mit Bewertung und Verantwortlichen',
+    t('Haben Sie mit Blick auf einen Verkauf prüfen lassen, ob es steuerliche Risiken gibt, die ein Käufer finden könnte?',
+      'Nein, das haben wir nicht gezielt geprüft.', 'Teilweise, z. B. bei der letzten Betriebsprüfung, seither aber nicht systematisch.', 'Ja, gezielt geprüft: Es gibt keine offenen Risiken, oder sie sind bewertet und dokumentiert.',
+      'z. B. private Kosten über die Firma, Geschäftsführergehalt, Umsatzsteuer oder Folgen früherer Umstrukturierungen. Die laufende Steuererklärung durch Ihren Steuerberater zählt nicht als Prüfung.')),
   q('Q31', 'T2', 3, 'CONTINGENT', 'Steuern auf Earn-out oder Rückbeteiligung', 'G',
     c('Steuerberater der Verkäufer', 'Ihr Steuerberater'),
     'Steuerliche Stellungnahme zu Earn-out, Rückbeteiligung bzw. aufgeschobener Zahlung',

@@ -177,7 +177,8 @@ export function buildTasks(ctx: AssessmentContext, answers: AnswerMap, score: Sc
     tasks.push(settingTask('SCOPE', 'scope', 'Verkaufsumfang festlegen', 'Ihr Verkaufsumfang ist noch offen. Verkaufen Sie nur einen Teil, kommen bis zu 7 Fragen hinzu.', timing[1]));
   }
   for (const topic of uncertainTopics(ctx)) {
-    tasks.push(settingTask(`TOPIC:${topic}`, 'setting', TOPIC_TASK[topic], `Sie waren unsicher, ob das Thema „${TOPIC_SHORT[topic]}“ zutrifft. Bis es geklärt ist, bleibt der Wert vorläufig.`, timing[1]));
+    const note = ctx.uncertainNote?.trim() ? ` Ihre Notiz: ${ctx.uncertainNote.trim().slice(0, 300)}` : '';
+    tasks.push(settingTask(`TOPIC:${topic}`, 'setting', TOPIC_TASK[topic], `Sie waren unsicher, ob das Thema „${TOPIC_SHORT[topic]}“ zutrifft. Bis es geklärt ist, bleibt der Wert vorläufig.${note}`, timing[1]));
   }
   if (sellerUnresolved(ctx)) {
     tasks.push(settingTask('SELLER', 'setting', 'Klären, wer verkauft und wo die Verkäufer steuerpflichtig sind', 'Bis das geklärt ist, bleibt die Transaktionsvorbereitung vorläufig.', timing[1]));

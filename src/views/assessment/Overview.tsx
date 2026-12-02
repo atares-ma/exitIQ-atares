@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { RadioGroup } from '../../components/ui';
-import { chapterCount, contextDone, deepList, progressTotal, setupCountedDone, totalLabel } from '../../lib/journey';
-import { go, setContext, useAssessment, type Screen } from '../../lib/store';
+import { chapterCount, contextDone, deepList, progressDone, progressTotal, setupCountedDone, totalLabel } from '../../lib/journey';
+import { answerOpenQuestions, go, setContext, useAssessment, type Screen } from '../../lib/store';
 import { PROFILE_NAMES } from '../../model/catalogue';
 import {
   COUNTRY_OPTIONS, EARNINGS_OPTIONS, HORIZON_OPTIONS, LARGEST_CUSTOMER_OPTIONS, RECURRING_OPTIONS, LIQUIDITY_OPTIONS, MANAGEMENT_OPTIONS, OWNERSHIP_OPTIONS, SELLER_TAX_OPTIONS, TOPIC_SHORT, labelOf,
@@ -24,11 +24,19 @@ export function Overview() {
   const started = list.some((x) => !!s.answers[x.q.id]);
   const total = progressTotal(ctx, s.answers);
   const given = contextDone(ctx) + setupCountedDone(ctx);
-  const sub = [
+  // R2-14: once questions are answered, the line reports the current state instead of the first run.
+  const done = progressDone(ctx, s.answers);
+  const open = Math.max(0, total.total - done);
+  const resultSeen = !!s.lastSnapshotKey;
+  const subFirstRun = [
     `${given} von ${totalLabel(total)} Angaben haben Sie schon gemacht. Es folgen ${n} Fragen in ${k} Kapiteln.`,
     m === 1 ? 'Eine Frage ist durch Ihre Angaben bereits beantwortet.' : m > 1 ? `${m} Fragen sind durch Ihre Angaben bereits beantwortet.` : null,
     'Nach Kapitel 4 sehen Sie ein erstes Zwischenergebnis.',
   ].filter(Boolean).join(' ');
+  const sub = !started ? subFirstRun
+    : open === 0 ? `${done} von ${totalLabel(total)} Angaben gemacht.`
+    : `${done} von ${totalLabel(total)} Angaben gemacht, ${open === 1 ? '1 Frage ist offen' : `${open} Fragen sind offen`}.`;
+  const openLabel = open === 1 ? '1 offene Frage beantworten' : `${open} offene Fragen beantworten`;
 
   // R2-12: every filled field counts; the largest customer (it steers Q09) comes first.
   const company = [
@@ -99,7 +107,13 @@ export function Overview() {
         <div className="summary-foot">
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
             <button type="button" className="btn btn-outline" onClick={() => go('setup2')}>Zurück</button>
-            <button type="button" className="btn btn-lime" onClick={() => go('deep')}>{started ? 'Fragen fortsetzen' : 'Weiter zu Kapitel 1'} <span aria-hidden="true">→</span></button>
+            {!started ? (
+              <button type="button" className="btn btn-lime" onClick={() => go('deep')}>Weiter zu Kapitel 1 <span aria-hidden="true">→</span></button>
+            ) : open === 0 ? (
+              <button type="button" className="btn btn-lime" onClick={() => go('result')}>Zum Ergebnis <span aria-hidden="true">→</span></button>
+            ) : (
+              <button type="button" className="btn btn-lime" onClick={() => (resultSeen ? answerOpenQuestions() : go('deep'))}>{openLabel} <span aria-hidden="true">→</span></button>
+            )}
           </div>
         </div>
       </div>

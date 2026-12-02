@@ -124,7 +124,7 @@ const PRIVACY: Record<'en' | 'de', { lead: string; sections: Section[]; updated:
       { h: 'II. Welche Daten wir verarbeiten', body: [
         { list: [
           'Ihre Angaben zum Unternehmen und zur Transaktion, zum Beispiel Eigentümer, Führung, Ziele, Zeitrahmen, Spezialthemen, Art und steuerliche Ansässigkeit der Verkäufer sowie optional Geschäftsmodell, Branche, Umsatz- und Mitarbeiterspanne und Land;',
-          'Ihre Antworten auf die Einstiegs- und Detailfragen, einschließlich kurzer freiwilliger Texte bei „Sonstiges“ und eingetragener Nachweisangaben (Fundstelle, verantwortliche Rolle, Datum);',
+          'Ihre Antworten auf die Einstiegs- und Detailfragen, einschließlich kurzer freiwilliger Texte bei „Sonstiges“ und zu unsicheren Spezialthemen und eingetragener Nachweisangaben (Fundstelle, verantwortliche Rolle, Datum);',
           'Ihren Maßnahmenplan: den Status jeder Aufgabe und, sofern Sie diese eintragen, ein vereinbartes Fälligkeitsdatum und eine kurze Notiz, wie und von wem eine Aufgabe erledigt wurde;',
           'das berechnete Ergebnis (Readiness-Indizes, Abdeckung, Risiken, Aufgaben) mit der Modellversion;',
           'Ihre E-Mail-Adresse, nur wenn Sie auf einem anderen Gerät weiterarbeiten möchten;',

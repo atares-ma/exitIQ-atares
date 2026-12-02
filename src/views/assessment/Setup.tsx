@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { CheckboxGroup, Field, Glossed, RadioGroup } from '../../components/ui';
 import { positionsLabel, setup1Complete, setup2Complete } from '../../lib/journey';
 import { ProgressCounter } from './Progress';
-import { Notice } from './Notice';
 import { go, setContext, useAssessment } from '../../lib/store';
 import {
   BUSINESS_MODELS, COUNTRY_OPTIONS, EARNINGS_OPTIONS, EMPLOYEE_BANDS, HORIZON_OPTIONS, LARGEST_CUSTOMER_OPTIONS, OWNERSHIP_OPTIONS,
@@ -31,7 +30,6 @@ export function Setup1() {
         <ProgressCounter label={positionsLabel(5, asksPerspective(ctx) ? 6 : 5)} />
         <h1 className="h1 page-title">Starten wir mit der Detailbewertung.</h1>
       </div>
-      <Notice />
       <Field id="f-hor" label={horizonLabel}>
         <RadioGroup label={horizonLabel} choices={HORIZON_OPTIONS} value={ctx.horizon} onChange={(horizon) => setContext({ horizon })} min="200px" />
       </Field>
@@ -97,7 +95,6 @@ export function Setup2() {
         <ProgressCounter label={positionsLabel(first, first + 1)} />
         <h1 className="h1 page-title">Noch {profileOf(ctx) !== 'OWNER' ? 'drei' : 'zwei'} Angaben zu Ihrer Situation.</h1>
       </div>
-      <Notice />
       <Field id="f-topics" label="Was trifft auf Ihr Unternehmen zu?" note="Mehrfachauswahl möglich">
         <CheckboxGroup label="Was trifft auf Ihr Unternehmen zu?" layout="list"
           values={[...(ctx.topicsNone ? [NONE] : []), ...checked.filter((t) => !ctx.uncertainTopics.includes(t))] as (Topic | typeof NONE)[]}
@@ -113,6 +110,7 @@ export function Setup2() {
             <p className="field-why" style={{ margin: 0 }}>Bei welchen Punkten sind Sie unsicher? Wir nehmen sie als Aufgabe in Ihren Maßnahmenplan auf.</p>
             <CheckboxGroup label="Bei welchen Punkten sind Sie unsicher?" min="260px" values={ctx.uncertainTopics}
               choices={unsureChoices.map((o) => ({ value: o.value, label: o.label }))} onToggle={toggleUnsure} />
+            {ctx.uncertainTopics.length > 0 && <UncertainNote initial={ctx.uncertainNote ?? ''} />}
           </div>
         )}
       </Field>
@@ -142,6 +140,18 @@ export function Setup2() {
         </div>
       </div>
     </main>
+  );
+}
+
+/** R2-22: optional comment on the uncertain topics, saved when the field loses focus. Not counted as an input. */
+function UncertainNote({ initial }: { initial: string }) {
+  const [text, setText] = useState(initial);
+  return (
+    <label className="select-field unsure-note">
+      Möchten Sie kurz ergänzen, was Sie unsicher macht? (optional)
+      <textarea className="input" rows={2} maxLength={300} value={text} placeholder="z. B. Ich weiß nicht, ob die Bürgschaft bei einem Verkauf bestehen bleibt."
+        onChange={(e) => setText(e.target.value)} onBlur={() => text.trim() !== initial && setContext({ uncertainNote: text.trim() || null })} />
+    </label>
   );
 }
 
