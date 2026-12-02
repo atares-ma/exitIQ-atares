@@ -5,6 +5,12 @@ import { LIMITS, validateForm } from '../../lib/reportEmail';
 import { submitReportRequest, useAssessment } from '../../lib/store';
 
 /**
+ * Off until RESEND_API_KEY is set in Supabase (Edge Functions → Secrets) and a
+ * test mail reached exitiq@atares.team. Then set to true and deploy.
+ */
+export const REPORT_REQUEST_ENABLED = false;
+
+/**
  * "Ausführlichen Bericht anfordern": contact details and consent. The atares
  * team receives the answers, values and plan by email and prepares the
  * report; the user gets a confirmation.
