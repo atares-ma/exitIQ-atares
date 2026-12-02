@@ -8,6 +8,7 @@ import { PROFILE_NAMES, QUESTION_BY_ID, ROUTE_LABELS } from '../../model/catalog
 import { HORIZON_OPTIONS, labelOf } from '../../model/options';
 import { buildResult, type Task } from '../../model/plan';
 import { intentLabel } from '../../model/routing';
+import { ReportRequest } from './ReportRequest';
 import { ValueCard } from './Values';
 
 const STATUS: Record<TaskStatus, string> = { open: 'Offen', in_progress: 'In Arbeit', done: 'Erledigt' };
@@ -194,6 +195,8 @@ export function Result() {
               </ul>
             </section>
           )}
+
+          <ReportRequest />
 
           <section className="next-card no-print" aria-labelledby="next-title">
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxWidth: 520 }}>

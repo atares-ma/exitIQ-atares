@@ -39,6 +39,8 @@ export interface State {
   notice: string | null;
   tasks: Record<string, TaskMeta>;
   lastSnapshotKey: string | null;
+  /** When a detailed report was requested (ISO), and for which address. */
+  reportRequested?: { at: string; email: string } | null;
   startedAt: string | null;
   savedAt: string | null;
 }
@@ -413,4 +415,33 @@ export function startNew() {
     /* ignore */
   }
   write(blank());
+}
+
+/**
+ * Request for a detailed report: first makes the online copy complete (the
+ * server recomputes the result from the stored answers), then calls the Edge
+ * Function with the contact details and the Excel plan as attachment.
+ */
+export async function submitReportRequest(form: { name: string; email: string; company: string | null; phone: string | null; note: string | null }): Promise<{ ok: true } | { ok: false; message: string }> {
+  const synced = await syncAll();
+  if (!synced || !state.remoteId) {
+    return { ok: false, message: 'Ihre Antworten konnten gerade nicht online gesichert werden. Bitte prüfen Sie die Verbindung und versuchen Sie es erneut.' };
+  }
+  let xlsxBase64: string | null = null;
+  try {
+    const { buildActionPlanWorkbook } = await import('./exportXlsx');
+    const r = buildResult(state.ctx, state.answers);
+    const bytes = new Uint8Array(await buildActionPlanWorkbook({ result: r, ctx: state.ctx, answers: state.answers, tasks: state.tasks, chips: [] }));
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    xlsxBase64 = btoa(bin);
+  } catch {
+    xlsxBase64 = null; // the mail carries the full plan anyway
+  }
+  const res = await remote.requestReport({ assessmentId: state.remoteId, ...form, consent: true, xlsxBase64 });
+  if (res.ok) {
+    write({ ...state, reportRequested: { at: new Date().toISOString(), email: form.email } });
+    remote.track('contact_request', state.remoteId, { stage: 'REPORT_REQUEST', profile: profileOf(state.ctx) });
+  }
+  return res;
 }

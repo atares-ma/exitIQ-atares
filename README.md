@@ -63,3 +63,23 @@ Umgesetzt: R2-01 bis R2-04 und R2-07 bis R2-12 (Fortschrittszähler über alle A
 Ansprechperson, einheitliche Kapitelzeile, neue Ergebniskarten, Zurück vom Zwischenergebnis, atares-Hinweis
 für angestelltes Management, Unternehmensangaben in der Übersicht). Abnahmetests: `src/model/round2.test.ts`.
 Offen vor Go-live: R2-05 (Testsitzungen löschen; Probeläufe mit `?internal`).
+
+## Ausführlicher Bericht anfordern (Dez. 2026)
+
+Im Ergebnis kann der Nutzer einen ausführlichen Bericht anfordern (Name, E-Mail, optional Unternehmen, Telefon,
+Nachricht, Einwilligung). Die Edge Function `report-request` prüft Sitzung und Eigentum, rechnet das Ergebnis aus
+den gespeicherten Antworten neu, speichert die Anfrage in `report_requests` und sendet über Resend:
+
+- an exitiq@atares.team: Kontakt, Ausgangslage, Werte, kritische Punkte, Maßnahmenplan, alle Antworten, Excel im Anhang (Antworten gehen an den Nutzer)
+- an den Nutzer: Bestätigung mit festem Text
+
+Einrichtung (einmalig):
+
+1. SQL Editor: `supabase/migrations/20261202120000_report_requests.sql` ausführen.
+2. Edge Functions → Deploy a new function → Name `report-request`, Inhalt von `supabase/functions/report-request/index.ts`
+   (oder `npx supabase functions deploy report-request`).
+3. Edge Functions → Secrets: `RESEND_API_KEY` (Pflicht); optional `REPORT_TO` (Standard exitiq@atares.team),
+   `REPORT_FROM` (Standard `atares ExitIQ <exitiq@atares.io>`, muss in Resend verifiziert sein), `ALLOWED_ORIGINS`.
+
+Nach Änderungen am Modell oder an den Mailtexten (`src/lib/reportEmail.ts`): `npm run build:report-function` und neu deployen.
+Begrenzung: höchstens 3 Anfragen je Einschätzung und Nutzer in 24 Stunden.

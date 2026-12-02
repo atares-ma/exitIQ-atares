@@ -152,7 +152,8 @@ const PRIVACY: Record<'en' | 'de', { lead: string; sections: Section[]; updated:
         'Ihre Antworten werden an keinen KI-Dienst übermittelt.',
       ] },
       { h: 'VII. Berichte und Kontakt', body: [
-        'Berichte werden direkt in Ihrem Browser als PDF- oder Excel-Datei heruntergeladen; ExitIQ versendet keine Berichte per E-Mail und erhebt keine Newsletter-Anmeldungen. Wenn Sie atares kontaktieren möchten, schreiben Sie eine normale E-Mail an exitiq@atares.team, die wir zur Beantwortung Ihrer Anfrage verarbeiten.',
+        'Berichte werden direkt in Ihrem Browser als PDF- oder Excel-Datei heruntergeladen. ExitIQ erhebt keine Newsletter-Anmeldungen. Wenn Sie atares kontaktieren möchten, schreiben Sie eine normale E-Mail an exitiq@atares.team, die wir zur Beantwortung Ihrer Anfrage verarbeiten.',
+        'Ausführlicher Bericht: Wenn Sie im Ergebnis einen ausführlichen Bericht anfordern, verarbeiten wir Ihren Namen, Ihre E-Mail-Adresse und, falls angegeben, Unternehmen, Telefonnummer und Ihre Nachricht sowie Ihre Antworten, Werte und Ihren Maßnahmenplan aus ExitIQ. Diese Angaben werden in unserer Datenbank gespeichert und per E-Mail an das atares-Team (exitiq@atares.team) übermittelt; Sie erhalten eine Bestätigung an die angegebene Adresse. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO) und die Durchführung vorvertraglicher Maßnahmen auf Ihre Anfrage (Art. 6 Abs. 1 lit. b DSGVO). Für den E-Mail-Versand setzen wir den Dienstleister Resend (Resend, Inc., USA) als Auftragsverarbeiter ein; die Übermittlung ist durch EU-Standardvertragsklauseln abgesichert. Die Angaben zur Anfrage speichern wir, bis der Bericht erstellt und die Anfrage abgeschlossen ist, längstens zwölf Monate, sofern keine weitere Zusammenarbeit vereinbart wird.',
       ] },
       { h: 'VIII. Automatisierte Auswertung', body: [
         'Ihr Ergebnis wird nach festen Regeln automatisch aus Ihren Antworten berechnet und ist eine unverbindliche Orientierung. Eine ausschließlich automatisierte Entscheidung mit rechtlicher Wirkung im Sinne von Art. 22 DSGVO findet nicht statt; eine belastbare Einschätzung erfolgt stets im Rahmen einer persönlichen Beratung.',
@@ -166,7 +167,7 @@ const PRIVACY: Record<'en' | 'de', { lead: string; sections: Section[]; updated:
         'Diese Erklärung gilt für das ExitIQ-Tool. Für unsere Website atares.team gilt eine eigene Datenschutzerklärung, abrufbar im Footer der Website.',
       ] },
     ],
-    updated: 'Stand: 16.11.2026',
+    updated: 'Stand: 02.12.2026',
   },
 };
 

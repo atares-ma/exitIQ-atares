@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "typecheck": "tsc",
     "test": "vitest run",
-    "gen:catalogue-sql": "tsx scripts/generate-catalogue-sql.ts"
+    "gen:catalogue-sql": "tsx scripts/generate-catalogue-sql.ts",
+    "build:report-function": "node scripts/build-report-function.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
