@@ -109,11 +109,13 @@ export function Result() {
             {chips.map((c) => <span key={c} className="pill hero-chip">{c}</span>)}
             <button type="button" className="btn btn-ghost btn-sm no-print" onClick={() => go('overview')}>Angaben ansehen</button>
           </div>
-          <div className="glance">
-            <div className={`glance-tile${critical.length ? ' alert' : ''}`}><span className="glance-n">{critical.length}</span><span className="glance-l">Kritische Voraussetzungen</span></div>
-            <div className="glance-tile"><span className="glance-n">{r.tasks.length}</span><span className="glance-l">Aufgaben</span></div>
-            <div className="glance-tile"><span className="glance-n">{r.checklist.length}</span><span className="glance-l">Unterlagen</span></div>
-          </div>
+          <ul className="glance">
+            <li className={critical.length ? 'alert' : ''}>
+              <a href="#steps-title"><b>{critical.length}</b> {critical.length === 1 ? 'kritische Voraussetzung' : 'kritische Voraussetzungen'}</a>
+            </li>
+            <li><a href="#steps-title"><b>{r.tasks.length}</b> {r.tasks.length === 1 ? 'Aufgabe' : 'Aufgaben'}</a></li>
+            <li><a href="#docs-title"><b>{r.checklist.length}</b> {r.checklist.length === 1 ? 'Unterlage' : 'Unterlagen'}</a></li>
+          </ul>
         </div>
       </section>
 

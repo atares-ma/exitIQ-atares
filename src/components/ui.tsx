@@ -94,7 +94,7 @@ export function Chip({ pressed, onClick, children }: { pressed: boolean; onClick
 
 export function Field({ label, why, children, id, note }: { label: ReactNode; why?: ReactNode; children: ReactNode; id?: string; note?: string }) {
   return (
-    <section className="glass field" aria-labelledby={id}>
+    <section className="q-card field" aria-labelledby={id}>
       <h2 className="field-label" id={id}>{label}</h2>
       {why && <p className="field-why">{why}</p>}
       {children}

@@ -15,6 +15,17 @@ const PERSPECTIVE_TAGS: Record<Profile, OwnershipTag[]> = {
 };
 
 /** Setup page 1 (EI1–EI6): time horizon, the perspective only when K1 mixes perspectives, optional company details. */
+
+/**
+ * Feedback v2: the special topics in three groups, loans further down.
+ * Display order only; values, routing and scoring are unchanged.
+ */
+const TOPIC_GROUPS: { key: string; title: string; ids: Topic[] }[] = [
+  { key: 'owners', title: 'Eigentümer und Beteiligte', ids: ['employee_equity', 'shared_services', 'restructuring'] },
+  { key: 'business', title: 'Geschäft und Aufstellung', ids: ['regulated', 'cross_border_ops', 'acquisitions'] },
+  { key: 'money', title: 'Finanzierung und Kaufpreis', ids: ['debt', 'contingent'] },
+];
+
 export function Setup1() {
   const { ctx } = useAssessment();
   const ok = setup1Complete(ctx);
@@ -86,7 +97,8 @@ export function Setup2() {
     const uncertainTopics = ctx.uncertainTopics.includes(v) ? ctx.uncertainTopics.filter((x) => x !== v) : [...ctx.uncertainTopics, v];
     setContext({ uncertainTopics, topics: ctx.topics.filter((x) => x !== v), topicsNone: false });
   };
-  const unsureChoices = TOPIC_OPTIONS.filter((o) => !(part && o.value === 'shared_services'));
+  const topicValues = [...(ctx.topicsNone ? [NONE] : []), ...checked.filter((t) => !ctx.uncertainTopics.includes(t))] as (Topic | typeof NONE)[];
+  const unsureChoices = TOPIC_GROUPS.flatMap((g) => g.ids).map((id) => TOPIC_OPTIONS.find((o) => o.value === id)!).filter((o) => !(part && o.value === 'shared_services'));
   const first = asksPerspective(ctx) ? 7 : 6;
 
   return (
@@ -95,14 +107,24 @@ export function Setup2() {
         <ProgressCounter label={positionsLabel(first, first + 1)} />
         <h1 className="h1 page-title">Noch {profileOf(ctx) !== 'OWNER' ? 'drei' : 'zwei'} Angaben zu Ihrer Situation.</h1>
       </div>
-      <Field id="f-topics" label="Was trifft auf Ihr Unternehmen zu?" note="Mehrfachauswahl möglich">
-        <CheckboxGroup label="Was trifft auf Ihr Unternehmen zu?" layout="list"
-          values={[...(ctx.topicsNone ? [NONE] : []), ...checked.filter((t) => !ctx.uncertainTopics.includes(t))] as (Topic | typeof NONE)[]}
-          choices={[
-            ...TOPIC_OPTIONS.map((o) => ({ value: o.value as Topic | typeof NONE, label: <Glossed nested text={o.label} />, sub: o.sub, disabled: part && o.value === 'shared_services' })),
-            { value: NONE, label: 'Nichts davon', disabled: part },
-          ]}
-          onToggle={toggleTopic} />
+      <Field id="f-topics" label="Welche dieser Punkte treffen auf Ihr Unternehmen zu?"
+        why="Käufer schauen bei diesen Themen genauer hin. Wählen Sie alles aus, was zutrifft, oder „Nichts davon“." note="Mehrfachauswahl möglich">
+        {TOPIC_GROUPS.map((g) => (
+          <div key={g.title} className="topic-group" role="group" aria-labelledby={`tg-${g.key}`}>
+            <h3 className="topic-group-title" id={`tg-${g.key}`}>{g.title}</h3>
+            <CheckboxGroup label={g.title} layout="list" values={topicValues}
+              choices={g.ids.map((id) => TOPIC_OPTIONS.find((o) => o.value === id)!).map((o) => {
+                const locked = part && o.value === 'shared_services';
+                return {
+                  value: o.value as Topic | typeof NONE, label: <Glossed nested text={o.label} />, disabled: locked,
+                  sub: locked ? <>{o.sub}<span className="auto-note">Automatisch ausgewählt, weil Sie einen Teil des Unternehmens verkaufen</span></> : o.sub,
+                };
+              })}
+              onToggle={toggleTopic} />
+          </div>
+        ))}
+        <CheckboxGroup label="Nichts davon" layout="list" values={topicValues}
+          choices={[{ value: NONE, label: 'Nichts davon', disabled: part }]} onToggle={toggleTopic} />
         {!unsureOpen ? (
           <button type="button" className="link-inline" onClick={() => setUnsureOpen(true)}>Bei einem Punkt bin ich unsicher</button>
         ) : (
@@ -160,7 +182,7 @@ function Select<T extends string>({ label, value, options, onChange }: {
 }) {
   return (
     <label className="select-field">
-      {label}
+      <span>{label}</span>
       <select className="input" value={value ?? ''} onChange={(e) => onChange((e.target.value || null) as T | null)}>
         <option value="">Bitte wählen</option>
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
