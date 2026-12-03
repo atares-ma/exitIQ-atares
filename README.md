@@ -79,7 +79,7 @@ Einrichtung (einmalig):
 2. Edge Functions → Deploy a new function → Name `report-request`, Inhalt von `supabase/functions/report-request/index.ts`
    (oder `npx supabase functions deploy report-request`).
 3. Edge Functions → Secrets: `RESEND_API_KEY` (Pflicht); optional `REPORT_TO` (Standard exitiq@atares.team),
-   `REPORT_FROM` (Standard `atares ExitIQ <exitiq@atares.team>`, muss in Resend verifiziert sein), `ALLOWED_ORIGINS`.
+   `REPORT_FROM` (Standard `ExitIQ <onboarding@resend.dev>`: Testabsender von Resend ohne eigene Domain, liefert nur an die E-Mail-Adresse des Resend-Kontos, also muss das Konto auf exitiq@atares.team laufen; ohne Bestätigungsmail an den Nutzer. Mit verifizierter Domain z. B. `atares ExitIQ <exitiq@atares.team>` setzen), `ALLOWED_ORIGINS`.
 
 Nach Änderungen am Modell oder an den Mailtexten (`src/lib/reportEmail.ts`): `npm run build:report-function` und neu deployen.
 Begrenzung: höchstens 3 Anfragen je Einschätzung und Nutzer in 24 Stunden.

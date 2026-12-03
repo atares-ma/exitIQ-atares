@@ -11,7 +11,11 @@
 // Secrets / variables (Dashboard → Edge Functions → Secrets):
 //   RESEND_API_KEY  required
 //   REPORT_TO       default exitiq@atares.team (comma-separated list allowed)
-//   REPORT_FROM     default "atares ExitIQ <exitiq@atares.team>" (must be a verified Resend sender)
+//   REPORT_FROM     default "ExitIQ <onboarding@resend.dev>" (Resend's test sender, no own domain
+//                   needed; it can only deliver to the email address of the Resend account, so
+//                   that account must be registered with exitiq@atares.team, and the
+//                   confirmation to the user is skipped). With a verified domain later, set
+//                   e.g. "atares ExitIQ <exitiq@atares.team>" here and the confirmation is sent.
 //   ALLOWED_ORIGINS default https://exitiq-atares.vercel.app,http://localhost:5173,http://localhost:4173
 // SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
 
@@ -126,14 +130,15 @@ Deno.serve(async (req: Request) => {
     }
     const requestRowId = inserted[0].id;
 
-    const from = env('REPORT_FROM', 'atares ExitIQ <exitiq@atares.team>');
+    const from = env('REPORT_FROM', 'ExitIQ <onboarding@resend.dev>');
+    const testSender = /@resend\.dev>?\s*$/i.test(from);
     const to = env('REPORT_TO', 'exitiq@atares.team').split(',').map((s) => s.trim()).filter(Boolean);
     const team = await sendMail({
       from, to, reply_to: form.email, subject: teamSubject(form),
       html: teamEmailHtml(form, ctx, answers, result, { assessmentId, requestedAt: now }),
       ...(xlsx ? { attachments: [{ filename: `ExitIQ_Massnahmenplan_${(form.company || form.name).replace(/[^A-Za-z0-9_-]+/g, '_').slice(0, 60)}.xlsx`, content: xlsx }] } : {}),
     });
-    const confirm = team.error ? { id: null, error: null } : await sendMail({
+    const confirm = team.error || testSender ? { id: null, error: null } : await sendMail({
       from, to: [form.email], reply_to: 'exitiq@atares.team', subject: USER_SUBJECT, html: userEmailHtml(form), text: userEmailText(form),
     });
 
@@ -145,7 +150,7 @@ Deno.serve(async (req: Request) => {
       console.error('report-request:team-mail-failed', requestId, team.error);
       return json(req, 502, { error: 'send_failed', message: 'Die Anfrage konnte gerade nicht versendet werden. Bitte versuchen Sie es später erneut.' });
     }
-    return json(req, 200, { ok: true, confirmationSent: !confirm.error });
+    return json(req, 200, { ok: true, confirmationSent: !testSender && !confirm.error });
   } catch (e) {
     console.error('report-request:error', requestId, String(e));
     return json(req, 500, { error: 'internal' });

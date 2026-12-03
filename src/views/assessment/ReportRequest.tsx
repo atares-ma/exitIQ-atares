@@ -13,7 +13,7 @@ export const REPORT_REQUEST_ENABLED = false;
 /**
  * "Ausführlichen Bericht anfordern": contact details and consent. The atares
  * team receives the answers, values and plan by email and prepares the
- * report; the user gets a confirmation.
+ * report and replies to the given address.
  */
 export function ReportRequest() {
   const s = useAssessment();
@@ -47,7 +47,7 @@ export function ReportRequest() {
 
       {done && !open ? (
         <div className="report-req-done" role="status">
-          <p><b>Vielen Dank, Ihre Anfrage ist bei atares eingegangen</b> ({formatDate(new Date(done.at))}). Eine Bestätigung ging an {done.email}.</p>
+          <p><b>Vielen Dank, Ihre Anfrage ist bei atares eingegangen</b> ({formatDate(new Date(done.at))}). Wir melden uns unter {done.email} bei Ihnen.</p>
           <button type="button" className="link-btn" onClick={() => setOpen(true)}>Erneut anfordern</button>
         </div>
       ) : !open ? (

@@ -1850,7 +1850,8 @@ Deno.serve(async (req) => {
       return json(req, 500, { error: "store_failed" });
     }
     const requestRowId = inserted[0].id;
-    const from = env("REPORT_FROM", "atares ExitIQ <exitiq@atares.team>");
+    const from = env("REPORT_FROM", "ExitIQ <onboarding@resend.dev>");
+    const testSender = /@resend\.dev>?\s*$/i.test(from);
     const to = env("REPORT_TO", "exitiq@atares.team").split(",").map((s) => s.trim()).filter(Boolean);
     const team = await sendMail({
       from,
@@ -1860,7 +1861,7 @@ Deno.serve(async (req) => {
       html: teamEmailHtml(form, ctx, answers, result, { assessmentId, requestedAt: now }),
       ...xlsx ? { attachments: [{ filename: `ExitIQ_Massnahmenplan_${(form.company || form.name).replace(/[^A-Za-z0-9_-]+/g, "_").slice(0, 60)}.xlsx`, content: xlsx }] } : {}
     });
-    const confirm = team.error ? { id: null, error: null } : await sendMail({
+    const confirm = team.error || testSender ? { id: null, error: null } : await sendMail({
       from,
       to: [form.email],
       reply_to: "exitiq@atares.team",
@@ -1876,7 +1877,7 @@ Deno.serve(async (req) => {
       console.error("report-request:team-mail-failed", requestId, team.error);
       return json(req, 502, { error: "send_failed", message: "Die Anfrage konnte gerade nicht versendet werden. Bitte versuchen Sie es sp\xE4ter erneut." });
     }
-    return json(req, 200, { ok: true, confirmationSent: !confirm.error });
+    return json(req, 200, { ok: true, confirmationSent: !testSender && !confirm.error });
   } catch (e) {
     console.error("report-request:error", requestId, String(e));
     return json(req, 500, { error: "internal" });
