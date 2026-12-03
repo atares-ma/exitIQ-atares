@@ -1850,7 +1850,7 @@ Deno.serve(async (req) => {
       return json(req, 500, { error: "store_failed" });
     }
     const requestRowId = inserted[0].id;
-    const from = env("REPORT_FROM", "atares ExitIQ <exitiq@atares.io>");
+    const from = env("REPORT_FROM", "atares ExitIQ <exitiq@atares.team>");
     const to = env("REPORT_TO", "exitiq@atares.team").split(",").map((s) => s.trim()).filter(Boolean);
     const team = await sendMail({
       from,

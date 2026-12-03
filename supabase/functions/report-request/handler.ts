@@ -11,7 +11,7 @@
 // Secrets / variables (Dashboard → Edge Functions → Secrets):
 //   RESEND_API_KEY  required
 //   REPORT_TO       default exitiq@atares.team (comma-separated list allowed)
-//   REPORT_FROM     default "atares ExitIQ <exitiq@atares.io>" (must be a verified Resend sender)
+//   REPORT_FROM     default "atares ExitIQ <exitiq@atares.team>" (must be a verified Resend sender)
 //   ALLOWED_ORIGINS default https://exitiq-atares.vercel.app,http://localhost:5173,http://localhost:4173
 // SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
 
@@ -126,7 +126,7 @@ Deno.serve(async (req: Request) => {
     }
     const requestRowId = inserted[0].id;
 
-    const from = env('REPORT_FROM', 'atares ExitIQ <exitiq@atares.io>');
+    const from = env('REPORT_FROM', 'atares ExitIQ <exitiq@atares.team>');
     const to = env('REPORT_TO', 'exitiq@atares.team').split(',').map((s) => s.trim()).filter(Boolean);
     const team = await sendMail({
       from, to, reply_to: form.email, subject: teamSubject(form),
