@@ -4,11 +4,8 @@ import { privacyUrl } from '../../lib/links';
 import { LIMITS, validateForm } from '../../lib/reportEmail';
 import { submitReportRequest, useAssessment } from '../../lib/store';
 
-/**
- * Off until RESEND_API_KEY is set in Supabase (Edge Functions → Secrets) and a
- * test mail reached exitiq@atares.team. Then set to true and deploy.
- */
-export const REPORT_REQUEST_ENABLED = false;
+/** On since 04.12.2026: test request sent via Resend to exitiq@atares.team. */
+export const REPORT_REQUEST_ENABLED = true;
 
 /**
  * "Ausführlichen Bericht anfordern": contact details and consent. The atares
