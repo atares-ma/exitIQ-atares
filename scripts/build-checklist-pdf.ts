@@ -1,3 +1,4 @@
+// NOT USED since 08.12.2026: the original atares checklist (without Düsseldorf and Instagram) is sent instead.
 // Builds public/media/Checkliste_Exit-Vorbereitung.pdf from the catalogue of measures
 // (src/model/measures-data.ts, wording of the Checkliste Exit-Vorbereitung, approved by Jan).
 // Run: npx tsx scripts/build-checklist-pdf.ts   (needs the preinstalled Playwright/Chromium)
