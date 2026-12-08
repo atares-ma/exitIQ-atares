@@ -215,7 +215,7 @@ export const QUESTIONS: QuestionDef[] = [
   // Q16 reworded (MF 44 to 48): multiple choice with two follow-up questions, see `multi`.
   q('Q16', 'O4', 2, 'CORE', 'Steigerung des operativen Ergebnisses', 'K',
     c('Operations / CFO', 'Sie'),
-    'Übersicht der Maßnahmen zur Ergebnissteigerung mit Steuerungsinstrumenten, KPIs bzw. Digitalisierungskonzept',
+    'Engpassanalyse mit Maßnahmen und Ressourcen',
     t('Wissen Sie, welche Maßnahmen Ihr Unternehmen heute anstoßen könnte, um zusätzliches Umsatz- bzw. Ergebniswachstum zu generieren?',
       'Nein, das haben wir noch nicht geprüft.', 'Ja, Maßnahmen sind erkannt.', 'Wir sind in der Umsetzung eines datenbasierten Ergebnissteigerungsprogramms.'),
     {

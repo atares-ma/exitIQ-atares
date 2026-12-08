@@ -353,7 +353,7 @@ var QUESTIONS = [
     "Steigerung des operativen Ergebnisses",
     "K",
     c("Operations / CFO", "Sie"),
-    "\xDCbersicht der Ma\xDFnahmen zur Ergebnissteigerung mit Steuerungsinstrumenten, KPIs bzw. Digitalisierungskonzept",
+    "Engpassanalyse mit Ma\xDFnahmen und Ressourcen",
     t(
       "Wissen Sie, welche Ma\xDFnahmen Ihr Unternehmen heute ansto\xDFen k\xF6nnte, um zus\xE4tzliches Umsatz- bzw. Ergebniswachstum zu generieren?",
       "Nein, das haben wir noch nicht gepr\xFCft.",
