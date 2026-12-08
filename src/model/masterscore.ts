@@ -6,7 +6,7 @@ import { knockoutPoints } from './answers';
 import type { ScoreResult } from './scoring';
 import type { AnswerMap } from './types';
 
-/** Thresholds (working values from FINAL Masterscore, still to be confirmed). */
+/** Thresholds from FINAL Masterscore, approved by Jan Pörschmann (owner of the catalogue). */
 export const MASTER_THRESHOLDS = {
   /** Minimum overall score for level 1. */ S1: 75,
   /** Minimum of every domain for level 1. */ S2: 50,
@@ -26,7 +26,7 @@ export const MASTER_LABEL: Record<MasterLevel, string> = {
 export interface MasterScore {
   level: MasterLevel;
   label: string;
-  /** Overall score: mean of the three values (assumption, see FINAL Masterscore row D). */
+  /** Overall score: mean of the three values (approved by Jan Pörschmann). */
   overall: number;
   lowestDomain: { name: string; index: number } | null;
   levelFromScores: MasterLevel;

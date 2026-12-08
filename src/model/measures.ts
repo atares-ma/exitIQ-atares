@@ -89,7 +89,7 @@ export function buildMeasurePlan(ctx: AssessmentContext, answers: AnswerMap, sco
       if (asked || code === '') {
         picked = all.filter((m) => sources.has(m.id)).map((m) => ({ ...m, sources: [...sources.get(m.id)!], standard: false }));
       } else {
-        // Assumption (open point 10): the short-term measures of a chapter not asked are its standard measures.
+        // Open point 10, approved by Jan Pörschmann: the short-term measures of a chapter not asked are its standard measures.
         picked = all.filter((m) => m.h === 'short').map((m) => ({ ...m, sources: [], standard: true }));
       }
       if (!picked.length && asked) continue;
