@@ -30,7 +30,7 @@ export function Setup1() {
   const { ctx } = useAssessment();
   const ok = setup1Complete(ctx);
   const setCompany = (patch: Partial<CompanyProfile>) => setContext({ company: { ...ctx.company, ...patch } });
-  const horizonLabel = investorWording(ctx) ? 'Wann möchten Sie potenzielle Investoren ansprechen?' : 'Wann möchten Sie potenzielle Käufer ansprechen?';
+  const horizonLabel = investorWording(ctx) ? 'Wann möchten Sie potenzielle Investoren ansprechen?' : 'Wann möchten Sie potenzielle Transaktionspartner ansprechen?';
   const candidates = perspectiveCandidates(ctx);
   const perspectiveLabel = (p: Profile) =>
     OWNERSHIP_OPTIONS.filter((o) => PERSPECTIVE_TAGS[p].includes(o.value) && ctx.ownershipTags.includes(o.value)).map((o) => o.label).join(' / ');
@@ -45,8 +45,8 @@ export function Setup1() {
         <RadioGroup label={horizonLabel} choices={HORIZON_OPTIONS} value={ctx.horizon} onChange={(horizon) => setContext({ horizon })} min="200px" />
       </Field>
       {asksPerspective(ctx) && (
-        <Field id="f-prof" label="Wessen Sicht steht beim Verkauf im Vordergrund?">
-          <RadioGroup label="Wessen Sicht steht beim Verkauf im Vordergrund?" value={ctx.profileOverride}
+        <Field id="f-prof" label="Wessen Sicht steht bei der Transaktion im Vordergrund?">
+          <RadioGroup label="Wessen Sicht steht bei der Transaktion im Vordergrund?" value={ctx.profileOverride}
             choices={candidates.map((p) => ({ value: p, label: perspectiveLabel(p) }))} onChange={(profileOverride) => setContext({ profileOverride })} />
         </Field>
       )}
@@ -107,8 +107,8 @@ export function Setup2() {
         <ProgressCounter label={positionsLabel(first, first + 1)} />
         <h1 className="h1 page-title">Noch {profileOf(ctx) !== 'OWNER' ? 'drei' : 'zwei'} Angaben zu Ihrer Situation.</h1>
       </div>
-      <Field id="f-topics" label="Welche dieser Punkte treffen auf Ihr Unternehmen zu?"
-        why="Käufer schauen bei diesen Themen genauer hin. Wählen Sie alles aus, was zutrifft, oder „Nichts davon“." note="Mehrfachauswahl möglich">
+      <Field id="f-topics" label="Was liegt bei Ihrem Unternehmen vor?"
+        why="Transaktionspartner schauen bei diesen Themen genauer hin. Wählen Sie alles aus, was zutrifft, oder „Nichts davon“." note="Mehrfachauswahl möglich">
         {TOPIC_GROUPS.map((g) => (
           <div key={g.title} className="topic-group" role="group" aria-labelledby={`tg-${g.key}`}>
             <h3 className="topic-group-title" id={`tg-${g.key}`}>{g.title}</h3>
@@ -136,19 +136,19 @@ export function Setup2() {
           </div>
         )}
       </Field>
-      <Field id="f-seller" label="Wer würde verkaufen?">
-        <RadioGroup label="Wer würde verkaufen?" layout="list" value={ctx.seller} choices={sellerOptions(ctx)}
+      <Field id="f-seller" label="Wer sind die aktuellen Anteilseigner, die an der Transaktion beteiligt sind?">
+        <RadioGroup label="Wer sind die aktuellen Anteilseigner, die an der Transaktion beteiligt sind?" layout="list" value={ctx.seller} choices={sellerOptions(ctx)}
           onChange={(seller) => setContext({ seller, sellerTax: seller === 'holding' || seller === 'funds' || seller === 'mixed' ? ctx.sellerTax : null })} />
         {asksSellerTax(ctx) && (
           <div className="followup">
-            <h3 className="followup-label"><Glossed text="Wo sind die Verkäufer steuerpflichtig?" /></h3>
-            <RadioGroup label="Wo sind die Verkäufer steuerpflichtig?" value={ctx.sellerTax} choices={SELLER_TAX_OPTIONS} min="200px"
+            <h3 className="followup-label"><Glossed text="Wo sind die aktuellen Anteilseigner steuerpflichtig?" /></h3>
+            <RadioGroup label="Wo sind die aktuellen Anteilseigner steuerpflichtig?" value={ctx.sellerTax} choices={SELLER_TAX_OPTIONS} min="200px"
               onChange={(sellerTax) => setContext({ sellerTax })} />
           </div>
         )}
       </Field>
       {profileOf(ctx) !== 'OWNER' && (
-        <Field id="f-gap" label="Gibt es bis zum geplanten Verkauf eine Finanzierungslücke ohne vereinbarte Überbrückung?" note="Optional">
+        <Field id="f-gap" label="Gibt es bis zur geplanten Transaktion eine Finanzierungslücke ohne vereinbarte Überbrückung?" note="Optional">
           <RadioGroup label="Finanzierungslücke" value={ctx.fundingGapConfirmed} min="140px"
             choices={[{ value: 'yes', label: 'Ja' }, { value: 'no', label: 'Nein' }] as Opt<'yes' | 'no'>[]}
             onChange={(fundingGapConfirmed) => setContext({ fundingGapConfirmed })} />
@@ -171,7 +171,7 @@ function UncertainNote({ initial }: { initial: string }) {
   return (
     <label className="select-field unsure-note">
       Möchten Sie kurz ergänzen, was Sie unsicher macht? (optional)
-      <textarea className="input" rows={2} maxLength={300} value={text} placeholder="z. B. Ich weiß nicht, ob die Bürgschaft bei einem Verkauf bestehen bleibt."
+      <textarea className="input" rows={2} maxLength={300} value={text} placeholder="z. B. Ich weiß nicht, ob die Bürgschaft bei einer Transaktion bestehen bleibt."
         onChange={(e) => setText(e.target.value)} onBlur={() => text.trim() !== initial && setContext({ uncertainNote: text.trim() || null })} />
     </label>
   );

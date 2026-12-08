@@ -27,23 +27,23 @@ const florian = ctxOf({
 });
 
 describe('Florian (Privat, angestellt, ganz verkaufen, 5 Spezialthemen, Privatpersonen im Inland)', () => {
-  it('has 35 questions in 8 chapters, Q26 answered automatically, Q28 not asked', () => {
+  it('has 33 questions in 8 chapters (Q03/Q04 merged, Q31 removed), Q26 answered automatically, Q28 not asked', () => {
     const list = deepList(florian, {});
-    expect(list).toHaveLength(35);
+    expect(list).toHaveLength(33);
     expect(new Set(list.map((x) => x.chapter)).size).toBe(8);
     expect(scopeQuestions(florian, {}).map((q) => q.id)).toContain('Q26');
     expect(ids(florian)).not.toContain('Q26');
     expect(ids(florian)).not.toContain('Q28');
     expect(setupComplete(florian)).toBe(true);
   });
-  it('needs 27 inputs up to the interim result and 43 to the result (with the Q37 extra line)', () => {
-    expect(inputsUpTo(florian, {}, 3)).toBe(27);
-    expect(laterIds(florian)).toHaveLength(15);
-    expect(inputsUpTo(florian, { Q37: sub(50, 'no') }, 7)).toBe(43);
+  it('needs 26 inputs up to the interim result and 41 to the result (with the Q37 extra line)', () => {
+    expect(inputsUpTo(florian, {}, 3)).toBe(26);
+    expect(laterIds(florian)).toHaveLength(14);
+    expect(inputsUpTo(florian, { Q37: sub(50, 'no') }, 7)).toBe(41);
   });
   it('shows the status lines of I46', () => {
     const line = (id: string) => statusLine(QUESTION_BY_ID[id], florian);
-    expect([line('Q25'), line('Q31'), line('Q39')]).toEqual([null, null, null]);
+    expect([line('Q25'), line('Q39')]).toEqual([null, null]);
     expect([line('Q16'), line('Q22'), line('Q29')]).toEqual(['clarify', 'clarify', 'clarify']);
     expect(line('Q32')).toBe('lookup');
     expect(line('Q41')).toBeNull();
@@ -70,9 +70,9 @@ describe('Private Nachfolge (Inhaber, IT-Dienstleister)', () => {
     topics: ['debt'], seller: 'individuals_domestic',
     company: { businessModel: 'IT- und Technologiedienstleistungen', largestCustomer: '10_20' } as AssessmentContext['company'],
   });
-  it('needs 26 inputs up to the interim result and 38 in total', () => {
-    expect(inputsUpTo(ctx, {}, 3)).toBe(26);
-    expect(inputsUpTo(ctx, {}, 7)).toBe(38);
+  it('needs 25 inputs up to the interim result and 37 in total', () => {
+    expect(inputsUpTo(ctx, {}, 3)).toBe(25);
+    expect(inputsUpTo(ctx, {}, 7)).toBe(37);
   });
   it('asks Q11 with the IT services example and Q12 in the owner wording', () => {
     expect(questionText(QUESTION_BY_ID.Q11, ctx).question).toContain('z. B. ein Subunternehmer oder Cloud-Anbieter?');
@@ -88,19 +88,19 @@ describe('PE Buy-and-Build', () => {
     profileOverride: 'PE', topics: ['debt', 'acquisitions', 'employee_equity', 'regulated', 'contingent', 'restructuring'],
     seller: 'funds', sellerTax: 'same', company: { largestCustomer: 'o30' } as AssessmentContext['company'],
   });
-  it('asks the perspective and needs 30 inputs up to the interim result, 18 later questions, 49 in total', () => {
+  it('asks the perspective and needs 29 inputs up to the interim result, 17 later questions, 47 in total', () => {
     expect(asksPerspective(ctx)).toBe(true);
-    expect(inputsUpTo(ctx, {}, 3)).toBe(30);
-    expect(laterIds(ctx)).toHaveLength(18);
-    expect(inputsUpTo(ctx, { Q28: sub(100, 'yes'), Q37: sub(0) }, 7)).toBe(49);
+    expect(inputsUpTo(ctx, {}, 3)).toBe(29);
+    expect(laterIds(ctx)).toHaveLength(17);
+    expect(inputsUpTo(ctx, { Q28: sub(100, 'yes'), Q37: sub(0) }, 7)).toBe(47);
   });
   it('puts R04 at the very top when a deadline affects the timetable', () => {
     const r = buildResult(ctx, { Q28: sub(100, 'yes') });
     expect(r.risks[0].rule).toBe('R04');
     expect(r.topSteps[0].ruleId).toBe('R04');
   });
-  it('words Q04 for investors and Q24 without "persönlichen"', () => {
-    expect(questionText(QUESTION_BY_ID.Q04, ctx).question).toContain('Investmentkomitee');
+  it('words Q03 (with Q04) for investors and Q24 without "persönlichen"', () => {
+    expect(questionText(QUESTION_BY_ID.Q03, ctx).question).toContain('Investmentkomitee');
     expect(questionText(QUESTION_BY_ID.Q24, ctx).question).toContain('z. B. Bürgschaften oder Grundschulden');
   });
 });
@@ -110,9 +110,9 @@ describe('VC-finanziert, Wachstum (CFO, gemischt)', () => {
     ownershipTags: ['vc'], managementModel: 'mixed', intents: ['investor'], liquidity: 'no_pressure', horizon: 'm6_18',
     topicsNone: true, seller: 'mixed', sellerTax: 'same', company: { largestCustomer: 'u10' } as AssessmentContext['company'],
   });
-  it('needs 27 inputs up to the interim result and 41 in total; Q09 automatic', () => {
-    expect(inputsUpTo(ctx, {}, 3)).toBe(27);
-    expect(inputsUpTo(ctx, {}, 7)).toBe(41);
+  it('needs 26 inputs up to the interim result and 40 in total; Q09 automatic', () => {
+    expect(inputsUpTo(ctx, {}, 3)).toBe(26);
+    expect(inputsUpTo(ctx, {}, 7)).toBe(40);
     expect(ids(ctx)).not.toContain('Q09');
   });
   it('uses the growth wording for Q07 without an earnings answer and the profit wording with it', () => {
@@ -127,9 +127,9 @@ describe('Konzern-Carve-out (Geschäftsbereich)', () => {
     ownershipTags: ['corporate_group'], managementModel: 'employed', intents: ['part'], liquidity: 'no_pressure', horizon: 'm6_18',
     seller: 'holding', sellerTax: 'same', company: { largestCustomer: 'u10' } as AssessmentContext['company'],
   });
-  it('needs 30 inputs up to the interim result and 43 in total', () => {
-    expect(inputsUpTo(ctx, {}, 3)).toBe(30);
-    expect(inputsUpTo(ctx, {}, 7)).toBe(43);
+  it('needs 29 inputs up to the interim result and 42 in total', () => {
+    expect(inputsUpTo(ctx, {}, 3)).toBe(29);
+    expect(inputsUpTo(ctx, {}, 7)).toBe(42);
   });
   it('asks Q45 instead of Q21, Q53 instead of Q34, answers Q26 automatically and still asks Q09', () => {
     const list = ids(ctx);
@@ -151,9 +151,9 @@ describe('Konzern-Carve-out (Geschäftsbereich)', () => {
     const r = buildResult(ctx, { Q46: sub(50), Q48: sub(50) });
     expect(r.risks.find((k) => k.rule === 'R05')).toBeUndefined();
   });
-  it('has 37 questions as a subsidiary with the shared-services topic, without Q53', () => {
+  it('has 36 questions as a subsidiary with the shared-services topic, without Q53', () => {
     const sub37 = ctxOf({ ...ctx, intents: ['whole'], topics: ['shared_services'], seller: 'unknown', sellerTax: null });
-    expect(ids(sub37)).toHaveLength(37);
+    expect(ids(sub37)).toHaveLength(36);
     expect(ids(sub37)).not.toContain('Q53');
   });
 });
@@ -176,9 +176,9 @@ describe('Inhaber, K3 „Noch offen“', () => {
     ownershipTags: ['private_family'], managementModel: 'owner_led', intents: ['open'], liquidity: 'no_pressure', horizon: 'undecided',
     topicsNone: true, seller: 'individuals_domestic', company: { largestCustomer: '20_30' } as AssessmentContext['company'],
   });
-  it('has 30 questions, none of Q44–Q49 or Q53, the scope task at the top and the note', () => {
+  it('has 29 questions, none of Q44–Q49 or Q53, the scope task at the top and the note', () => {
     const list = ids(ctx);
-    expect(list).toHaveLength(30);
+    expect(list).toHaveLength(29);
     for (const id of ['Q44', 'Q45', 'Q46', 'Q47', 'Q48', 'Q49', 'Q53']) expect(list).not.toContain(id);
     const r = buildResult(ctx, {});
     expect(r.topSteps[0].title).toBe('Verkaufsumfang festlegen');
@@ -197,12 +197,12 @@ describe('Bewertung und Regeln', () => {
   });
   it('shows a value from 80 % coverage as provisional with a range, without a domain threshold', () => {
     const answers: AnswerMap = {};
-    for (const id of ['Q01', 'Q02', 'Q05', 'Q06', 'Q03']) answers[id] = sub(100);
-    answers.Q04 = { status: 'clarify', answeredAt: T };
+    for (const id of ['Q01', 'Q05', 'Q06', 'Q03']) answers[id] = sub(100);
+    answers.Q02 = { status: 'clarify', answeredAt: T };
     const s = computeScores(owner, answers).dimensions[0];
     expect(s.status).toBe('provisional');
     expect(s.displayIndex).toBe(100);
-    expect(Math.round(s.lower)).toBe(86);
+    expect(Math.round(s.lower)).toBe(88);
     expect(Math.round(s.upper)).toBe(100);
   });
   it('triggers R07 only for Q01 = 0 with Q05 = 100, never for Q03', () => {
@@ -210,19 +210,19 @@ describe('Bewertung und Regeln', () => {
     expect(buildResult(owner, { Q01: sub(0), Q05: sub(100) }).risks.find((r) => r.rule === 'R07')).toBeDefined();
   });
   it('puts the liquidity task at the very top for K4 "Wahrscheinlich" and Q08 = 0', () => {
-    const r = buildResult(owner, { Q08: sub(0), Q04: sub(0) });
+    const r = buildResult(owner, { Q08: sub(0), Q03: { ...sub(0), choice: '4' } });
     expect(r.topSteps[0].title).toBe('Liquiditätsplanung für die nächsten 12 Monate aufstellen und Finanzierungsbedarf klären');
     expect(r.topSteps[1].ruleId).toBe('R02');
   });
   it('never triggers a rule from a status answer', () => {
-    const r = buildResult(owner, { Q04: { status: 'clarify', answeredAt: T }, Q32: { status: 'lookup', answeredAt: T } });
+    const r = buildResult(owner, { Q03: { status: 'clarify', answeredAt: T }, Q32: { status: 'lookup', answeredAt: T } });
     expect(r.risks).toHaveLength(0);
   });
   it('marks an uncertain topic as provisional and adds its task', () => {
     const ctx = ctxOf({ ...owner, topicsNone: false, uncertainTopics: ['debt'] });
     expect(resolveRoutes(ctx).DEBT).toBe(false);
     const r = buildResult(ctx, {});
-    expect(r.tasks.map((t) => t.title)).toContain('Prüfen, ob Kredite, Gesellschafterdarlehen oder Sicherheiten bestehen');
+    expect(r.tasks.map((t) => t.title)).toContain('Prüfen, ob Fremdkapitalfinanzierung oder Sicherheiten auf Beteiligungen bestehen');
     expect(r.dimensions[2].reasons).toContainEqual({ kind: 'topic', topic: 'debt' });
   });
   it('shows the atares note only for Q41 = 0 or 50', () => {

@@ -10,7 +10,7 @@ export interface RemoteAnswerRow {
   question_id: string;
   status: string;
   points: number | null;
-  value: { followUp?: string | null } | null;
+  value: { followUp?: string | null; choice?: string | null; choices?: string[] | null; follows?: Record<string, number> | null } | null;
   requires_reconfirmation: boolean | null;
   inactive_since: string | null;
 }
@@ -23,6 +23,9 @@ export function answerMatches(local: Answer | null | undefined, remote: RemoteAn
   return remote.status === local.status
     && (remote.points ?? null) === points
     && (remote.value?.followUp ?? null) === (local.followUp ?? null)
+    && (remote.value?.choice ?? null) === (local.choice ?? null)
+    && JSON.stringify(remote.value?.choices ?? []) === JSON.stringify(local.choices ?? [])
+    && JSON.stringify(remote.value?.follows ?? {}) === JSON.stringify(local.choices?.length ? local.follows ?? {} : {})
     && !!remote.requires_reconfirmation === !!local.requiresReconfirmation
     && !!remote.inactive_since === !!local.inactiveSince;
 }

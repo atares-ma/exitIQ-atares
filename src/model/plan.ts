@@ -1,6 +1,9 @@
 // Sections 10 and 11: rules, tasks, the checklist of documents and the result
 // object that the pages and the Excel export render. Pure and deterministic.
 
+import { computeMasterScore, type MasterScore } from './masterscore';
+import { buildMeasurePlan, type MeasurePlan } from './measures';
+import { answerLabel, targetLabel } from './answers';
 import { CATALOGUE_VERSION, CHAPTERS, DEPENDENCIES, DOMAIN_LEAD, QUESTION_BY_ID, REPORT_VERSION, SCORING_VERSION } from './catalogue';
 import { TOPIC_SHORT } from './options';
 import {
@@ -51,10 +54,10 @@ export function evaluateRisks(ctx: AssessmentContext, answers: AnswerMap, score:
       action: 'Zeitplan mit dem Steuerberater an die Frist anpassen, bevor Käufer angesprochen werden', questionIds: ['Q28'] });
   }
   // R02: approvals not clarified and buyers are to be approached within six months.
-  if (p('Q04') === 0 && ctx.horizon === 'under_6') {
+  if (p('Q03') === 0 && ctx.horizon === 'under_6') {
     r.push({ rule: 'R02', severity: 'critical', title: 'Zustimmungen ungeklärt, Ansprache bald geplant',
       text: 'Sie möchten in weniger als sechs Monaten Käufer ansprechen, haben aber nicht geklärt, wer dem Verkauf zustimmen muss.',
-      action: 'Klären, wer dem Verkauf zustimmen muss, und den Ablauf festhalten', questionIds: ['Q04'] });
+      action: 'Klären, wer dem Verkauf zustimmen muss, und den Ablauf festhalten', questionIds: ['Q03'] });
   }
   // R03: essential rights (Q32, Q33 at 0; Q37 via its extra line, RG3).
   const rights: string[] = [];
@@ -131,13 +134,13 @@ const TIMING: Record<Horizon, [string, string, string]> = {
 
 /** P9: task text per uncertain topic. */
 const TOPIC_TASK: Record<Topic, string> = {
-  debt: 'Prüfen, ob Kredite, Gesellschafterdarlehen oder Sicherheiten bestehen',
+  debt: 'Prüfen, ob Fremdkapitalfinanzierung oder Sicherheiten auf Beteiligungen bestehen',
   acquisitions: 'Prüfen, ob aus früheren Zukäufen noch Integrationsaufgaben offen sind',
   employee_equity: 'Prüfen, ob Mitarbeitende oder Geschäftsführer beteiligt sind (Anteile, Optionen oder virtuelle Beteiligung)',
   regulated: 'Prüfen, ob wichtige Genehmigungen oder Zulassungen bestehen',
   contingent: 'Klären, ob ein Earn-out oder eine Rückbeteiligung in Frage kommt',
   shared_services: 'Prüfen, welche Leistungen das Unternehmen von einer anderen Firma des Eigentümers bezieht',
-  restructuring: 'Mit dem Steuerberater klären, ob es frühere Umstrukturierungen gab',
+  restructuring: 'Mit dem Steuerberater klären, ob es frühere Umstrukturierungen der Beteiligungsverhältnisse gab',
   cross_border_ops: 'Prüfen, ob es wesentliche Tätigkeit in mehreren Ländern gibt',
 };
 
@@ -199,7 +202,7 @@ export function buildTasks(ctx: AssessmentContext, answers: AnswerMap, score: Sc
       if (c.points === 100) continue;
       const text = questionText(q, ctx, answers);
       tasks.push({ ...base, key: `Q:${q.id}`, kind: 'gap', title: q.name,
-        reason: `Heute: ${text.anchors[(c.points ?? 0) / 50]} Ziel: ${text.anchors[2]}`, impact: (e * (100 - (c.points ?? 0))) / 100 });
+        reason: `Heute: ${a ? answerLabel(q, text.anchors, a) : text.anchors[(c.points ?? 0) / 50]} Ziel: ${targetLabel(q, text.anchors)}`, impact: (e * (100 - (c.points ?? 0))) / 100 });
     } else if (a?.requiresReconfirmation) {
       tasks.push({ ...base, key: `Q:${q.id}`, kind: 'reconfirm', title: `Erneut bestätigen: ${q.name}`, reason: 'Wieder im Umfang, bitte erneut bestätigen.', impact: e });
     } else if (a && (a.status === 'clarify' || a.status === 'lookup')) {
@@ -330,6 +333,10 @@ export interface Result extends ResultSnapshot {
   adviserNote: boolean;
   /** Questions of chapters 5–8 in scope that still need an answer (ER1). */
   remainingLater: string[];
+  /** Overall assessment of transaction readiness (FINAL Masterscore); null until all three values show. */
+  master: MasterScore | null;
+  /** Action plan from the catalogue of measures (Checkliste Exit-Vorbereitung). */
+  measures: MeasurePlan;
 }
 
 export function buildResult(ctx: AssessmentContext, answers: AnswerMap, now = new Date().toISOString()): Result {
@@ -366,6 +373,8 @@ export function buildResult(ctx: AssessmentContext, answers: AnswerMap, now = ne
     groups,
     scopeOpenNote: isOpenScope(ctx),
     adviserNote: !score.crisis && !!q41 && q41.known && (q41.points === 0 || q41.points === 50),
+    master: computeMasterScore(score, answers),
+    measures: buildMeasurePlan(ctx, answers, score),
     remainingLater: shown.filter((q) => q.chapter > 3 && !isKnown(answers[q.id]) && answers[q.id]?.status !== 'not_applicable').map((q) => q.id),
   };
 }

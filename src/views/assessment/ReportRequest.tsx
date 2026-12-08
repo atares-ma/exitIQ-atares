@@ -18,13 +18,14 @@ export function ReportRequest() {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ name: '', email: '', company: '', phone: '', note: '' });
   const [consent, setConsent] = useState(false);
+  const [techspheres, setTechspheres] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm({ ...form, [k]: e.target.value });
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const v = validateForm(form);
+    const v = validateForm({ ...form, techspheres });
     if ('error' in v) { setError(v.error); return; }
     if (!consent) { setError('Bitte bestätigen Sie die Einwilligung.'); return; }
     setBusy(true);
@@ -39,7 +40,7 @@ export function ReportRequest() {
     <section className="report-req no-print" aria-labelledby="report-req-title">
       <div className="report-req-head">
         <h2 className="h3" id="report-req-title">Ausführlichen Bericht anfordern</h2>
-        <p>Das atares-Team erstellt aus Ihren Antworten einen ausführlichen Bericht mit Einordnung und Empfehlungen und meldet sich in der Regel innerhalb von zwei bis drei Werktagen bei Ihnen. Kostenlos und unverbindlich.</p>
+        <p>Das atares-Team erstellt aus Ihren Antworten einen ausführlichen Bericht mit Einordnung und Empfehlungen und meldet sich in der Regel innerhalb von zwei Werktagen bei Ihnen. Kostenlos und unverbindlich.</p>
       </div>
 
       {done && !open ? (
@@ -58,6 +59,10 @@ export function ReportRequest() {
             <label>Telefon<input className="input input-light" type="tel" maxLength={LIMITS.phone} autoComplete="tel" value={form.phone} onChange={set('phone')} /></label>
           </div>
           <label>Möchten Sie uns noch etwas mitteilen?<textarea className="input input-light" rows={3} maxLength={LIMITS.note} value={form.note} onChange={set('note')} /></label>
+          <label className="report-req-consent">
+            <input type="checkbox" checked={techspheres} onChange={(e) => setTechspheres(e.target.checked)} />
+            <span>Ich möchte mich auch für <b>TechSpheres</b> registrieren, den monatlichen Newsletter von atares mit Deals, Bewertungen und Analysen aus B2B Industrial Tech. (optional)</span>
+          </label>
           <label className="report-req-consent">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
             <span>Ich bin einverstanden, dass atares meine Angaben sowie meine Antworten und Ergebnisse aus ExitIQ verarbeitet, um den Bericht zu erstellen und mich dazu zu kontaktieren. Details in der <a href={privacyUrl()}>Datenschutzerklärung</a>. *</span>

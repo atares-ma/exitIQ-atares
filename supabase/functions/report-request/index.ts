@@ -23,7 +23,7 @@ function blankContext() {
 }
 
 // src/model/catalogue.ts
-var CATALOGUE_VERSION = "catalogue-2026.12-v2.1";
+var CATALOGUE_VERSION = "catalogue-2026.12-v3.0";
 var SCORING_VERSION = "scoring-2.0.0";
 var REPORT_VERSION = "report-2.0.0";
 var DIMENSIONS = [
@@ -58,21 +58,21 @@ var PROFILE_NAMES = {
   VC: "Venture Capital"
 };
 var CHAPTERS = [
-  { title: "Ziele, Entscheidung und Zukunftsplan", ids: ["Q01", "Q02", "Q44", "Q05", "Q06", "Q50", "Q03", "Q04", "Q54"] },
+  { title: "Ziele, Entscheidung und Zukunftsplan", ids: ["Q01", "Q02", "Q44", "Q05", "Q06", "Q50", "Q03", "Q54"] },
   { title: "Wirtschaftlichkeit und Leistungsversprechen", ids: ["Q07", "Q08", "Q19", "Q20"] },
   { title: "Umsatz, Lieferkette und Betrieb", ids: ["Q09", "Q10", "Q11", "Q15", "Q16", "Q17", "Q18", "Q47"] },
   { title: "Personen und Kontinuit\xE4t", ids: ["Q12", "Q13", "Q14", "Q46"] },
   { title: "Finanzen", ids: ["Q21", "Q45", "Q22", "Q23", "Q24", "Q55"] },
-  { title: "Steuern", ids: ["Q25", "Q26", "Q28", "Q29", "Q31", "Q49", "Q52"] },
+  { title: "Steuern", ids: ["Q25", "Q26", "Q28", "Q29", "Q49", "Q52"] },
   { title: "Recht", ids: ["Q32", "Q33", "Q53", "Q34", "Q35", "Q36", "Q37", "Q38", "Q39"] },
   { title: "Transaktionsdurchf\xFChrung", ids: ["Q41", "Q48"] }
 ];
 var ROUTE_LABELS = {
   CORE: "Kernfragen",
   RESTRUCTURING: "Fr\xFChere Umstrukturierungen",
-  DEBT: "Kredite und Sicherheiten",
+  DEBT: "Fremdkapital und Sicherheiten",
   ACQUISITIONS: "Integration von Zuk\xE4ufen",
-  CONTINGENT: "Earn-out oder R\xFCckbeteiligung",
+  CONTINGENT: "Earn-out oder R\xFCckbeteiligung (entf\xE4llt)",
   REGULATED: "Genehmigungen und Zulassungen",
   EMPLOYEE_EQUITY: "Beteiligung von Mitarbeitenden",
   INVESTOR_RIGHTS: "Investorenrechte",
@@ -169,7 +169,7 @@ var QUESTIONS = [
       "Haben Sie festgelegt, welche Rolle Sie nach dem Verkauf \xFCbernehmen und wie lange?",
       "Nein, das ist noch offen.",
       "Rolle und Dauer stehen, f\xFCr ausscheidende Personen fehlt ein Nachfolger.",
-      "Ja, Rolle und Dauer stehen; wo jemand ausscheidet, ist ein Nachfolger benannt."
+      "Ja, Rolle und Dauer stehen, auch f\xFCr mitarbeitende Familienmitglieder; wo jemand ausscheidet, ist ein Nachfolger benannt."
     )
   ),
   q(
@@ -188,37 +188,31 @@ var QUESTIONS = [
       "Ja, Ma\xDFnahmen und Ergebniswirkung sind \xFCbergeleitet, Grenzen sind benannt."
     )
   ),
+  // Q03 and Q04 merged into one item (Excel 'FINAL Fragenkatalog', MF 3/4). Id stays Q03; four answers.
   q(
     "Q03",
     "S2",
     3,
     "CORE",
-    "Einigkeit der Entscheider",
+    "Entscheider, Zustimmungen und Einigkeit",
     "G",
-    c("F\xFChrender Gesellschafter / Gremien", "Sie", "F\xFChrender Gesellschafter"),
-    "Gesellschafterbeschluss oder gemeinsames Zielpapier der Gesellschafter",
+    c("F\xFChrender Gesellschafter / Gremien / Recht", "Sie oder Ihr Anwalt", "F\xFChrender Gesellschafter / Ihr Anwalt"),
+    "Gesellschafterbeschluss oder gemeinsames Zielpapier der Gesellschafter sowie \xDCbersicht erforderlicher Zustimmungen (Gesellschaftsvertrag, Beirat, ggf. Ehepartner) mit Zeitplan",
     t(
-      "Sind sich alle, die \xFCber den Verkauf mitentscheiden, \xFCber die Ziele einig?",
-      "Nein, es gibt grundlegende Meinungsunterschiede.",
-      "Weitgehend, einzelne wichtige Punkte sind offen.",
-      "Ja, gemeinsam beschlossen, oder ich entscheide allein."
-    )
-  ),
-  q(
-    "Q04",
-    "S2",
-    2,
-    "CORE",
-    "Zustimmungen zum Verkauf",
-    "G",
-    c("Recht / Gremienb\xFCro", "Sie oder Ihr Anwalt", "Recht / Ihr Anwalt"),
-    "\xDCbersicht erforderlicher Zustimmungen (Gesellschaftsvertrag, Beirat, ggf. Ehepartner) mit Zeitplan",
-    t(
-      "Haben Sie gekl\xE4rt, wer einem Verkauf zustimmen muss (z. B. Mitgesellschafter, Beirat, Ehepartner)?",
-      "Nein, das haben wir nicht gekl\xE4rt.",
-      "Die Beteiligten kennen wir, Ablauf und Zeitpunkt sind offen.",
-      "Ja, Zustimmungen, Ablauf und Zeitplan sind festgehalten."
-    )
+      "Ist gekl\xE4rt, wer \xFCber einen Verkauf mitentscheidet oder ihm zustimmen muss (z. B. Mitgesellschafter, Beirat, Ehepartner), und besteht zwischen diesen Personen Einigkeit \xFCber die Transaktionsziele?",
+      "Keiner der Punkte ist bisher gekl\xE4rt.",
+      "Teilweise.",
+      "Ja, die Transaktionsziele sind (gemeinsam) beschlossen, und alle Zustimmungen, Ablauf und Zeitplan sind festgehalten."
+    ),
+    {
+      knockout: true,
+      options: [
+        { key: "1", label: "Ja, die Transaktionsziele sind (gemeinsam) beschlossen, und alle Zustimmungen, Ablauf und Zeitplan sind festgehalten.", points: 100 },
+        { key: "2", label: "Teilweise. Es existiert noch keine klare Absprache zwischen den aktuellen Gesellschaftern.", points: 50 },
+        { key: "3", label: "Teilweise. Die externe Zustimmungsbed\xFCrftigkeit muss noch gekl\xE4rt werden.", points: 50 },
+        { key: "4", label: "Keiner der Punkte ist bisher gekl\xE4rt.", points: 0 }
+      ]
+    }
   ),
   q(
     "Q54",
@@ -251,7 +245,7 @@ var QUESTIONS = [
       "Nein, das haben wir noch nicht ermittelt.",
       "Ungef\xE4hr: Wir wissen, welche Sondereffekte es gab, haben sie aber nicht schriftlich aufbereitet.",
       "Ja, es gibt eine schriftliche \xDCberleitung mit bereinigten Zahlen, z. B. vom Steuerberater.",
-      "Sondereffekte sind z. B. einmalige Verk\xE4ufe, ein Rechtsstreit, private Kosten \xFCber die Firma oder ein Gesch\xE4ftsf\xFChrergehalt, das nicht dem Marktniveau entspricht."
+      "Sondereffekte sind z. B. einmalige Verk\xE4ufe, ein Rechtsstreit, private Kosten \xFCber die Firma, ein Gesch\xE4ftsf\xFChrergehalt, das nicht dem Marktniveau entspricht, oder Mieten und Vertr\xE4ge mit Gesellschaftern oder Angeh\xF6rigen, die nicht markt\xFCblich sind."
     )
   ),
   q(
@@ -282,8 +276,8 @@ var QUESTIONS = [
     t(
       "K\xF6nnen Sie belegen, warum sich Kunden f\xFCr Ihr Produkt oder Ihre Leistung entscheiden?",
       "Nein, das beruht auf unserer Einsch\xE4tzung.",
-      "Teilweise, zum Beispiel einzelne Referenzen oder Kundenstimmen.",
-      "Ja, zum Beispiel mit Kundenbefragungen, Referenzen oder Zahlen zu Wiederkauf und Preisen."
+      "Teilweise, zum Beispiel einzelne Referenzen oder Kundenstimmen, oder der Au\xDFenauftritt ist nicht aktuell.",
+      "Ja, zum Beispiel mit Kundenbefragungen, Referenzen oder Zahlen zu Wiederkauf und Preisen, und Website und Unterlagen zeigen diese Vorteile aktuell und einheitlich."
     )
   ),
   q(
@@ -299,8 +293,10 @@ var QUESTIONS = [
       "Wissen Sie, wie Sie Ihr Angebot als N\xE4chstes weiterentwickeln?",
       "Nein, Priorit\xE4ten sind nicht festgelegt.",
       "Die Priorit\xE4ten stehen, ein Umsetzungsplan fehlt.",
-      "Ja, mit Budget, Personal, Meilensteinen und Erfolgskennzahlen."
-    )
+      "Ja, mit Budget, Personal, Meilensteinen und Erfolgskennzahlen; digitale M\xF6glichkeiten sind dabei gepr\xFCft.",
+      "z. B. neue Produkte oder Leistungen, digitale Angebote oder neue M\xE4rkte"
+    ),
+    { knockout: true }
   ),
   // ── Kapitel 3: Umsatz, Lieferkette und Betrieb ────────────────────────────
   q(
@@ -319,13 +315,14 @@ var QUESTIONS = [
       "Ja, Gegenma\xDFnahmen sind festgehalten, oder kein Kunde bringt \xFCber 10 % Umsatz."
     )
   ),
+  // Q10: instead of "Muss ich erst klären" the option "Nicht relevant" (MF 33), counted like "Trifft auf uns nicht zu".
   q(
     "Q10",
     "O2",
     2,
     "CORE",
     "Kundenbindung",
-    "K",
+    "-",
     c("Vertriebsleitung", "Sie"),
     "Auswertung Kundenbindung \xFCber 3 Jahre plus Vertrags\xFCbersicht",
     t(
@@ -334,7 +331,8 @@ var QUESTIONS = [
       "Teilweise, die Zahlen sind l\xFCckenhaft.",
       "Ja, mit Zahlen \xFCber mehrere Jahre.",
       "z. B. Anteil Stammkunden am Umsatz, Folgeauftr\xE4ge von Bestandskunden, Verl\xE4ngerungen von Vertr\xE4gen oder wie lange Kunden im Schnitt bei Ihnen bleiben"
-    )
+    ),
+    { naAllowed: true }
   ),
   q(
     "Q11",
@@ -368,21 +366,40 @@ var QUESTIONS = [
       "Ja, beschrieben und mit festen Verantwortlichen."
     )
   ),
+  // Q16 reworded (MF 44 to 48): multiple choice with two follow-up questions, see `multi`.
   q(
     "Q16",
     "O4",
     2,
     "CORE",
-    "Engp\xE4sse bei mehr Nachfrage",
+    "Steigerung des operativen Ergebnisses",
     "K",
     c("Operations / CFO", "Sie"),
-    "Engpassanalyse mit Ma\xDFnahmen und Ressourcen",
+    "\xDCbersicht der Ma\xDFnahmen zur Ergebnissteigerung mit Steuerungsinstrumenten, KPIs bzw. Digitalisierungskonzept",
     t(
-      "Wissen Sie, was Sie bei deutlich mehr Nachfrage bremsen w\xFCrde und wie Sie das l\xF6sen?",
-      "Nein, das haben wir nicht gepr\xFCft.",
-      "Die Engp\xE4sse kennen wir, L\xF6sungen fehlen noch.",
-      "Ja, Engp\xE4sse und L\xF6sungen mit Ressourcen sind festgehalten."
-    )
+      "Wissen Sie, welche Ma\xDFnahmen Ihr Unternehmen heute ansto\xDFen k\xF6nnte, um zus\xE4tzliches Umsatz- bzw. Ergebniswachstum zu generieren?",
+      "Nein, das haben wir noch nicht gepr\xFCft.",
+      "Ja, Ma\xDFnahmen sind erkannt.",
+      "Wir sind in der Umsetzung eines datenbasierten Ergebnissteigerungsprogramms."
+    ),
+    {
+      knockout: true,
+      multi: {
+        exclusive: "1",
+        options: [
+          { key: "1", label: "Nein, das haben wir noch nicht gepr\xFCft.", points: 0 },
+          { key: "2", label: "Ja, wir k\xF6nnen mit zus\xE4tzlichem Vertriebseinsatz mehr Auftr\xE4ge generieren.", follow: "kpi" },
+          { key: "3", label: "Ja, wir k\xF6nnen mit h\xF6herer Kapazit\xE4t / besserer Auslastung mehr Auftr\xE4ge abwickeln.", follow: "kpi" },
+          { key: "4", label: "Ja, wir k\xF6nnen Kosten nachhaltig reduzieren.", follow: "kpi" },
+          { key: "5", label: "Ja, die Digitalisierung von Produkten und Prozessen bietet uns Umsatz- und Kosteneinsparungschancen.", follow: "digital" },
+          { key: "6", label: "Wir sind in der Umsetzung eines datenbasierten Ergebnissteigerungsprogramms.", points: 100 }
+        ],
+        follows: {
+          kpi: "Sind geeignete Steuerungs- und Kontrollinstrumente sowie robuste KPIs eingef\xFChrt?",
+          digital: "Gibt es bereits ein Digitalisierungskonzept?"
+        }
+      }
+    }
   ),
   q(
     "Q17",
@@ -462,7 +479,8 @@ var QUESTIONS = [
       "K\xF6nnte jemand anderes die Arbeit Ihrer wichtigsten Fachleute \xFCbernehmen, wenn diese l\xE4nger ausfallen?",
       "Nein, daf\xFCr gibt es niemanden.",
       "Eine Vertretung ist benannt, aber nicht eingearbeitet.",
-      "Ja, die Vertretung ist eingearbeitet und das Wissen \xFCbergeben."
+      "Ja, die Vertretung ist eingearbeitet, das Wissen \xFCbergeben, und die wichtigsten Fachleute sind an das Unternehmen gebunden.",
+      "Bindung hei\xDFt z. B. passende Vertr\xE4ge, Entwicklungsm\xF6glichkeiten oder eine Beteiligung am Erfolg."
     )
   ),
   q(
@@ -513,7 +531,8 @@ var QUESTIONS = [
       "Teilweise: Die Unterlagen liegen vor, aber nicht alle Abweichungen sind erkl\xE4rt.",
       "Ja, Monatszahlen und Abschl\xFCsse sind abgestimmt, Abweichungen sind erkl\xE4rt.",
       "z. B. ob die Monatsauswertungen (BWA) eines Jahres zum Ergebnis im Jahresabschluss passen. Abweichungen durch Abschlussbuchungen sind normal, sollten aber erkl\xE4rbar sein."
-    )
+    ),
+    { knockout: true }
   ),
   q(
     "Q45",
@@ -544,8 +563,10 @@ var QUESTIONS = [
       "Haben Sie eine Planung f\xFCr die n\xE4chsten Jahre, deren Annahmen Sie erkl\xE4ren k\xF6nnen?",
       "Nein, es gibt keine Planung.",
       "Es gibt eine Planung, die Annahmen sind nicht festgehalten.",
-      "Ja, jede Planzahl beruht auf einer festgehaltenen Annahme."
-    )
+      "Ja, jede Planzahl beruht auf einer festgehaltenen Annahme.",
+      "Dazu geh\xF6rt, dass Sie wissen, mit welchen Kunden, Produkten oder Projekten Sie Geld verdienen und welche Ma\xDFnahmen Umsatz und Ergebnis verbessern sollen."
+    ),
+    { knockout: true }
   ),
   q(
     "Q23",
@@ -560,7 +581,8 @@ var QUESTIONS = [
       "Wissen Sie, welche Schulden, Pensionszusagen und Bankguthaben beim Verkauf vom Kaufpreis abgezogen oder hinzugerechnet werden?",
       "Nein, damit haben wir uns noch nicht befasst.",
       "Die gro\xDFen Posten kennen wir, eine vollst\xE4ndige Aufstellung fehlt.",
-      "Ja, alle Posten sind mit aktuellen Betr\xE4gen aufgestellt."
+      "Ja, alle Posten sind mit aktuellen Betr\xE4gen aufgestellt, und Firmen- und Privatverm\xF6gen sind getrennt.",
+      "Dazu geh\xF6ren auch Verm\xF6gen, das der Betrieb nicht braucht (z. B. Immobilien, Fahrzeuge), privat genutzte Verm\xF6genswerte, F\xF6rdermittel mit R\xFCckzahlungspflicht und ein un\xFCblich hoher Bestand an Forderungen oder Vorr\xE4ten."
     )
   ),
   q(
@@ -577,7 +599,8 @@ var QUESTIONS = [
       "Nein, das haben wir nicht gepr\xFCft.",
       "Das wissen wir, das Vorgehen ist aber nicht geplant.",
       "Ja, gepr\xFCft; n\xF6tige Zustimmungen und Zeitplan sind festgehalten."
-    )
+    ),
+    { knockout: true }
   ),
   q(
     "Q55",
@@ -606,7 +629,7 @@ var QUESTIONS = [
     c("Verk\xE4ufer / steuerliche Leitung", "Sie oder Ihr Steuerberater", "Sie / Ihr Steuerberater"),
     "Datierter steuerlicher Vergleich der Verkaufsformen mit Annahmen und Auftrag des Steuerberaters",
     t(
-      "Hat ein Steuerberater gepr\xFCft, wie Sie den Verkauf steuerlich am besten gestalten (z. B. Anteile direkt, \xFCber eine Holding, nur der Gesch\xE4ftsbetrieb)?",
+      "Hat ein Steuerberater gepr\xFCft, wie Sie den Verkauf steuerlich am besten gestalten (z. B. Anteile direkt, \xFCber eine Holding, nur der Gesch\xE4ftsbetrieb) und welche Implikationen bestimmte Strukturierungskomponenten haben (erfolgsabh\xE4ngiger und sp\xE4ter gezahlter Kaufpreisteil, R\xFCckbeteiligung)?",
       "Nein, noch nicht.",
       "Wir haben es allgemein besprochen, ein Vergleich fehlt.",
       "Ja, ein Steuerberater mit Erfahrung bei Unternehmensverk\xE4ufen hat die Verkaufsformen verglichen und schriftlich festgehalten."
@@ -659,25 +682,8 @@ var QUESTIONS = [
       "Nein, das haben wir nicht gezielt gepr\xFCft.",
       "Teilweise, z. B. bei der letzten Betriebspr\xFCfung, seither aber nicht systematisch.",
       "Ja, gezielt gepr\xFCft: Es gibt keine offenen Risiken, oder sie sind bewertet und dokumentiert.",
-      "z. B. private Kosten \xFCber die Firma, Gesch\xE4ftsf\xFChrergehalt, Umsatzsteuer oder Folgen fr\xFCherer Umstrukturierungen. Die laufende Steuererkl\xE4rung durch Ihren Steuerberater z\xE4hlt nicht als Pr\xFCfung."
+      "z. B. private Kosten \xFCber die Firma, Gesch\xE4ftsf\xFChrergehalt, Umsatzsteuer, Sozialabgaben und der Einsatz freier Mitarbeiter oder Folgen fr\xFCherer Umstrukturierungen. Die laufende Steuererkl\xE4rung durch Ihren Steuerberater z\xE4hlt nicht als Pr\xFCfung."
     )
-  ),
-  q(
-    "Q31",
-    "T2",
-    3,
-    "CONTINGENT",
-    "Steuern auf Earn-out oder R\xFCckbeteiligung",
-    "G",
-    c("Steuerberater der Verk\xE4ufer", "Ihr Steuerberater"),
-    "Steuerliche Stellungnahme zu Earn-out, R\xFCckbeteiligung bzw. aufgeschobener Zahlung",
-    t(
-      "Hat Ihr Steuerberater gepr\xFCft, wie ein erfolgsabh\xE4ngiger oder sp\xE4ter gezahlter Kaufpreisteil oder eine R\xFCckbeteiligung besteuert w\xFCrde?",
-      "Nein, das wurde nicht gepr\xFCft.",
-      "Grunds\xE4tzlich besprochen, die steuerliche Behandlung ist nicht festgehalten.",
-      "Ja, Behandlung und Annahmen sind festgehalten."
-    ),
-    { naAllowed: true }
   ),
   q(
     "Q49",
@@ -725,7 +731,7 @@ var QUESTIONS = [
       "K\xF6nnen Sie l\xFCckenlos belegen, wem die Anteile an Ihrem Unternehmen geh\xF6ren?",
       "Nein, es gibt L\xFCcken in den Unterlagen.",
       "Weitgehend, einzelne Punkte sind offen.",
-      "Ja, Gesellschafterliste und alle \xDCbertragungen, z. B. Erbe oder Schenkung, sind belegt."
+      "Ja, Gesellschafterliste und alle \xDCbertragungen, z. B. Erbe oder Schenkung, sind belegt, ebenso eigene Beteiligungen an anderen Unternehmen."
     )
   ),
   q(
@@ -742,7 +748,8 @@ var QUESTIONS = [
       "Nein, das ist nicht geregelt.",
       "Gr\xF6\xDFtenteils; bei Freelancern oder Lizenzen ist manches unklar.",
       "Ja, alles schriftlich belegt, oder wir nutzen nur Standardlizenzen."
-    )
+    ),
+    { knockout: true }
   ),
   q(
     "Q53",
@@ -771,11 +778,13 @@ var QUESTIONS = [
     c("Recht / Vertrieb", "Sie oder Ihr Anwalt", "Vertrieb / Ihr Anwalt"),
     "\xDCbersicht wesentlicher Vertr\xE4ge (Kunden, Lieferanten, Miete, Lizenzen) mit Kontrollwechselklauseln und Zustimmungen",
     t(
-      "Haben Sie gepr\xFCft, ob wichtige Vertr\xE4ge, z. B. mit gro\xDFen Kunden, Lieferanten oder dem Vermieter, bei einem Verkauf gek\xFCndigt werden k\xF6nnen oder eine Zustimmung brauchen?",
+      "Haben Sie gepr\xFCft, ob wichtige Vertr\xE4ge, z. B. mit gro\xDFen Kunden, Lieferanten, dem Vermieter oder einer F\xF6rderanstalt, bei einem Verkauf gek\xFCndigt werden k\xF6nnen oder eine Zustimmung brauchen?",
       "Nein, das haben wir nicht gepr\xFCft.",
       "Die wichtigsten Vertr\xE4ge sind gepr\xFCft, Folgeschritte sind offen.",
-      "Ja, gepr\xFCft; n\xF6tige Zustimmungen und Schritte sind festgehalten."
-    )
+      "Ja, gepr\xFCft; n\xF6tige Zustimmungen und Schritte sind festgehalten, und die Vertr\xE4ge liegen vollst\xE4ndig und digital vor.",
+      "Dazu z\xE4hlen auch Miet- und Leasingvertr\xE4ge sowie Arbeitsvertr\xE4ge von Schl\xFCsselpersonen."
+    ),
+    { knockout: true }
   ),
   q(
     "Q35",
@@ -790,7 +799,8 @@ var QUESTIONS = [
       "Haben Sie einen vollst\xE4ndigen \xDCberblick \xFCber laufende oder drohende Streitigkeiten, z. B. mit Kunden, Mitarbeitenden oder Beh\xF6rden?",
       "Nein, dazu gibt es keinen \xDCberblick.",
       "Bekannte F\xE4lle sind erfasst, aber nicht bewertet.",
-      "Ja, es gibt keine, oder alle sind bewertet und finanziell ber\xFCcksichtigt."
+      "Ja, es gibt keine, oder alle sind bewertet und finanziell ber\xFCcksichtigt.",
+      "Dazu geh\xF6rt auch, ob Ihre Versicherungen die wesentlichen Risiken abdecken."
     )
   ),
   q(
@@ -806,7 +816,8 @@ var QUESTIONS = [
       "Hat jemand, z. B. Ihr Datenschutzbeauftragter, gepr\xFCft, ob Ihr Unternehmen die Datenschutzregeln einh\xE4lt?",
       "Nein, das hat niemand gepr\xFCft.",
       "Ja, aber offene Punkte sind noch nicht behoben.",
-      "Ja, gepr\xFCft; offene Punkte sind behoben oder haben Verantwortliche und Termine."
+      "Ja, gepr\xFCft; offene Punkte sind behoben oder haben Verantwortliche und Termine, auch bei anderen wichtigen Vorgaben wie Compliance und Umwelt.",
+      "Ein K\xE4ufer pr\xFCft auch andere Vorgaben, z. B. Regeln gegen Korruption, Umweltauflagen und Zertifizierungen."
     )
   ),
   q(
@@ -871,7 +882,7 @@ var QUESTIONS = [
       "Haben Sie schon ein Team f\xFCr den Verkauf, z. B. mit einem M&A-Berater?",
       "Nein, noch nicht.",
       "Teilweise; ein internes Team oder ein erfahrener Berater fehlt noch.",
-      "Ja, Team und Berater stehen, Rollen und Zeitplan sind vereinbart."
+      "Ja, Team und Berater stehen, Rollen und Zeitplan sind vereinbart, und es ist festgelegt, wer wann vom Verkauf erf\xE4hrt."
     )
   ),
   q(
@@ -898,7 +909,6 @@ var DEPENDENCIES = {
   Q22: ["Q21"],
   Q23: ["Q21"],
   Q24: ["Q23"],
-  Q31: ["Q25"],
   Q38: ["Q32"],
   Q45: ["Q44"],
   Q48: ["Q46", "Q47"],
@@ -906,6 +916,62 @@ var DEPENDENCIES = {
   Q52: ["Q26"]
 };
 for (const ch of CHAPTERS) for (const id of ch.ids) if (!QUESTION_BY_ID[id]) throw new Error(`Unknown question ${id} in chapter ${ch.title}`);
+
+// src/model/answers.ts
+function multiResult(q2, a) {
+  if (!q2.multi || !a?.choices?.length) return null;
+  if (a.choices.includes(q2.multi.exclusive)) return { score: 0, worst: 0 };
+  const values = [];
+  for (const key of a.choices) {
+    const o = q2.multi.options.find((x) => x.key === key);
+    if (!o) continue;
+    if (o.points != null) values.push(o.points);
+    else if (o.follow) {
+      const v = a.follows?.[o.follow];
+      if (v == null) return null;
+      values.push(v);
+    }
+  }
+  if (!values.length) return null;
+  return { score: Math.max(...values), worst: Math.min(...values) };
+}
+function knockoutPoints(q2, a) {
+  if (!a || a.status !== "substantive" || a.points == null || a.requiresReconfirmation || a.inactiveSince) return null;
+  if (q2.multi) return multiResult(q2, a)?.worst ?? null;
+  return a.points;
+}
+function migrateAnswers(answers) {
+  const out = {};
+  for (const [id, a] of Object.entries(answers ?? {})) {
+    if (id === "Q04" || id === "Q31") continue;
+    const q2 = QUESTION_BY_ID[id];
+    if (!q2) continue;
+    if (q2.multi && a.status === "substantive" && !a.choices?.length) continue;
+    if (q2.options && a.status === "substantive" && !a.choice) {
+      const match = q2.options.filter((o) => o.points === a.points);
+      if (match.length !== 1) continue;
+      out[id] = { ...a, choice: match[0].key };
+      continue;
+    }
+    out[id] = a;
+  }
+  return out;
+}
+var FOLLOW_LABEL = { 100: "Ja", 50: "Wird derzeit eingef\xFChrt", 0: "Nein" };
+function answerLabel(q2, anchors, a) {
+  if (q2.options && a.choice) return q2.options.find((o) => o.key === a.choice)?.label ?? anchors[(a.points ?? 0) / 50];
+  if (q2.multi && a.choices?.length) {
+    const m = q2.multi;
+    const picked = m.options.filter((o) => a.choices.includes(o.key)).map((o) => o.label).join(" \xB7 ");
+    const fu = ["kpi", "digital"].filter((k) => a.follows?.[k] != null).map((k) => `${m.follows[k]} ${FOLLOW_LABEL[a.follows[k]]}`);
+    return [picked, ...fu].join(" \xB7 ");
+  }
+  return anchors[(a.points ?? 0) / 50];
+}
+function targetLabel(q2, anchors) {
+  if (q2.options) return q2.options.find((o) => o.points === 100)?.label ?? anchors[2];
+  return anchors[2];
+}
 
 // src/model/options.ts
 var OWNERSHIP_OPTIONS = [
@@ -941,13 +1007,13 @@ var HORIZON_OPTIONS = [
   { value: "undecided", label: "Noch nicht entschieden" }
 ];
 var TOPIC_SHORT = {
-  debt: "Kredite und Sicherheiten",
+  debt: "Fremdkapital und Sicherheiten",
   acquisitions: "Fr\xFCherer Zukauf",
   employee_equity: "Beteiligung von Mitarbeitenden",
   regulated: "Genehmigungen",
   contingent: "Earn-out oder R\xFCckbeteiligung",
   shared_services: "Leistungen einer anderen Firma des Eigent\xFCmers",
-  restructuring: "Fr\xFChere Umstrukturierungen",
+  restructuring: "Fr\xFChere Umstrukturierung der Beteiligungsverh\xE4ltnisse",
   cross_border_ops: "T\xE4tigkeit in mehreren L\xE4ndern"
 };
 var SELLER_OPTIONS = [
@@ -1050,7 +1116,8 @@ function resolveRoutes(ctx) {
     RESTRUCTURING: on(topics.has("restructuring")),
     DEBT: on(topics.has("debt")),
     ACQUISITIONS: on(topics.has("acquisitions")),
-    CONTINGENT: on(topics.has("contingent")),
+    // Earn-out module dropped with Q31 (MF 133); the topic no longer activates a module.
+    CONTINGENT: false,
     REGULATED: on(topics.has("regulated")),
     EMPLOYEE_EQUITY: on(topics.has("employee_equity")),
     INVESTOR_RIGHTS: on(hasPE(ctx) || hasVC(ctx)),
@@ -1127,8 +1194,6 @@ function questionText(q2, ctx, answers = {}) {
     case "Q06":
       return T(isEmployedOrMixed(ctx) ? "Ist festgelegt, welche Rolle die heutige Gesch\xE4ftsf\xFChrung nach dem Verkauf \xFCbernimmt und wie lange?" : b.question);
     case "Q03":
-      return T(b.question, [a0, a50, isEmployedOrMixed(ctx) ? "Ja, gemeinsam beschlossen, oder eine Person entscheidet allein." : a100]);
-    case "Q04":
       if (hasCorporate(ctx)) return T(ex(b.question, "(z. B. Mitgesellschafter, Beirat, Ehepartner)", "(z. B. Vorstand, Aufsichtsrat)"));
       if (hasPE(ctx) || hasVC(ctx)) return T(ex(b.question, "(z. B. Mitgesellschafter, Beirat, Ehepartner)", "(z. B. Mitgesellschafter, Beirat, Investmentkomitee)"));
       return T(b.question);
@@ -1197,6 +1262,7 @@ function questionText(q2, ctx, answers = {}) {
   }
 }
 function naLabel(q2) {
+  if (q2.id === "Q10") return "Nicht relevant";
   return q2.id === "Q53" ? "Trifft auf uns nicht zu, der Teil wird als eigene Gesellschaft verkauft" : "Trifft auf uns nicht zu";
 }
 var STATUS_LABEL = {
@@ -1230,7 +1296,7 @@ function validateForm(raw) {
   if (name.length > LIMITS.name) return { error: "Der Name ist zu lang." };
   if (!EMAIL_RE.test(email) || email.length > LIMITS.email) return { error: "Bitte geben Sie eine g\xFCltige E-Mail-Adresse an." };
   if (company.length > LIMITS.company || phone.length > LIMITS.phone || note.length > LIMITS.note) return { error: "Eine Angabe ist zu lang." };
-  return { form: { name, email, company: company || null, phone: phone || null, note: note || null } };
+  return { form: { name, email, company: company || null, phone: phone || null, note: note || null, techspheres: raw.techspheres === true } };
 }
 var esc = (x) => String(x ?? "").replace(/[&<>"']/g, (c2) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c2]);
 function answerText(id, ctx, answers, auto) {
@@ -1243,7 +1309,7 @@ function answerText(id, ctx, answers, auto) {
   if (a.status === "clarify" || a.status === "lookup") return STATUS_LABEL[a.status];
   const t2 = questionText(q2, ctx, answers);
   const follow = a.followUp ? ` \xB7 Zusatzfrage: ${a.followUp === "yes" ? "Ja" : "Nein"}` : "";
-  return `${t2.anchors[(a.points ?? 0) / 50]} (${a.points} Punkte)${follow}`;
+  return `${answerLabel(q2, t2.anchors, a)} (${a.points ?? "offen"} Punkte)${follow}`;
 }
 function contextRows(ctx, r) {
   const c2 = ctx.company;
@@ -1297,12 +1363,16 @@ function teamEmailHtml(form, ctx, answers, r, meta) {
 <div style="max-width:760px;margin:0 auto;background:#fff;padding:28px;border-radius:12px">
 <h1 style="font-size:20px;margin:0 0 4px">Ausf\xFChrlicher Bericht angefordert</h1>
 <p style="margin:0 0 16px;color:#324e5e;font-size:13px">${esc(meta.requestedAt.toLocaleString("de-DE", { timeZone: "Europe/Berlin" }))} \xB7 Assessment ${esc(meta.assessmentId)}</p>
-${h("Kontakt")}<table style="font-size:14px">${row("Name", form.name)}${row("E-Mail", form.email)}${form.company ? row("Unternehmen", form.company) : ""}${form.phone ? row("Telefon", form.phone) : ""}</table>
+<p style="margin:0 0 16px;font-size:14px;background:#e6f5f5;border-left:3px solid #00c3bf;padding:10px 12px;border-radius:0 8px 8px 0"><b>Ablauf:</b> Bericht bis sp\xE4testens ${esc(new Date(meta.requestedAt.getTime() + 48 * 3600 * 1e3).toLocaleString("de-DE", { timeZone: "Europe/Berlin", weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }))} Uhr erstellen (48 Stunden). Vor dem Versand gibt ein Partner den Bericht nach der Qualit\xE4tskontrolle frei.</p>
+${h("Kontakt")}<table style="font-size:14px">${row("Name", form.name)}${row("E-Mail", form.email)}${form.company ? row("Unternehmen", form.company) : ""}${form.phone ? row("Telefon", form.phone) : ""}${row("TechSpheres", form.techspheres ? "Ja, m\xF6chte sich f\xFCr TechSpheres registrieren" : "Nein")}</table>
 ${form.note ? `<p style="font-size:14px;background:#f2f3f4;padding:10px 12px;border-radius:8px;white-space:pre-wrap">${esc(form.note)}</p>` : ""}
 ${h("Ausgangslage")}<table style="font-size:14px">${contextRows(ctx, r).map(([k, v]) => row(k, v)).join("")}</table>
+${h("Gesamteinsch\xE4tzung")}<p style="font-size:15px;margin:0"><b>${esc(r.master ? r.master.label : "Noch keine Gesamteinsch\xE4tzung (nicht alle drei Werte stehen fest)")}</b>${r.master ? ` \xB7 Gesamtwert ${r.master.overall}${r.master.lowestDomain ? ` \xB7 niedrigster Bereich: ${esc(r.master.lowestDomain.name)} (${r.master.lowestDomain.index})` : ""}` : ""}</p>
+${r.master && (r.master.knockoutsAt0.length || r.master.knockoutsAt50.length) ? `<p style="font-size:13px;color:#324e5e;margin:6px 0 0">K.O.-Fragen bei 0: ${esc(r.master.knockoutsAt0.map((id) => QUESTION_BY_ID[id].name).join(", ") || "keine")} \xB7 bei 50: ${esc(r.master.knockoutsAt50.map((id) => QUESTION_BY_ID[id].name).join(", ") || "keine")}</p>` : ""}
 ${h("Werte")}<table style="font-size:14px">${r.dimensions.map((d) => row(d.name, valueText(d))).join("")}</table>
 ${r.risks.length ? `${h("Kritische Voraussetzungen und Hinweise")}<ul style="font-size:14px;padding-left:18px">${r.risks.map((k) => `<li><b>${esc(k.title)}.</b> ${esc(k.text)}</li>`).join("")}</ul>` : ""}
 ${h(`Ma\xDFnahmenplan (${r.tasks.length} Aufgaben)`)}<p style="font-size:13px;margin:0 0 6px;color:#324e5e">Die ersten f\xFCnf sind die wichtigsten Schritte.</p><ol style="font-size:14px;padding-left:20px">${r.tasks.map(taskLi).join("")}</ol>
+${h(`Checkliste Exit-Vorbereitung: ${r.measures.count.short} kurzfristige, ${r.measures.count.long} langfristige Ma\xDFnahmen`)}${r.measures.chapters.map((ch) => `<h3 style="font-size:14px;color:#003e5f;margin:14px 0 4px">${esc(ch.title)}</h3>${ch.sections.map((sec) => `${sec.sub ? `<p style="font-size:13px;margin:6px 0 2px;color:#007775"><b>${esc(sec.sub)}</b></p>` : ""}${sec.asked ? "" : '<p style="font-size:12px;margin:0;color:#324e5e"><i>In ExitIQ nicht abgefragt, Standardma\xDFnahmen</i></p>'}<ul style="font-size:13px;padding-left:18px;margin:4px 0">${sec.measures.map((m) => `<li style="margin-bottom:4px">[${m.h === "short" ? "3\u201312 Mon." : "12\u201336 Mon."}] ${esc(m.text)} <span style="color:#98a6ae">(${esc(m.id)}${m.sources.length ? `; ${esc(m.sources.join(", "))}` : ""})</span></li>`).join("")}</ul>`).join("")}`).join("")}
 ${r.checklist.length ? `${h("Unterlagen")}<ul style="font-size:14px;padding-left:18px">${r.checklist.map((c2) => `<li>${esc(c2.title)}</li>`).join("")}</ul>` : ""}
 ${h("Alle Antworten")}${answersHtml}
 <p style="font-size:12px;color:#324e5e;margin-top:24px">Antworten an diese E-Mail gehen direkt an ${esc(form.email)}. Modell ${esc(r.versions.catalogue)}, ${esc(r.versions.scoring)}.</p>
@@ -1314,7 +1384,7 @@ function userEmailHtml(form) {
 <body style="margin:0;padding:24px;background:#f4f6f8;font-family:Aptos,'Segoe UI',Arial,sans-serif;color:#002336">
 <div style="max-width:600px;margin:0 auto;background:#fff;padding:28px;border-radius:12px;font-size:15px;line-height:1.6">
 <p>Guten Tag ${esc(form.name)},</p>
-<p>vielen Dank f\xFCr Ihre Anfrage. Das atares-Team erstellt auf Basis Ihrer ExitIQ-Selbsteinsch\xE4tzung einen ausf\xFChrlichen Bericht und meldet sich in der Regel innerhalb von zwei bis drei Werktagen bei Ihnen.</p>
+<p>vielen Dank f\xFCr Ihre Anfrage. Das atares-Team erstellt auf Basis Ihrer ExitIQ-Selbsteinsch\xE4tzung einen ausf\xFChrlichen Bericht und meldet sich in der Regel innerhalb von zwei Werktagen bei Ihnen.</p>
 <p>Ihre Selbsteinsch\xE4tzung und Ihr Ma\xDFnahmenplan bleiben in ExitIQ f\xFCr Sie abrufbar. Bei Fragen erreichen Sie uns unter <a href="mailto:exitiq@atares.team" style="color:#007775">exitiq@atares.team</a>.</p>
 <p>Mit freundlichen Gr\xFC\xDFen<br>Ihr atares-Team</p>
 <p style="font-size:12px;color:#324e5e;margin-top:24px">Sie erhalten diese E-Mail, weil diese Adresse in ExitIQ f\xFCr einen ausf\xFChrlichen Bericht angegeben wurde. Falls Sie das nicht waren, k\xF6nnen Sie diese E-Mail ignorieren.</p>
@@ -1323,13 +1393,347 @@ function userEmailHtml(form) {
 function userEmailText(form) {
   return `Guten Tag ${form.name},
 
-vielen Dank f\xFCr Ihre Anfrage. Das atares-Team erstellt auf Basis Ihrer ExitIQ-Selbsteinsch\xE4tzung einen ausf\xFChrlichen Bericht und meldet sich in der Regel innerhalb von zwei bis drei Werktagen bei Ihnen.
+vielen Dank f\xFCr Ihre Anfrage. Das atares-Team erstellt auf Basis Ihrer ExitIQ-Selbsteinsch\xE4tzung einen ausf\xFChrlichen Bericht und meldet sich in der Regel innerhalb von zwei Werktagen bei Ihnen.
 
 Bei Fragen erreichen Sie uns unter exitiq@atares.team.
 
 Mit freundlichen Gr\xFC\xDFen
 Ihr atares-Team`;
 }
+
+// src/model/masterscore.ts
+var MASTER_THRESHOLDS = {
+  /** Minimum overall score for level 1. */
+  S1: 75,
+  /** Minimum of every domain for level 1. */
+  S2: 50,
+  /** Minimum overall score for level 2. */
+  S3: 50,
+  /** Minimum of every domain for level 2. */
+  S4: 30,
+  /** Knock-out questions at 50 % from which the result is always level 3. */
+  K1: 3
+};
+var MASTER_LABEL = {
+  1: "Transaktionsbereit",
+  2: "Transaktionsbereit in 3 bis 12 Monaten",
+  3: "Transaktionsbereit in 12 bis 36 Monaten"
+};
+function computeMasterScore(score, answers) {
+  if (score.crisis || score.dimensions.some((d) => d.displayIndex == null)) return null;
+  const t2 = MASTER_THRESHOLDS;
+  const overall = Math.round(score.dimensions.reduce((s, d) => s + (d.displayIndex ?? 0), 0) / score.dimensions.length);
+  const domains = score.dimensions.flatMap((d) => d.domains).filter((m) => m.index != null);
+  const lowest = domains.length ? domains.reduce((a, b) => (b.index ?? 101) < (a.index ?? 101) ? b : a) : null;
+  const low = lowest?.index ?? 100;
+  const levelFromScores = overall >= t2.S1 && low >= t2.S2 ? 1 : overall >= t2.S3 && low >= t2.S4 ? 2 : 3;
+  const at0 = [];
+  const at50 = [];
+  for (const q2 of score.applicable) {
+    if (!q2.knockout) continue;
+    const c2 = score.controls[q2.id];
+    const p = c2?.auto ? 100 : knockoutPoints(q2, answers[q2.id]);
+    if (p === 0) at0.push(q2.id);
+    else if (p === 50) at50.push(q2.id);
+  }
+  const levelFromKnockouts = at0.length > 0 || at50.length >= t2.K1 ? 3 : at50.length > 0 ? 2 : 1;
+  const level = Math.max(levelFromScores, levelFromKnockouts);
+  return {
+    level,
+    label: MASTER_LABEL[level],
+    overall,
+    lowestDomain: lowest ? { name: lowest.name, index: Math.round(lowest.index) } : null,
+    levelFromScores,
+    levelFromKnockouts,
+    knockoutsAt0: at0,
+    knockoutsAt50: at50
+  };
+}
+
+// src/model/measures-data.ts
+var MEASURES = [
+  { id: "I.1-L-01", h: "long", text: "Intensivierung der Vermarktungs- und Vertriebsanstrengungen, um Wachstum zu generieren (Vertriebswege, Preissetzung, Neukunden)", block: "Umsatz", chapter: "I. Finanzen", sub: "1. Gewinn- und Verlustrechnung", code: "I.1", question: false },
+  { id: "I.1-L-02", h: "long", text: "Wartung und Investition (nur) in notwendigem Umfang", block: "Kosten", chapter: "I. Finanzen", sub: "1. Gewinn- und Verlustrechnung", code: "I.1", question: false },
+  { id: "I.1-L-03", h: "long", text: "Vermeidung von Kosten zur Steueroptimierung, vor allem aber Vermeidung von Kosten, die nach einem Verkauf nicht mehr entstehen w\xFCrden (z.B. Dienstwagen f\xFCr Familienangeh\xF6rige)", block: "Kosten", chapter: "I. Finanzen", sub: "1. Gewinn- und Verlustrechnung", code: "I.1", question: false },
+  { id: "I.1-L-04", h: "short", text: "Vereinbarungen zwischen der Gesellschaft und den Verk\xE4ufern (z. B. Mietvertr\xE4ge, Geh\xE4lter etc.) auf markt\xFCbliche Konditionen umstellen.", block: "Kosten", chapter: "I. Finanzen", sub: "1. Gewinn- und Verlustrechnung", code: "I.1", question: false },
+  { id: "I.1-L-05", h: "long", text: "Verringerung von Forderungsverlusten, ggf. durch Factoring", block: "Kosten", chapter: "I. Finanzen", sub: "1. Gewinn- und Verlustrechnung", code: "I.1", question: false },
+  { id: "I.1-L-06", h: "long", text: "Aktives, dokumentiertes Kostenmanagement (z.B. Reduktion fixer Kosten)", block: "Profitabilit\xE4t", chapter: "I. Finanzen", sub: "1. Gewinn- und Verlustrechnung", code: "I.1", question: false },
+  { id: "I.1-L-07", h: "long", text: "Bildung angemessener R\xFCckstellungen dem Grunde und der H\xF6he nach, z.B. zu hohe Gew\xE4hrleistungsr\xFCckstellungen in der Vergangenheit", block: "Profitabilit\xE4t", chapter: "I. Finanzen", sub: "1. Gewinn- und Verlustrechnung", code: "I.1", question: false },
+  { id: "I.1-K-01", h: "short", text: "Intensivierung Vertriebsanstrengungen, um kurzfristig Auftr\xE4ge zu generieren", block: "Umsatz", chapter: "I. Finanzen", sub: "1. Gewinn- und Verlustrechnung", code: "I.1", question: false },
+  { id: "I.1-K-02", h: "short", text: "Kapazit\xE4t bzw. Auslastung hochfahren, um aktuellen Auftragsbestand in Ums\xE4tze zu \xFCbersetzen.", block: "Umsatz", chapter: "I. Finanzen", sub: "1. Gewinn- und Verlustrechnung", code: "I.1", question: false },
+  { id: "I.1-K-03", h: "short", text: "Vermeidung von Kosten zur Steueroptimierung, vor allem aber Vermeidung von Kosten, die nach einem Verkauf nicht mehr entstehen w\xFCrden (z.B. Dienstwagen f\xFCr Familienangeh\xF6rige)", block: "Kosten", chapter: "I. Finanzen", sub: "1. Gewinn- und Verlustrechnung", code: "I.1", question: false },
+  { id: "I.1-K-04", h: "short", text: "Vermeidung von Aufw\xE4nden, die nicht unmittelbar Umsatz generieren, z.B. Beratungskosten f\xFCr langfristige Projekte", block: "Kosten", chapter: "I. Finanzen", sub: "1. Gewinn- und Verlustrechnung", code: "I.1", question: false },
+  { id: "I.1-K-05", h: "short", text: "Verringerung der Kosten durch Nutzung Aktivierungsm\xF6glichkeiten", block: "Kosten", chapter: "I. Finanzen", sub: "1. Gewinn- und Verlustrechnung", code: "I.1", question: false },
+  { id: "I.1-K-06", h: "short", text: "Anpassung des Gehalts bei gesch\xE4ftsf\xFChrenden Gesellschaftern auf Marktniveau", block: "Kosten", chapter: "I. Finanzen", sub: "1. Gewinn- und Verlustrechnung", code: "I.1", question: false },
+  { id: "I.1-K-07", h: "short", text: "\xDCberpr\xFCfung aller Kostenpositionen auf kurzfristige Optimierung mit nachhaltiger Dauer", block: "Profitabilit\xE4t", chapter: "I. Finanzen", sub: "1. Gewinn- und Verlustrechnung", code: "I.1", question: false },
+  { id: "I.1-K-08", h: "short", text: "Dokumentation von au\xDFerordentlichen Gesch\xE4ftsvorf\xE4llen (au\xDFergew\xF6hnliche Einmalaufwendungen wie Restrukturierungskosten, Corona-Bonus oder Schadenersatzzahlungen) aufstellen.", block: "Au\xDFerordentliche Gesch\xE4ftsvorf\xE4lle", chapter: "I. Finanzen", sub: "1. Gewinn- und Verlustrechnung", code: "I.1", question: false },
+  { id: "I.2-L-01", h: "long", text: "Trennung Firmen- und Privatverm\xF6gen: m\xF6glichst fr\xFChzeitig zur Vermeidung negativer steuerlicher oder anderer Effekte", block: "Firmen- und Privatverm\xF6gen", chapter: "I. Finanzen", sub: "2. Bilanz", code: "I.2", question: false },
+  { id: "I.2-L-02", h: "long", text: "Schuld\xE4hnliche Posten kl\xE4ren (R\xFCckstellungen, Pensionen und R\xFCckzahlungsverpflichtungen aus F\xF6rderungen bewerten und fr\xFChzeitig angehen).", block: "Fremdkapital", chapter: "I. Finanzen", sub: "2. Bilanz", code: "I.2", question: false },
+  { id: "I.2-L-03", h: "long", text: "Aktives Management zinstragender Verbindlichkeiten (Reduzierung Net Debt)", block: "Fremdkapital", chapter: "I. Finanzen", sub: "2. Bilanz", code: "I.2", question: false },
+  { id: "I.2-L-04", h: "long", text: "Bereinigung Verm\xF6gensgegenst\xE4nde, z.B. nicht-betriebsnotwendige Kfz, Grundst\xFCcke, Kunst, etc.", block: "Anlageverm\xF6gen", chapter: "I. Finanzen", sub: "2. Bilanz", code: "I.2", question: false },
+  { id: "I.2-L-05", h: "long", text: "Sale- and Lease Back von Verm\xF6gensgegenst\xE4nden pr\xFCfen (insb. Immobilien)", block: "Anlageverm\xF6gen", chapter: "I. Finanzen", sub: "2. Bilanz", code: "I.2", question: false },
+  { id: "I.2-L-06", h: "long", text: "Reduzierung Zahlungsziele, liquide Mittel stehen beim Verkauf dem Verk\xE4ufer zu, w\xE4hrend hohe Au\xDFenst\xE4nde meist beim Verk\xE4ufer landen", block: "Umlaufverm\xF6gen", chapter: "I. Finanzen", sub: "2. Bilanz", code: "I.2", question: false },
+  { id: "I.2-L-07", h: "long", text: "Aktives Forderungsmanagement", block: "Umlaufverm\xF6gen", chapter: "I. Finanzen", sub: "2. Bilanz", code: "I.2", question: false },
+  { id: "I.2-L-08", h: "long", text: "R\xFCckzahlungsmodalit\xE4ten erhaltener Subventionen/Zusch\xFCsse pr\xFCfen (z.B. F&E): entsprechende Ma\xDFnahmen m\xF6glichst fr\xFChzeitig einleiten", block: "Subventionen und Zusch\xFCsse", chapter: "I. Finanzen", sub: "2. Bilanz", code: "I.2", question: false },
+  { id: "I.2-K-01", h: "short", text: "Notwendige Pr\xFCfungen und Testate entsprechend Planung bereitstellen", block: "Pr\xFCfungen und Testate", chapter: "I. Finanzen", sub: "2. Bilanz", code: "I.2", question: false },
+  { id: "I.2-K-02", h: "short", text: "Trennung Firmen- und Privatverm\xF6gen: zur Vorbereitung Transaktion unbedingt erforderlich", block: "Firmen- und Privatverm\xF6gen", chapter: "I. Finanzen", sub: "2. Bilanz", code: "I.2", question: false },
+  { id: "I.2-K-03", h: "short", text: "Aufl\xF6sung und / oder Neubewertung der R\xFCckstellungen", block: "Fremdkapital", chapter: "I. Finanzen", sub: "2. Bilanz", code: "I.2", question: false },
+  { id: "I.2-K-04", h: "short", text: "Working Capital Optimierung: Aktives Management von Forderungen (Zahlungsziele, Ausf\xE4lle, ggf. Factoring) und Vorr\xE4ten, Bereinigung des Umlaufverm\xF6gens.", block: "Fremdkapital", chapter: "I. Finanzen", sub: "2. Bilanz", code: "I.2", question: false },
+  { id: "I.2-K-05", h: "short", text: "Optimierung des Lagerbestandes, z.B. Verkauf von Ladenh\xFCtern", block: "Umlaufverm\xF6gen", chapter: "I. Finanzen", sub: "2. Bilanz", code: "I.2", question: false },
+  { id: "I.2-K-06", h: "short", text: "Bereinigung von schadhaftem Umlaufverm\xF6gen", block: "Umlaufverm\xF6gen", chapter: "I. Finanzen", sub: "2. Bilanz", code: "I.2", question: false },
+  { id: "I.2-K-07", h: "short", text: "Aufdeckung stiller Reserven (Grundst\xFCcke, abgeschriebenes Anlageverm\xF6gen, etc.)", block: "Stille Reserven", chapter: "I. Finanzen", sub: "2. Bilanz", code: "I.2", question: false },
+  { id: "I.2-K-08", h: "short", text: "Eventualverbindlichkeiten pr\xFCfen (z.B. Off-Balance-Verbindlichkeiten etc.)", block: "Eventualverbindlichkeiten", chapter: "I. Finanzen", sub: "2. Bilanz", code: "I.2", question: false },
+  { id: "I.2-K-09", h: "short", text: "R\xFCckzahlungsmodalit\xE4ten erhaltener Subventionen/Zusch\xFCsse pr\xFCfen (z.B. F&E)", block: "Subventionen und Zusch\xFCsse", chapter: "I. Finanzen", sub: "2. Bilanz", code: "I.2", question: false },
+  { id: "I.3-L-01", h: "long", text: "Beachtung steuerlicher Sperrfristen: Werden durch den Verkauf zus\xE4tzliche Steuern ausgel\xF6st, z.B. im Rahmen einer Erbfolge?", block: "Sperrfristen", chapter: "I. Finanzen", sub: "3. Steuerliche Optimierung", code: "I.3", question: false },
+  { id: "I.3-L-02", h: "long", text: "Ber\xFCcksichtigung der Rechtsform (AG vs. GmbH vs. KG) bei der Planung der Verwendung der Verkaufserl\xF6se. M\xF6gliche Themen ber\xFCcksichtigen: R\xFCckbeteiligung geplant, Stiftung gr\xFCnden, Strukturierung Verkaufserl\xF6s", block: "Rechtsform", chapter: "I. Finanzen", sub: "3. Steuerliche Optimierung", code: "I.3", question: false },
+  { id: "I.3-L-03", h: "long", text: "Einbringung im Gesellschafterverm\xF6gen gehaltener Assets / IP (Schenkungssteuer!)", block: "Assets und IP", chapter: "I. Finanzen", sub: "3. Steuerliche Optimierung", code: "I.3", question: false },
+  { id: "I.3-K-01", h: "short", text: "Ggf. steuerliche Au\xDFenpr\xFCfung ansto\xDFen: Klarheit schaffen (z. B. Einsatz externer Mitarbeiter, Abf\xFChrung Sozialabgaben, Umsetzung zuvor beanstandeter Aspekte) und m\xF6gliche Verz\xF6gerung der Transaktion vermeiden.", block: "Au\xDFenpr\xFCfung", chapter: "I. Finanzen", sub: "3. Steuerliche Optimierung", code: "I.3", question: false },
+  { id: "I.3-K-02", h: "short", text: "Verwertbarkeit von Verlustvortr\xE4gen pr\xFCfen", block: "Verlustvortr\xE4ge", chapter: "I. Finanzen", sub: "3. Steuerliche Optimierung", code: "I.3", question: false },
+  { id: "I.3-K-03", h: "short", text: "Umgang mit Gesellschafterforderungen und -verbindlichkeiten definieren", block: "Gesellschafterforderungen", chapter: "I. Finanzen", sub: "3. Steuerliche Optimierung", code: "I.3", question: false },
+  { id: "I.3-K-04", h: "short", text: "Verbindliche Ausk\xFCnfte von FA f\xFCr geplante Strukturierungen etc. einholen: unbedingt erforderlich zur Vermeidung \u201Eb\xF6ser \xDCberraschungen\u201C nach Strukturierung oder w\xE4hrend Transaktion", block: "Verbindliche Ausk\xFCnfte", chapter: "I. Finanzen", sub: "3. Steuerliche Optimierung", code: "I.3", question: false },
+  { id: "I.4-L-01", h: "long", text: "Etablierung einer 3-5 Jahresplanung (Planungsprozess etablieren)", block: "Planung", chapter: "I. Finanzen", sub: "4. Controlling", code: "I.4", question: false },
+  { id: "I.4-L-02", h: "long", text: "Aussagef\xE4higes und nachvollziehbares Rechnungswesen und Controlling-Instrumentarium (Soll-/Ist-Zahlen und Planzahlen). Reporting-Prozesse aufsetzen (z.B. monatliche Steuerungsmeetings, mtl. Reports und Feedback, jhrl. Planungsrunden)", block: "Rechnungswesen", chapter: "I. Finanzen", sub: "4. Controlling", code: "I.4", question: false },
+  { id: "I.4-L-03", h: "long", text: "Integriertes Internes Kontrollsystem (IKS) einf\xFChren und dokumentieren (s. auch Risikomanagement)", block: "Internes Kontrollsystem", chapter: "I. Finanzen", sub: "4. Controlling", code: "I.4", question: false },
+  { id: "I.4-L-04", h: "long", text: "M\xF6glicherweise Optimierungsinitiativen ansto\xDFen (Produktbereinigung, Einkaufsoptimierung, Kundenbereinigung)", block: "Optimierung", chapter: "I. Finanzen", sub: "4. Controlling", code: "I.4", question: false },
+  { id: "I.4-K-01", h: "long", text: "Einf\xFChrung von Steuerungs- und Kontrollinstrumenten sowie robuster KPIs: operative und finanzielle Kennzahlen zur Steuerung und Kontrolle des Gesch\xE4fts (regelm\xE4\xDFige Reviews etablieren)", block: "Kennzahlen", chapter: "I. Finanzen", sub: "4. Controlling", code: "I.4", question: false },
+  { id: "I.4-K-02", h: "short", text: "Einf\xFChrung einer Nachkalkulation, um Profitabilit\xE4t von Projekten zeigen zu k\xF6nnen", block: "Nachkalkulation", chapter: "I. Finanzen", sub: "4. Controlling", code: "I.4", question: false },
+  { id: "I.4-K-03", h: "short", text: "Darstellung der regelm\xE4\xDFig gew\xE4hrten Rabatte und Skonti sowie von deren Erfassung in der Rechnungslegung", block: "Rabatte und Skonti", chapter: "I. Finanzen", sub: "4. Controlling", code: "I.4", question: false },
+  { id: "I.4-K-04", h: "short", text: "Optimierungsinitiativen/-konzepte ansto\xDFen, um weitere Potenziale aufzeigen zu k\xF6nnen (Produktbereinigung, Einkaufsoptimierung, Kundenbereinigung)", block: "Optimierung", chapter: "I. Finanzen", sub: "4. Controlling", code: "I.4", question: false },
+  { id: "I.4-K-05", h: "short", text: "Aufstellung eines verl\xE4sslichen Budgets (Planung) f\xFCr das Transaktionsjahr und einer verl\xE4sslichen Planung f\xFCr die n\xE4chsten 3 (bis 5) Jahre. Budget und Planung sollten in jedem Fall Gewinn- und Verlustrechnung, Bilanz, Kapitalfluss- und Liquidit\xE4tsplanung enthalten.", block: "Budget und Planung", chapter: "I. Finanzen", sub: "4. Controlling", code: "I.4", question: false },
+  { id: "I.5-L-01", h: "long", text: "Risikoerhebung und Bewertung etablieren (kann in Controlling integriert werden): erstmalige Erhebung und viertelj\xE4hriges Update sowie Ma\xDFnahmen zur Risikovermeidung bzw. -steuerung (Kundenrisiken, geografische Risiken, operative Risiken, finanzielle und steuerliche Risiken etc.)", block: "Risikoerhebung", chapter: "I. Finanzen", sub: "5. Risikomanagement", code: "I.5", question: false },
+  { id: "I.5-L-02", h: "long", text: "Lieferantenauswahlprozess abstrahieren", block: "Abh\xE4ngigkeit von Lieferanten und Kunden", chapter: "I. Finanzen", sub: "5. Risikomanagement", code: "I.5", question: false },
+  { id: "I.5-L-03", h: "long", text: "Beschreibung der wesentlichen zu beschaffenden Materialien und Dienstleistungen unter Angabe der jeweiligen Lieferanten und alternativer Beschaffungsm\xF6glichkeiten", block: "Abh\xE4ngigkeit von Lieferanten und Kunden", chapter: "I. Finanzen", sub: "5. Risikomanagement", code: "I.5", question: false },
+  { id: "I.5-L-04", h: "long", text: "Kundenportfolio diversifizieren (Region, Branche), Produktabh\xE4ngigkeit auf Kundenseite erh\xF6hen.", block: "Abh\xE4ngigkeit von Lieferanten und Kunden", chapter: "I. Finanzen", sub: "5. Risikomanagement", code: "I.5", question: false },
+  { id: "I.5-L-05", h: "long", text: "Produktabh\xE4ngigkeit aussteuern", block: "Abh\xE4ngigkeit von Lieferanten und Kunden", chapter: "I. Finanzen", sub: "5. Risikomanagement", code: "I.5", question: false },
+  { id: "I.5-K-01", h: "short", text: "IT-Risikomanagementsystem einf\xFChren inklusive Lieferantenrisiken, Back-up-Strategie, Rollen und Verantwortlichkeiten, Monitoring-Konzept etc.", block: "Risikoerhebung", chapter: "I. Finanzen", sub: "5. Risikomanagement", code: "I.5", question: false },
+  { id: "I.5-K-02", h: "short", text: "Beschreibung der wesentlichen zu beschaffenden Materialien und Dienstleistungen unter Angabe der jeweiligen Lieferanten und alternativer Beschaffungsm\xF6glichkeiten", block: "Abh\xE4ngigkeit von Lieferanten und Kunden", chapter: "I. Finanzen", sub: "5. Risikomanagement", code: "I.5", question: false },
+  { id: "I.5-K-03", h: "short", text: "Kurzfristige Ma\xDFnahmen zur Kundenr\xFCckgewinnung einleiten.", block: "Abh\xE4ngigkeit von Lieferanten und Kunden", chapter: "I. Finanzen", sub: "5. Risikomanagement", code: "I.5", question: false },
+  { id: "II.1-L-01", h: "long", text: "Vertr\xE4ge mit Change-of-Control-Klauseln (CoC): sollten m\xF6glichst mit Vorlauf und ohne Druck eines anstehenden Unternehmensverkaufs gekl\xE4rt, strukturiert und rechtssicher vereinbart werden", block: "Change-of-Control", chapter: "II. Struktur", sub: "1. Besitzverh\xE4ltnisse", code: "II.1", question: false },
+  { id: "II.1-L-02", h: "long", text: "Verifizierung der M\xF6glichkeit eines Rechtsformwechsels", block: "Gesellschaftervertrag", chapter: "II. Struktur", sub: "1. Besitzverh\xE4ltnisse", code: "II.1", question: false },
+  { id: "II.1-L-03", h: "long", text: "Abh\xE4ngigkeit von Minderheitsgesellschaftern (bei Unternehmensverkauf) eliminieren. Kann Transaktionsf\xE4higkeit des Unternehmens signifikant einschr\xE4nken", block: "Besitz- und Stimmrechte", chapter: "II. Struktur", sub: "1. Besitzverh\xE4ltnisse", code: "II.1", question: false },
+  { id: "II.1-L-04", h: "short", text: "Klare und rechtsverbindliche Absprache f\xFCr die Transaktion in einer Gesellschaftervereinbarung festhalten (ggf. inklusive Tag-Along-, Drag-Along-Klauseln, Abfindungen, Rolle eines neuen Investors etc.).", block: "Besitz- und Stimmrechte", chapter: "II. Struktur", sub: "1. Besitzverh\xE4ltnisse", code: "II.1", question: false },
+  { id: "II.1-L-05", h: "long", text: "Themen pr\xFCfen, die Transaktionsf\xE4higkeit des Unternehmens einschr\xE4nken k\xF6nnten: bestimmte Rechtsformen, beh\xF6rdliche Zustimmungen, Bindung Betriebserlaubnis an bestimmte Qualifikationen etc.", block: "Transaktionsf\xE4higkeit", chapter: "II. Struktur", sub: "1. Besitzverh\xE4ltnisse", code: "II.1", question: false },
+  { id: "II.1-K-01", h: "short", text: "Vollst\xE4ndige Dokumentation der \xDCbertragungskette der Gesch\xE4ftsanteile / Aktien (inklusive mitver\xE4u\xDFerter Beteiligungen an Tochter- / Schwestergesellschaften, stiller Gesellschaftsverh\xE4ltnisse, Genussrechte etc.)", block: "\xDCbertragungskette", chapter: "II. Struktur", sub: "1. Besitzverh\xE4ltnisse", code: "II.1", question: false },
+  { id: "II.1-K-02", h: "short", text: "Verifizierung der Zustimmungsbed\xFCrftigkeit der Ver\xE4u\xDFerung oder Ausgliederung von Anteilen der Mitgesellschafter", block: "Gesellschaftervertrag", chapter: "II. Struktur", sub: "1. Besitzverh\xE4ltnisse", code: "II.1", question: false },
+  { id: "II.1-K-03", h: "short", text: "Verifizierung von Tag- und Drag-Along-Klauseln (Mitverkaufs-Recht und -verpflichtung), Abfindungen, etc., die ber\xFCcksichtigt werden m\xFCssen", block: "Gesellschaftervertrag", chapter: "II. Struktur", sub: "1. Besitzverh\xE4ltnisse", code: "II.1", question: false },
+  { id: "II.1-K-04", h: "short", text: "Verifizierung, ob Vollmachten notwendig und vorhanden sind", block: "Gesellschaftervertrag", chapter: "II. Struktur", sub: "1. Besitzverh\xE4ltnisse", code: "II.1", question: false },
+  { id: "II.1-K-05", h: "short", text: "Themen pr\xFCfen, die Transaktionsf\xE4higkeit des Unternehmens einschr\xE4nken k\xF6nnten: bestimmte Rechtsformen, beh\xF6rdliche Zustimmungen, Bindung Betriebserlaubnis an bestimmte Qualifikationen etc.", block: "Transaktionsf\xE4higkeit", chapter: "II. Struktur", sub: "1. Besitzverh\xE4ltnisse", code: "II.1", question: false },
+  { id: "II.2-L-01", h: "long", text: "Verringerung Einfluss der Anteilseigner auf die Unternehmensf\xFChrung", block: "Inhaberabh\xE4ngigkeit", chapter: "II. Struktur", sub: "2. Organisation", code: "II.2", question: false },
+  { id: "II.2-L-02", h: "long", text: "\xDCberlegung einen Co-Gesch\xE4ftsf\xFChrer oder GF-Team zu etablieren", block: "Inhaberabh\xE4ngigkeit", chapter: "II. Struktur", sub: "2. Organisation", code: "II.2", question: false },
+  { id: "II.2-L-03", h: "long", text: "Externe Knowhow-Tr\xE4ger und Wissensdatenbanken integrieren sowie Prozesse formalisieren (Technik, Vertrieb, Produktion).", block: "Inhaberabh\xE4ngigkeit", chapter: "II. Struktur", sub: "2. Organisation", code: "II.2", question: false },
+  { id: "II.2-L-04", h: "long", text: "Etablierung eines Beirates (oder anderes beratendes/kontrollierendes Gremium) pr\xFCfen und ggf. einleiten.", block: "Inhaberabh\xE4ngigkeit", chapter: "II. Struktur", sub: "2. Organisation", code: "II.2", question: false },
+  { id: "II.2-L-05", h: "long", text: "Organisationsstruktur mit klaren Verantwortlichkeiten und Reporting-Strukturen aufsetzen (m\xF6glichst fr\xFChzeitig)", block: "Organisationsstruktur", chapter: "II. Struktur", sub: "2. Organisation", code: "II.2", question: false },
+  { id: "II.2-K-01", h: "short", text: "Organisationskonzept entwickeln und erste Ma\xDFnahmen umsetzen (\u201EProof-of-concept\u201C)", block: "Inhaberabh\xE4ngigkeit", chapter: "II. Struktur", sub: "2. Organisation", code: "II.2", question: false },
+  { id: "II.2-K-02", h: "long", text: "Organisationsstruktur mit klaren Verantwortlichkeiten und Reporting-Strukturen umsetzen (bzw. m\xF6glicherweise anpassen)", block: "Organisationsstruktur", chapter: "II. Struktur", sub: "2. Organisation", code: "II.2", question: false },
+  { id: "II.2-K-03", h: "short", text: "Derzeitigen m\xF6glichen Einsatz weiterer Familienmitglieder pr\xFCfen und ggf. \xFCber Ersatz nachdenken", block: "Familienmitglieder", chapter: "II. Struktur", sub: "2. Organisation", code: "II.2", question: false },
+  { id: "II.3-L-01", h: "long", text: "Beteiligungen an Tochtergesellschaften, die einem Verkauf entgegenstehen", block: "Beteiligungsstruktur", chapter: "II. Struktur", sub: "3. Beteiligungen", code: "II.3", question: false },
+  { id: "II.3-L-02", h: "long", text: "Rechenmodell f\xFCr die Verkaufserl\xF6se aufstellen inklusive einer Aufteilung zwischen den Gesellschaftern und unter Ber\xFCcksichtigung weiterer Transaktionsstrukturierungen wie z. B. eines etwaigen Zahlungsstroms in die Gesellschaft, erfolgsabh\xE4ngiger sp\xE4ter gezahlter Kaufpreisteile oder R\xFCckbeteiligungen.", block: "Beteiligungsstruktur", chapter: "II. Struktur", sub: "3. Beteiligungen", code: "II.3", question: false },
+  { id: "II.3-L-03", h: "long", text: "Ver\xE4u\xDFerung von unprofitablen Beteiligungen entsprechend Verkaufsprozess-Vorbereitung. Unbedingt entsprechende Experten (s. Kapitel VII) hinzuziehen, um Verkauf Muttergesellschaft weder inhaltlich noch zeitlich zu belasten", block: "Unprofitable Beteiligungen", chapter: "II. Struktur", sub: "3. Beteiligungen", code: "II.3", question: false },
+  { id: "II.3-L-04", h: "long", text: "Insbesondere bei Verkauf Auslandsbeteiligungen langfristige (Garantie-)Verpflichtungen beachten bzw. vermeiden, um nicht belastende Risiken f\xFCr Verkaufsprozess zu kreieren", block: "Unprofitable Beteiligungen", chapter: "II. Struktur", sub: "3. Beteiligungen", code: "II.3", question: false },
+  { id: "II.3-L-05", h: "long", text: "Beteiligungen und Zuk\xE4ufe in Reporting, Planung und internen Managementsystemen einbeziehen.", block: "Reporting und IKS", chapter: "II. Struktur", sub: "3. Beteiligungen", code: "II.3", question: false },
+  { id: "II.3-K-01", h: "short", text: "Gl\xE4ubiger, die einen Verkauf blockieren k\xF6nnen, z. B. durch Patronatserkl\xE4rungen (engl. Letter of Comfort) oder andere Haftungsverh\xE4ltnisse, fr\xFChzeitig kontaktieren.", block: "Finanzierungen", chapter: "II. Struktur", sub: "3. Beteiligungen", code: "II.3", question: false },
+  { id: "II.3-K-02", h: "short", text: "Wie werden die Beteiligungen gesteuert? Welche Risiken gibt es gerade bei ausl\xE4ndischen Beteiligungen?", block: "Steuerung", chapter: "II. Struktur", sub: "3. Beteiligungen", code: "II.3", question: true },
+  { id: "II.3-K-03", h: "short", text: "Kl\xE4rung des genauen zu verkaufenden Unternehmensteils und Zusammenstellung der relevanten Dokumentation (bei Schwesterunternehmen Dokumentation der Besitzverh\xE4ltnisse, Mitarbeitervertr\xE4ge, Kunden- und Lieferantenvertr\xE4ge, Verpflichtungen etc.)", block: "Mitver\xE4u\xDFerung", chapter: "II. Struktur", sub: "3. Beteiligungen", code: "II.3", question: false },
+  { id: "III.1-L-01", h: "long", text: "\xDCberpr\xFCfung von unrentablen, verlustbringenden Vertr\xE4gen (v.a. im Hinblick auf Cash-Flow Rechnung)", block: "Vertr\xE4ge mit Kunden", chapter: "III. Recht", sub: "1. Vertr\xE4ge", code: "III.1", question: false },
+  { id: "III.1-L-02", h: "long", text: "Definition Ma\xDFnahmenplan (Trennen, Anpassen, Sanieren)", block: "Vertr\xE4ge mit Kunden", chapter: "III. Recht", sub: "1. Vertr\xE4ge", code: "III.1", question: false },
+  { id: "III.1-L-03", h: "long", text: "Vereinheitlichung/Standardisierung/Bereinigung von Vertr\xE4gen und insb. Sonderzusagen", block: "Vertr\xE4ge mit Mitarbeitern", chapter: "III. Recht", sub: "1. Vertr\xE4ge", code: "III.1", question: false },
+  { id: "III.1-L-04", h: "long", text: "Abschluss von Vertr\xE4gen zu markt\xFCblichen Konditionen", block: "Vertr\xE4ge mit Lieferanten und Gesellschaftern", chapter: "III. Recht", sub: "1. Vertr\xE4ge", code: "III.1", question: false },
+  { id: "III.1-L-05", h: "long", text: "Mietvertr\xE4ge \xFCberpr\xFCfen (Objekte, Mietzins, Laufzeiten). Welche Anpassungen bzw. Optimierungen sind notwendig bzw. ratsam?", block: "Mietvertr\xE4ge", chapter: "III. Recht", sub: "1. Vertr\xE4ge", code: "III.1", question: false },
+  { id: "III.1-L-06", h: "long", text: "Welche Betriebsanlagen sind geleast? (Laufzeiten, Konditionen) Auf was muss f\xFCr den Verkauf geachtet werden?", block: "Leasingvertr\xE4ge", chapter: "III. Recht", sub: "1. Vertr\xE4ge", code: "III.1", question: true },
+  { id: "III.1-L-07", h: "long", text: "Anpassung laufender Vertr\xE4ge mit Dritten zu markt\xFCblichen Konditionen.", block: "Vertr\xE4ge mit nahestehenden Personen", chapter: "III. Recht", sub: "1. Vertr\xE4ge", code: "III.1", question: false },
+  { id: "III.1-L-08", h: "long", text: "Ggf. Befristung, falls Mitarbeiter nach Verkauf nicht mehr zur Verf\xFCgung stehen", block: "Vertr\xE4ge mit nahestehenden Personen", chapter: "III. Recht", sub: "1. Vertr\xE4ge", code: "III.1", question: false },
+  { id: "III.1-K-01", h: "short", text: "\xDCberpr\xFCfung und Datenaufnahme hinsichtlich aktiver und ausgelaufener Kundenvertr\xE4ge (Fristigkeit, Rahmenvertr\xE4ge, Change-of-Control)", block: "Vertr\xE4ge mit Kunden", chapter: "III. Recht", sub: "1. Vertr\xE4ge", code: "III.1", question: false },
+  { id: "III.1-K-02", h: "short", text: "Zusicherungen \xFCber Vertragsverl\xE4ngerungen bei bestehenden Vertr\xE4gen mit CoC-Klauseln einholen.", block: "Vertr\xE4ge mit Kunden", chapter: "III. Recht", sub: "1. Vertr\xE4ge", code: "III.1", question: false },
+  { id: "III.1-K-03", h: "short", text: "Abschluss rechtlich \u201Esauberer\u201C Vertr\xE4ge (d.h. auf aktuellem rechtlichem Stand). Insbesondere Altvertr\xE4ge \xFCberpr\xFCfen", block: "Vertr\xE4ge mit Mitarbeitern", chapter: "III. Recht", sub: "1. Vertr\xE4ge", code: "III.1", question: false },
+  { id: "III.1-K-04", h: "short", text: "Nicht geregelte Anspr\xFCche pr\xFCfen und rechtsverbindlich kl\xE4ren", block: "Vertr\xE4ge mit Mitarbeitern", chapter: "III. Recht", sub: "1. Vertr\xE4ge", code: "III.1", question: false },
+  { id: "III.1-K-05", h: "short", text: "Umsetzung offener Themen der letzten Sozialversicherungspr\xFCfung", block: "Vertr\xE4ge mit Mitarbeitern", chapter: "III. Recht", sub: "1. Vertr\xE4ge", code: "III.1", question: false },
+  { id: "III.1-K-06", h: "short", text: "Abschluss neuer Vertr\xE4ge mit Dritten stets zu markt\xFCblichen Konditionen.", block: "Vertr\xE4ge mit Lieferanten und Gesellschaftern", chapter: "III. Recht", sub: "1. Vertr\xE4ge", code: "III.1", question: false },
+  { id: "III.1-K-07", h: "short", text: "Bestehende Mietvertr\xE4ge hinsichtlich Objekte, Mietzins, Laufzeiten pr\xFCfen/optimieren", block: "Mietvertr\xE4ge", chapter: "III. Recht", sub: "1. Vertr\xE4ge", code: "III.1", question: false },
+  { id: "III.1-K-08", h: "short", text: "Sind eigene Immobilien an die Gesellschaft vermietet? (zu markt\xFCblichen Konditionen)", block: "Mietvertr\xE4ge", chapter: "III. Recht", sub: "1. Vertr\xE4ge", code: "III.1", question: true },
+  { id: "III.1-K-09", h: "short", text: "Weitere Leasingvertr\xE4ge? (z.B. Firmenwagen) Laufzeiten, Optimierungen?", block: "Leasingvertr\xE4ge", chapter: "III. Recht", sub: "1. Vertr\xE4ge", code: "III.1", question: true },
+  { id: "III.1-K-10", h: "short", text: "Vertr\xE4ge zwischen der Gesellschaft und nahestehenden Personen (z. B. Dienstwagen f\xFCr Familienangeh\xF6rige) oder andere steueroptimierte Vertr\xE4ge, die nach einer Transaktion nicht mehr Bestand haben w\xFCrden, auf die Verkaufssituation anpassen und auf markt\xFCbliche Konditionen umstellen.", block: "Vertr\xE4ge mit nahestehenden Personen", chapter: "III. Recht", sub: "1. Vertr\xE4ge", code: "III.1", question: false },
+  { id: "III.2-L-01", h: "long", text: "Betriebserlaubnis auf Vorliegen/Aktualit\xE4t pr\xFCfen", block: "Betriebserlaubnis", chapter: "III. Recht", sub: "2. Sonstiges", code: "III.2", question: false },
+  { id: "III.2-L-02", h: "long", text: "Bestellung eines Datenschutzbeauftragten und Umsetzung der DSGVO", block: "Datenschutz", chapter: "III. Recht", sub: "2. Sonstiges", code: "III.2", question: false },
+  { id: "III.2-L-03", h: "long", text: "Schutz von Namen, Marken sowie von nicht patentiertem Know-how, etc. durch entsprechende Eintragung", block: "Geistiges Eigentum", chapter: "III. Recht", sub: "2. Sonstiges", code: "III.2", question: false },
+  { id: "III.2-L-04", h: "long", text: "Abschluss von laufenden Verfahren, um Unsicherheit f\xFCr K\xE4ufer zu vermeiden", block: "Gerichtsprozesse", chapter: "III. Recht", sub: "2. Sonstiges", code: "III.2", question: false },
+  { id: "III.2-L-05", h: "long", text: "Drohende Prozesse und m\xF6gliche Schadenersatzanspr\xFCche durch Vergleiche beenden", block: "Gerichtsprozesse", chapter: "III. Recht", sub: "2. Sonstiges", code: "III.2", question: false },
+  { id: "III.2-L-06", h: "long", text: "Check durch externen Experten, relevante Risiken angemessen zu guten Konditionen versichern", block: "Versicherungen", chapter: "III. Recht", sub: "2. Sonstiges", code: "III.2", question: false },
+  { id: "III.2-K-01", h: "short", text: "Betriebserlaubnis auf Vorliegen/Aktualit\xE4t pr\xFCfen", block: "Betriebserlaubnis", chapter: "III. Recht", sub: "2. Sonstiges", code: "III.2", question: false },
+  { id: "III.2-K-02", h: "short", text: "Bestellung eines (externen) Datenschutzbeauftragten und Umsetzung der DSGVO im gesetzlichen Rahmen unbedingt erforderlich", block: "Datenschutz", chapter: "III. Recht", sub: "2. Sonstiges", code: "III.2", question: false },
+  { id: "III.2-K-03", h: "short", text: "Schutz von Namen, Marken sowie von nicht patentiertem Know-how, etc. durch entsprechende Eintragung", block: "Geistiges Eigentum", chapter: "III. Recht", sub: "2. Sonstiges", code: "III.2", question: false },
+  { id: "III.2-K-04", h: "short", text: "Abschluss von laufenden Verfahren, um Unsicherheit f\xFCr K\xE4ufer zu vermeiden", block: "Gerichtsprozesse", chapter: "III. Recht", sub: "2. Sonstiges", code: "III.2", question: false },
+  { id: "III.2-K-05", h: "short", text: "Drohende Prozesse und m\xF6gliche Schadenersatzanspr\xFCche durch Vergleiche beenden", block: "Gerichtsprozesse", chapter: "III. Recht", sub: "2. Sonstiges", code: "III.2", question: false },
+  { id: "III.2-K-06", h: "short", text: "Aktuelle/alle relevanten Risiken ber\xFCcksichtigt? M\xF6glicherweise Portfolio \xFCberpr\xFCfen lassen und neu ausschreiben", block: "Versicherungen", chapter: "III. Recht", sub: "2. Sonstiges", code: "III.2", question: false },
+  { id: "IV-L-01", h: "long", text: "Welche M\xF6glichkeiten hinsichtlich der Digitalisierung sind im Unternehmen vorhanden und wie k\xF6nnen diese mit Blick auf einen Verkauf angegangen werden?", block: "Gesch\xE4ftsmodell", chapter: "IV. Digitalisierung", sub: "", code: "IV", question: true },
+  { id: "IV-L-02", h: "long", text: "Welche Investitionen sind f\xFCr einen Ausbau der Digitalisierung erforderlich und wie schlagen sich diese Fortschritte in der GuV (Bilanz) in den n\xE4chsten Jahren nieder?", block: "Gesch\xE4ftsmodell", chapter: "IV. Digitalisierung", sub: "", code: "IV", question: true },
+  { id: "IV-L-03", h: "long", text: "Entwicklung eines Digitalisierungskonzepts und Start der Umsetzung als Werttreiber \xFCberpr\xFCfen", block: "Gesch\xE4ftsmodell", chapter: "IV. Digitalisierung", sub: "", code: "IV", question: false },
+  { id: "IV-L-04", h: "long", text: "Welche internen Prozesse k\xF6nnen (kurzfristig) digitalisiert werden? (Beschaffung, Order-Management, Buchhaltung, Recruiting)", block: "Interne Prozesse", chapter: "IV. Digitalisierung", sub: "", code: "IV", question: true },
+  { id: "IV-L-05", h: "long", text: "Wie und inwieweit sind die Produktionsprozesse bzw. -anlagen (IoT) bereits vernetzt?", block: "Interne Prozesse", chapter: "IV. Digitalisierung", sub: "", code: "IV", question: true },
+  { id: "IV-L-06", h: "long", text: "Welche Effizienzpotentiale sind in den n\xE4chsten Jahren zu erwarten bzw. k\xF6nnen mit Blick auf einen Verkauf angegangen werden (Verbesserung der Profitabilit\xE4t)? (Digitalisierungskonzept und Umsetzung erster Ma\xDFnahmen)", block: "Interne Prozesse", chapter: "IV. Digitalisierung", sub: "", code: "IV", question: true },
+  { id: "IV-K-01", h: "short", text: "Welche M\xF6glichkeiten hinsichtlich der Digitalisierung wurden bereits angegangen. Wie kann man diese erweitern und in einem Verkaufsprozess dokumentieren?", block: "Gesch\xE4ftsmodell", chapter: "IV. Digitalisierung", sub: "", code: "IV", question: true },
+  { id: "IV-K-02", h: "short", text: "Welche weiteren M\xF6glichkeiten gibt es und wie k\xF6nnen diese ausgearbeitet oder kurzfristig angegangen werden? (Digitalisierungskonzept erarbeiten)", block: "Gesch\xE4ftsmodell", chapter: "IV. Digitalisierung", sub: "", code: "IV", question: true },
+  { id: "IV-K-03", h: "short", text: "Wie kann ein zuk\xFCnftiger Besitzer Digitalisierungsm\xF6glichkeiten nutzen und wie schlagen sich diese Ans\xE4tze in der GuV (Bilanz) in den n\xE4chsten Jahren nieder?", block: "Gesch\xE4ftsmodell", chapter: "IV. Digitalisierung", sub: "", code: "IV", question: true },
+  { id: "IV-K-04", h: "short", text: "Mit welchen Erfolgen wurden interne Prozesse bereits digitalisiert und wie und inwieweit sind die Produktionsprozesse bzw. -anlagen (IoT) bereits vernetzt?", block: "Interne Prozesse", chapter: "IV. Digitalisierung", sub: "", code: "IV", question: true },
+  { id: "IV-K-05", h: "short", text: "Welche Prozesse k\xF6nnen noch angegangen werden bzw. bieten entsprechende Potentiale f\xFCr einen K\xE4ufer und welche Effizienzpotentiale sind in den n\xE4chsten Jahren zu erwarten (Verbesserung der Profitabilit\xE4t)? (Digitalisierungskonzept erarbeiten)", block: "Interne Prozesse", chapter: "IV. Digitalisierung", sub: "", code: "IV", question: true },
+  { id: "IV-K-06", h: "short", text: "Digitalisierung von Vertr\xE4gen (Mitarbeiter, Kunden, Lieferanten, etc.)", block: "Dokumentation", chapter: "IV. Digitalisierung", sub: "", code: "IV", question: false },
+  { id: "IV-K-07", h: "short", text: "Kernzahlen zum Unternehmen, Informationen zu Kunden und laufenden Vertr\xE4gen, Angaben zu Ihren Mitarbeitern, etc.", block: "Dokumentation", chapter: "IV. Digitalisierung", sub: "", code: "IV", question: false },
+  { id: "IV-K-08", h: "short", text: "Alle Gr\xFCndungsdokumente sowie Kauf- oder Pachtvertr\xE4ge f\xFCr Grundst\xFCcke, Geb\xE4ude und andere unbewegliche G\xFCter digitalisieren", block: "Dokumentation", chapter: "IV. Digitalisierung", sub: "", code: "IV", question: false },
+  { id: "V-L-01", h: "long", text: "Unternehmensphilosophie, Einkaufsketten, Produktionsprozesse und -anlagen sowie alle weiteren relevanten Bereiche \xFCberpr\xFCfen, ansto\xDFen und dokumentieren", block: "Umwelt", chapter: "V. ESG", sub: "", code: "V", question: false },
+  { id: "V-L-02", h: "long", text: "Produktionsst\xE4tten und weitere Facilities auf (Umwelt-)Standards \xFCberpr\xFCfen und eventuell anpassen (hell, sauber, leise). S.a. Qualit\xE4t", block: "Umwelt", chapter: "V. ESG", sub: "", code: "V", question: false },
+  { id: "V-L-03", h: "long", text: "Bindung von F\xFChrungskr\xE4ften und Key Employees ans Unternehmen, z.B. durch ein virtuelles Mitarbeiterbeteiligungsprogramm", block: "Soziales und Mitarbeiter", chapter: "V. ESG", sub: "", code: "V", question: false },
+  { id: "V-L-04", h: "long", text: "Rahmenbedingungen/Work-Life-Balance: Home Office, Auszeiten, Teilzeit, Wiedereingliederung, Minderheiten, Ausstattungen B\xFCro etc.", block: "Soziales und Mitarbeiter", chapter: "V. ESG", sub: "", code: "V", question: false },
+  { id: "V-L-05", h: "long", text: "F\xF6rderung der Mitarbeiterqualifikation und damit Erh\xF6hung der Bindung", block: "Soziales und Mitarbeiter", chapter: "V. ESG", sub: "", code: "V", question: false },
+  { id: "V-L-06", h: "long", text: "Wenn und soweit erforderlich Mitbestimmungsfragen angehen und kl\xE4ren", block: "Soziales und Mitarbeiter", chapter: "V. ESG", sub: "", code: "V", question: false },
+  { id: "V-L-07", h: "long", text: "Interne Revision, Compliance (Verhinderung Korruption, Bestechung) und andere relevante Themen pr\xFCfen, Nachhaltigkeitsmanagement auf F\xFChrungsebene verankern", block: "Gute Unternehmensf\xFChrung", chapter: "V. ESG", sub: "", code: "V", question: false },
+  { id: "V-L-08", h: "long", text: "Bei Bedarf Qualit\xE4tsmanagement etablieren bzw. vorhandene Strukturen und Prozesse \xFCberpr\xFCfen und entsprechend dokumentieren", block: "Qualit\xE4t", chapter: "V. ESG", sub: "", code: "V", question: false },
+  { id: "V-K-01", h: "short", text: "Produkte, Werbung, Website auf entsprechende Thematik pr\xFCfen und eventuell anpassen", block: "Umwelt", chapter: "V. ESG", sub: "", code: "V", question: false },
+  { id: "V-K-02", h: "short", text: "Wenn und soweit erforderlich Mitbestimmungsfragen angehen und kl\xE4ren", block: "Soziales und Mitarbeiter", chapter: "V. ESG", sub: "", code: "V", question: false },
+  { id: "V-K-03", h: "short", text: "Einsatz externer Mitarbeiter (z.B. Freelancer) \xFCberpr\xFCfen auf Einhaltung aller rechtlichen Rahmenbedingungen", block: "Soziales und Mitarbeiter", chapter: "V. ESG", sub: "", code: "V", question: false },
+  { id: "V-K-04", h: "short", text: "Abf\xFChrung Sozialabgaben (s.a. externe Mitarbeiter) auf Ordnungsm\xE4\xDFigkeit pr\xFCfen", block: "Soziales und Mitarbeiter", chapter: "V. ESG", sub: "", code: "V", question: false },
+  { id: "V-K-05", h: "short", text: "Interne Revision, Compliance (Verhinderung Korruption, Bestechung) und andere relevante Themen pr\xFCfen, Nachhaltigkeitsmanagement auf F\xFChrungsebene verankern", block: "Gute Unternehmensf\xFChrung", chapter: "V. ESG", sub: "", code: "V", question: false },
+  { id: "V-K-06", h: "short", text: "M\xF6glicherweise entsprechende Zertifizierungen aktualisieren oder ansto\xDFen (ISO, Qualit\xE4t, Energie, Umwelt, Kunden)", block: "Qualit\xE4t", chapter: "V. ESG", sub: "", code: "V", question: false },
+  { id: "V-K-07", h: "short", text: "Dokumentation der Organisationsabl\xE4ufe (QM-Handbuch), Stellenbeschreibungen, Prozesshandbuch, etc.", block: "Qualit\xE4t", chapter: "V. ESG", sub: "", code: "V", question: false },
+  { id: "VI-L-01", h: "long", text: "Beschreibung und Branding eingef\xFChrter Produkte und Services", block: "Markenentwicklung und -f\xFChrung", chapter: "VI. Marketing", sub: "", code: "VI", question: false },
+  { id: "VI-L-02", h: "long", text: "Klare Vereinheitlichung und Abgrenzung von Unternehmensname, Markennamen und Produktnamen", block: "Markenentwicklung und -f\xFChrung", chapter: "VI. Marketing", sub: "", code: "VI", question: false },
+  { id: "VI-L-03", h: "long", text: "Preissetzung (Preise, Konditionen, sonstiges)", block: "Markenentwicklung und -f\xFChrung", chapter: "VI. Marketing", sub: "", code: "VI", question: false },
+  { id: "VI-L-04", h: "long", text: "Klare durchg\xE4ngige Linie. Vereinheitlichung Au\xDFenauftritt (z.B. Werbung, Messeauftritte, Marktinformationen)", block: "Auftritt und Werbung", chapter: "VI. Marketing", sub: "", code: "VI", question: false },
+  { id: "VI-L-05", h: "long", text: "Digitale Marketing-/Kommunikationskan\xE4le definieren und aktualisiert bespielen", block: "Auftritt und Werbung", chapter: "VI. Marketing", sub: "", code: "VI", question: false },
+  { id: "VI-L-06", h: "long", text: "Entsprechende Marketing-Kapazit\xE4ten schaffen/ber\xFCcksichtigen (Budget, Ressourcen, Qualifikation)", block: "Auftritt und Werbung", chapter: "VI. Marketing", sub: "", code: "VI", question: false },
+  { id: "VI-L-07", h: "long", text: "Wertige und hochfunktionale Website installieren", block: "Website", chapter: "VI. Marketing", sub: "", code: "VI", question: false },
+  { id: "VI-L-08", h: "long", text: "Prozesse zur Aktualisierung und Verbesserung installieren", block: "Website", chapter: "VI. Marketing", sub: "", code: "VI", question: false },
+  { id: "VI-K-01", h: "short", text: "Beschreibung und Branding eingef\xFChrter Produkte und Services", block: "Markenentwicklung und -f\xFChrung", chapter: "VI. Marketing", sub: "", code: "VI", question: false },
+  { id: "VI-K-02", h: "short", text: "Klare Vereinheitlichung und Abgrenzung von Unternehmensname, Markennamen und Produktnamen", block: "Markenentwicklung und -f\xFChrung", chapter: "VI. Marketing", sub: "", code: "VI", question: false },
+  { id: "VI-K-03", h: "short", text: "Preissetzung (Preise, Konditionen, sonstiges)", block: "Markenentwicklung und -f\xFChrung", chapter: "VI. Marketing", sub: "", code: "VI", question: false },
+  { id: "VI-K-04", h: "short", text: "\u201EMarketing-Konzept\u201C entwickeln, mglw. Kurzfristma\xDFnahmen aufsetzen", block: "Markenentwicklung und -f\xFChrung", chapter: "VI. Marketing", sub: "", code: "VI", question: false },
+  { id: "VI-K-05", h: "short", text: "Klare durchg\xE4ngige Linie. Vereinheitlichung Au\xDFenauftritt (z.B. Werbung, Messeauftritte, Marktinformationen)", block: "Auftritt und Werbung", chapter: "VI. Marketing", sub: "", code: "VI", question: false },
+  { id: "VI-K-06", h: "short", text: "Kurzfristma\xDFnahmen f\xFCr \u201EProof-of-concept\u201C umsetzen", block: "Auftritt und Werbung", chapter: "VI. Marketing", sub: "", code: "VI", question: false },
+  { id: "VI-K-07", h: "short", text: "Digitale Kommunikationskan\xE4le auf Aktualit\xE4t \xFCberpr\xFCfen", block: "Auftritt und Werbung", chapter: "VI. Marketing", sub: "", code: "VI", question: false },
+  { id: "VI-K-08", h: "short", text: "Design und Funktionalit\xE4t \xFCberpr\xFCfen und auf Marktstandard bringen", block: "Website", chapter: "VI. Marketing", sub: "", code: "VI", question: false },
+  { id: "VI-K-09", h: "short", text: "Inhalte \xFCberpr\xFCfen/aktualisieren und Prozess Aktualisierung definieren", block: "Website", chapter: "VI. Marketing", sub: "", code: "VI", question: false },
+  { id: "VI-K-10", h: "short", text: "Online-Angebote (Shop, Termine, Reservierungen etc.) checken/erg\xE4nzen/streichen", block: "Website", chapter: "VI. Marketing", sub: "", code: "VI", question: false },
+  { id: "VII-L-01", h: "long", text: "Wann spricht/kontaktiert man den wichtigsten Berater f\xFCr den Verkaufsprozess? (unabh\xE4ngig, nicht vorbelastet, transaktionserfahren, sympathisch)", block: "Transaktionsberater", chapter: "VII. Transaktionsdurchf\xFChrung", sub: "", code: "VII", question: true },
+  { id: "VII-L-02", h: "long", text: "Wer kann vertrauensvoll einen Berater empfehlen? Wo kann man sich schlau machen? (z.B. andere Unternehmer, ehemalige Eigent\xFCmer)", block: "Transaktionsberater", chapter: "VII. Transaktionsdurchf\xFChrung", sub: "", code: "VII", question: true },
+  { id: "VII-L-03", h: "long", text: "Welche Kriterien sind wichtig? (erfahrener Industrieexperte mit Managementerfahrung, erfolgreiche Transaktionen, spricht Sprache des Mittelstands und der Branche)", block: "Transaktionsberater", chapter: "VII. Transaktionsdurchf\xFChrung", sub: "", code: "VII", question: true },
+  { id: "VII-L-04", h: "long", text: "Fr\xFChzeitig kontaktieren, um vorbereitende Ma\xDFnahmen rechtzeitig ansto\xDFen zu k\xF6nnen", block: "Transaktionsberater", chapter: "VII. Transaktionsdurchf\xFChrung", sub: "", code: "VII", question: false },
+  { id: "VII-L-05", h: "long", text: "Wen m\xF6chte man wann einbinden? (Familie, F\xFChrungskr\xE4fte, Externe z.B. Steuerberater)", block: "Kommunikation", chapter: "VII. Transaktionsdurchf\xFChrung", sub: "", code: "VII", question: true },
+  { id: "VII-L-06", h: "long", text: "Wie stellt man h\xF6chstm\xF6gliche Vertraulichkeit sicher?", block: "Kommunikation", chapter: "VII. Transaktionsdurchf\xFChrung", sub: "", code: "VII", question: true },
+  { id: "VII-L-07", h: "long", text: "Wann kann/soll man sein Vorhaben \u201E\xF6ffentlich\u201C machen?", block: "Kommunikation", chapter: "VII. Transaktionsdurchf\xFChrung", sub: "", code: "VII", question: true },
+  { id: "VII-L-08", h: "long", text: "Wie bindet man Mitarbeitende ein?", block: "Kommunikation", chapter: "VII. Transaktionsdurchf\xFChrung", sub: "", code: "VII", question: true },
+  { id: "VII-L-09", h: "long", text: "Entwurf eines ersten groben Kommunikationsfahrplans", block: "Kommunikation", chapter: "VII. Transaktionsdurchf\xFChrung", sub: "", code: "VII", question: false },
+  { id: "VII-K-01", h: "short", text: "Auswahl eines M&A-Beraters und Projektplan mit klaren Verantwortlichkeiten zwischen Ihnen und dem Transaktionsberater aufstellen. Arbeitspakete verteilen und Kommunikationsstrategie aufstellen.", block: "Transaktionsberater", chapter: "VII. Transaktionsdurchf\xFChrung", sub: "", code: "VII", question: false },
+  { id: "VII-K-02", h: "short", text: "Auswahl eines ausgewiesenen Transaktionsanwalts, gegebenenfalls mit Erfahrung in grenz\xFCberschreitenden Transaktionen.", block: "Rechtsanw\xE4lte", chapter: "VII. Transaktionsdurchf\xFChrung", sub: "", code: "VII", question: false },
+  { id: "VII-K-03", h: "short", text: "Englischsprachige Anw\xE4lte f\xFCr grenz\xFCberschreitende Transaktionen", block: "Rechtsanw\xE4lte", chapter: "VII. Transaktionsdurchf\xFChrung", sub: "", code: "VII", question: false },
+  { id: "VII-K-04", h: "short", text: "Auswahl eines ausgewiesenen Transaktionssteuerberaters, gegebenenfalls mit Erfahrung in grenz\xFCberschreitenden Transaktionen.", block: "Steuerberater und -experten", chapter: "VII. Transaktionsdurchf\xFChrung", sub: "", code: "VII", question: false },
+  { id: "VII-K-05", h: "short", text: "Englischsprachige Experten f\xFCr grenz\xFCberschreitende Transaktionen", block: "Steuerberater und -experten", chapter: "VII. Transaktionsdurchf\xFChrung", sub: "", code: "VII", question: false },
+  { id: "VII-K-06", h: "short", text: "Bei Bedarf weitere Berater, z.B. Umweltberater (meistens Empfehlung durch Transaktionsberater)", block: "Sonstige Berater", chapter: "VII. Transaktionsdurchf\xFChrung", sub: "", code: "VII", question: false },
+  { id: "VII-K-07", h: "short", text: "Kommunikationsplan aufstellen (Wann welche Berater hinzuziehen? Welche Teammitglieder auf welcher Vertraulichkeitsebene hinzuziehen?)", block: "Kommunikation", chapter: "VII. Transaktionsdurchf\xFChrung", sub: "", code: "VII", question: false },
+  { id: "VII-K-08", h: "short", text: "Wie stellt man h\xF6chstm\xF6gliche Vertraulichkeit sicher? Wann kann/soll man sein Vorhaben \u201E\xF6ffentlich\u201C machen?", block: "Kommunikation", chapter: "VII. Transaktionsdurchf\xFChrung", sub: "", code: "VII", question: true },
+  { id: "NEU-01", h: "long", text: "Mitarbeiterbindung erh\xF6hen durch Ma\xDFnahmen in den Bereichen Mitarbeiterbeteiligungsprogramme, Work-Life-Balance, F\xF6rderung von Mitarbeiterqualifikationen etc.", block: "", chapter: "V. ESG", sub: "", code: "V", question: false },
+  { id: "NEU-02", h: "long", text: "Konzeptionierung und Einf\xFChrung eines Digitalisierungskonzepts zur Erfassung von Effizienzpotenzialen in bestehenden Prozessen und zur Generierung neuer Umsatzerl\xF6sstr\xF6me.", block: "", chapter: "IV. Digitalisierung", sub: "", code: "IV", question: false },
+  { id: "NEU-03", h: "long", text: "Abl\xF6sung von Legacy-Systemen, hin zu moderner und souver\xE4ner Cloud-Architektur.", block: "", chapter: "IV. Digitalisierung", sub: "", code: "IV", question: false },
+  { id: "NEU-04", h: "short", text: "Strukturierte Kundeninterviews f\xFChren, Kaufgr\xFCnde einheitlich im CRM erfassen und daraus ein belastbares Ideal Customer Profile (ICP) ableiten.", block: "", chapter: "VI. Marketing", sub: "", code: "VI", question: false },
+  { id: "NEU-05", h: "long", text: "Value-Marketing-System aufbauen, das Kundennutzen misst (NPS, Nutzungs- oder ROI-Kennzahlen), mit Referenzf\xE4llen steigert und somit Kundenbindung, Preisdurchsetzung und Customer Lifetime Value verkn\xFCpft.", block: "", chapter: "VI. Marketing", sub: "", code: "VI", question: false },
+  { id: "NEU-06", h: "long", text: "In der Organisation verankerte Produkt-/Service-Roadmap entwickeln (unter Ber\xFCcksichtigung von Kunden- und Mitarbeiterperspektiven), strukturiert umsetzen und monitoren.", block: "", chapter: "", sub: "", code: "", question: false },
+  { id: "NEU-07", h: "short", text: "Verm\xF6gensbereinigung vornehmen (Betriebs- und Privatverm\xF6gen trennen, nicht betriebsnotwendiges Verm\xF6gen ver\xE4u\xDFern, Sale-and-Lease-Back pr\xFCfen).", block: "", chapter: "I. Finanzen", sub: "2. Bilanz", code: "I.2", question: false }
+];
+var MAPPINGS = [
+  { q: "A1", m: "II.3-K-03", t: "0+50", fit: "approx", cond: "scope" },
+  { q: "Q02", m: "VII-K-01", t: "0+50", fit: "direct", cond: null },
+  { q: "Q03", m: "II.1-K-02", t: "c:3,4", fit: "direct", cond: null },
+  { q: "Q03", m: "II.1-K-04", t: "c:3,4", fit: "direct", cond: null },
+  { q: "Q03", m: "II.1-L-03", t: "c:2,4", fit: "direct", cond: null },
+  { q: "Q03", m: "II.1-L-04", t: "c:2,4", fit: "direct", cond: null },
+  { q: "Q06", m: "II.2-K-01", t: "0+50", fit: "approx", cond: null },
+  { q: "Q06", m: "II.2-K-03", t: "0+50", fit: "direct", cond: null },
+  { q: "Q06", m: "II.2-L-01", t: "0+50", fit: "direct", cond: null },
+  { q: "Q06", m: "II.2-L-02", t: "0+50", fit: "approx", cond: null },
+  { q: "Q07", m: "I.1-K-06", t: "0+50", fit: "direct", cond: null },
+  { q: "Q07", m: "I.1-K-08", t: "0+50", fit: "direct", cond: null },
+  { q: "Q07", m: "I.1-L-04", t: "0+50", fit: "direct", cond: null },
+  { q: "Q07", m: "III.1-K-06", t: "0+50", fit: "direct", cond: null },
+  { q: "Q07", m: "III.1-K-10", t: "0+50", fit: "direct", cond: null },
+  { q: "Q07", m: "III.1-L-07", t: "0+50", fit: "direct", cond: null },
+  { q: "Q08", m: "I.4-K-05", t: "0+50", fit: "approx", cond: null },
+  { q: "Q09", m: "I.5-K-03", t: "0+50", fit: "direct", cond: null },
+  { q: "Q09", m: "I.5-L-01", t: "0+50", fit: "direct", cond: null },
+  { q: "Q09", m: "I.5-L-04", t: "0+50", fit: "direct", cond: null },
+  { q: "Q10", m: "I.4-K-01", t: "0+50", fit: "approx", cond: null },
+  { q: "Q10", m: "III.1-K-01", t: "0+50", fit: "direct", cond: null },
+  { q: "Q11", m: "I.5-K-02", t: "0+50", fit: "direct", cond: null },
+  { q: "Q11", m: "I.5-L-02", t: "0+50", fit: "direct", cond: null },
+  { q: "Q12", m: "II.2-K-01", t: "0+50", fit: "direct", cond: null },
+  { q: "Q12", m: "II.2-K-02", t: "0+50", fit: "direct", cond: null },
+  { q: "Q12", m: "II.2-L-02", t: "0+50", fit: "direct", cond: null },
+  { q: "Q13", m: "II.2-L-03", t: "0+50", fit: "approx", cond: null },
+  { q: "Q13", m: "NEU-01", t: "0+50", fit: "direct", cond: null },
+  { q: "Q14", m: "II.2-K-01", t: "0+50", fit: "approx", cond: null },
+  { q: "Q14", m: "II.2-K-02", t: "0+50", fit: "approx", cond: null },
+  { q: "Q15", m: "II.2-K-02", t: "0+50", fit: "approx", cond: null },
+  { q: "Q15", m: "V-K-07", t: "0+50", fit: "direct", cond: null },
+  { q: "Q15", m: "V-L-08", t: "0+50", fit: "direct", cond: null },
+  { q: "Q16", m: "I.1-K-01", t: "m:2", fit: "direct", cond: null },
+  { q: "Q16", m: "I.1-K-02", t: "m:3", fit: "direct", cond: null },
+  { q: "Q16", m: "I.1-K-07", t: "m:4", fit: "direct", cond: null },
+  { q: "Q16", m: "I.1-L-01", t: "m:2", fit: "direct", cond: null },
+  { q: "Q16", m: "I.1-L-06", t: "m:4", fit: "direct", cond: null },
+  { q: "Q16", m: "I.4-K-01", t: "f:kpi", fit: "direct", cond: null },
+  { q: "Q16", m: "NEU-02", t: "f:digital", fit: "direct", cond: null },
+  { q: "Q17", m: "I.5-K-01", t: "0+50", fit: "approx", cond: null },
+  { q: "Q17", m: "NEU-03", t: "0+50", fit: "direct", cond: null },
+  { q: "Q18", m: "II.3-L-05", t: "0+50", fit: "approx", cond: null },
+  { q: "Q19", m: "NEU-04", t: "0+50", fit: "direct", cond: null },
+  { q: "Q19", m: "NEU-05", t: "0+50", fit: "direct", cond: null },
+  { q: "Q20", m: "NEU-06", t: "0+50", fit: "direct", cond: null },
+  { q: "Q21", m: "I.2-K-01", t: "0+50", fit: "direct", cond: null },
+  { q: "Q21", m: "I.4-L-02", t: "0+50", fit: "direct", cond: null },
+  { q: "Q22", m: "I.4-K-05", t: "0+50", fit: "direct", cond: null },
+  { q: "Q22", m: "I.4-L-01", t: "0+50", fit: "direct", cond: null },
+  { q: "Q22", m: "I.4-L-04", t: "0+50", fit: "direct", cond: null },
+  { q: "Q23", m: "I.3-K-03", t: "0+50", fit: "approx", cond: null },
+  { q: "Q23", m: "NEU-07", t: "0+50", fit: "direct", cond: null },
+  { q: "Q24", m: "II.3-K-01", t: "0+50", fit: "direct", cond: null },
+  { q: "Q25", m: "I.3-K-04", t: "0+50", fit: "direct", cond: null },
+  { q: "Q25", m: "I.3-L-02", t: "0+50", fit: "direct", cond: null },
+  { q: "Q26", m: "I.3-L-01", t: "0+50", fit: "approx", cond: null },
+  { q: "Q28", m: "I.3-K-04", t: "0+50", fit: "approx", cond: null },
+  { q: "Q28", m: "I.3-L-01", t: "0+50", fit: "direct", cond: null },
+  { q: "Q29", m: "I.3-K-01", t: "0+50", fit: "direct", cond: null },
+  { q: "Q29", m: "I.3-K-02", t: "0+50", fit: "approx", cond: null },
+  { q: "Q32", m: "II.1-K-01", t: "0+50", fit: "direct", cond: null },
+  { q: "Q33", m: "I.3-L-03", t: "0+50", fit: "approx", cond: null },
+  { q: "Q33", m: "III.2-K-03", t: "0+50", fit: "direct", cond: null },
+  { q: "Q34", m: "II.1-L-01", t: "0+50", fit: "direct", cond: null },
+  { q: "Q34", m: "III.1-K-01", t: "0+50", fit: "direct", cond: null },
+  { q: "Q34", m: "III.1-K-02", t: "0+50", fit: "direct", cond: null },
+  { q: "Q35", m: "III.2-K-04", t: "0+50", fit: "direct", cond: null },
+  { q: "Q35", m: "III.2-K-05", t: "0+50", fit: "direct", cond: null },
+  { q: "Q36", m: "III.2-K-02", t: "0+50", fit: "direct", cond: null },
+  { q: "Q37", m: "II.1-K-05", t: "0+50", fit: "direct", cond: null },
+  { q: "Q37", m: "III.2-K-01", t: "0+50", fit: "direct", cond: null },
+  { q: "Q38", m: "II.1-L-04", t: "0+50", fit: "direct", cond: null },
+  { q: "Q38", m: "II.3-L-02", t: "0+50", fit: "approx", cond: null },
+  { q: "Q39", m: "III.1-K-04", t: "0+50", fit: "approx", cond: null },
+  { q: "Q39", m: "V-L-03", t: "0+50", fit: "approx", cond: null },
+  { q: "Q41", m: "VII-K-01", t: "0+50", fit: "direct", cond: null },
+  { q: "Q41", m: "VII-K-04", t: "0+50", fit: "direct", cond: null },
+  { q: "Q41", m: "VII-K-07", t: "0+50", fit: "direct", cond: null },
+  { q: "Q44", m: "II.3-K-03", t: "0+50", fit: "direct", cond: null },
+  { q: "Q45", m: "I.4-L-02", t: "0+50", fit: "approx", cond: null },
+  { q: "Q45", m: "II.3-L-05", t: "0+50", fit: "approx", cond: null },
+  { q: "Q46", m: "III.1-K-10", t: "0+50", fit: "approx", cond: null },
+  { q: "Q49", m: "I.3-K-04", t: "0+50", fit: "direct", cond: null },
+  { q: "Q49", m: "I.3-L-01", t: "0+50", fit: "approx", cond: null },
+  { q: "Q50", m: "I.4-K-01", t: "0+50", fit: "direct", cond: null },
+  { q: "Q50", m: "I.4-K-04", t: "0+50", fit: "approx", cond: null },
+  { q: "Q52", m: "VII-K-02", t: "0+50", fit: "direct", cond: null },
+  { q: "Q52", m: "VII-K-04", t: "0+50", fit: "approx", cond: null },
+  { q: "Q53", m: "II.1-L-01", t: "0+50", fit: "approx", cond: null },
+  { q: "Q53", m: "III.1-K-01", t: "0+50", fit: "approx", cond: null },
+  { q: "Q53", m: "III.2-K-01", t: "0+50", fit: "approx", cond: null },
+  { q: "Q54", m: "II.1-L-04", t: "0+50", fit: "approx", cond: null },
+  { q: "Q54", m: "II.2-L-04", t: "0+50", fit: "approx", cond: null },
+  { q: "Q55", m: "II.3-L-02", t: "0+50", fit: "direct", cond: null }
+];
 
 // src/model/scoring.ts
 var DISPLAY_COVERAGE_MIN = 0.8;
@@ -1346,7 +1750,7 @@ var TOPIC_DIMENSIONS = {
   acquisitions: ["O"],
   employee_equity: ["T"],
   regulated: ["T"],
-  contingent: ["T"],
+  contingent: [],
   shared_services: ["S", "O", "T"],
   restructuring: ["T"],
   cross_border_ops: ["T"]
@@ -1430,6 +1834,76 @@ function computeScores(ctx, answers) {
   };
 }
 
+// src/model/measures.ts
+var CHECKLIST_CHAPTERS = [
+  { title: "I. Finanzen", codes: ["I.1", "I.2", "I.3", "I.4", "I.5"] },
+  { title: "II. Struktur", codes: ["II.1", "II.2", "II.3"] },
+  { title: "III. Recht", codes: ["III.1", "III.2"] },
+  { title: "IV. Digitalisierung", codes: ["IV"] },
+  { title: "V. ESG", codes: ["V"] },
+  { title: "VI. Marketing", codes: ["VI"] },
+  { title: "VII. Transaktionsdurchf\xFChrung", codes: ["VII"] },
+  { title: "Weitere Ma\xDFnahmen", codes: [""] }
+];
+var BY_ID = Object.fromEntries(MEASURES.map((m) => [m.id, m]));
+function fires(map, ctx, answers, inScope) {
+  if (map.q === "A1") return map.cond === "scope" && (isOpenScope(ctx) || isPart(ctx));
+  if (!inScope.has(map.q)) return false;
+  const a = answers[map.q];
+  if (!isKnown(a)) return false;
+  const t2 = map.t;
+  if (t2 === "0+50") return a.points === 0 || a.points === 50;
+  if (t2 === "0") return a.points === 0;
+  if (t2.startsWith("c:")) return !!a.choice && t2.slice(2).split(",").includes(a.choice);
+  if (t2.startsWith("m:")) return !!a.choices?.includes(t2.slice(2));
+  if (t2.startsWith("f:")) {
+    const v = a.follows?.[t2.slice(2)];
+    return v === 0 || v === 50;
+  }
+  return false;
+}
+function buildMeasurePlan(ctx, answers, score) {
+  const inScope = new Set(score.applicable.map((q2) => q2.id));
+  const sources = /* @__PURE__ */ new Map();
+  const askedCodes = /* @__PURE__ */ new Set();
+  for (const map of MAPPINGS) {
+    const m = BY_ID[map.m];
+    if (!m) continue;
+    if (map.q === "A1" ? isOpenScope(ctx) || isPart(ctx) : inScope.has(map.q)) askedCodes.add(m.code);
+    if (!fires(map, ctx, answers, inScope)) continue;
+    const name = map.q === "A1" ? "Verkaufsumfang (Ausgangslage)" : QUESTION_BY_ID[map.q]?.name ?? map.q;
+    if (!sources.has(m.id)) sources.set(m.id, /* @__PURE__ */ new Set());
+    sources.get(m.id).add(name);
+  }
+  const chapters = [];
+  let short = 0;
+  let long = 0;
+  let standard = 0;
+  for (const ch of CHECKLIST_CHAPTERS) {
+    const sections = [];
+    for (const code of ch.codes) {
+      const all = MEASURES.filter((m) => m.code === code);
+      if (!all.length) continue;
+      const asked = askedCodes.has(code);
+      let picked;
+      if (asked || code === "") {
+        picked = all.filter((m) => sources.has(m.id)).map((m) => ({ ...m, sources: [...sources.get(m.id)], standard: false }));
+      } else {
+        picked = all.filter((m) => m.h === "short").map((m) => ({ ...m, sources: [], standard: true }));
+      }
+      if (!picked.length && asked) continue;
+      for (const p of picked) {
+        if (p.standard) standard++;
+        else if (p.h === "short") short++;
+        else long++;
+      }
+      sections.push({ code, title: ch.title, sub: all[0].sub, asked: asked || code === "", measures: picked });
+    }
+    if (sections.length) chapters.push({ title: ch.title, asked: sections.some((s) => s.asked), sections });
+  }
+  return { chapters, count: { short, long, standard } };
+}
+
 // src/model/plan.ts
 var RULE_ORDER = ["LIQ", "R04", "R02", "R03", "R05", "R06", "R07"];
 var pts = (answers, id) => isKnown(answers[id]) ? answers[id].points : null;
@@ -1458,14 +1932,14 @@ function evaluateRisks(ctx, answers, score) {
       questionIds: ["Q28"]
     });
   }
-  if (p("Q04") === 0 && ctx.horizon === "under_6") {
+  if (p("Q03") === 0 && ctx.horizon === "under_6") {
     r.push({
       rule: "R02",
       severity: "critical",
       title: "Zustimmungen ungekl\xE4rt, Ansprache bald geplant",
       text: "Sie m\xF6chten in weniger als sechs Monaten K\xE4ufer ansprechen, haben aber nicht gekl\xE4rt, wer dem Verkauf zustimmen muss.",
       action: "Kl\xE4ren, wer dem Verkauf zustimmen muss, und den Ablauf festhalten",
-      questionIds: ["Q04"]
+      questionIds: ["Q03"]
     });
   }
   const rights = [];
@@ -1537,13 +2011,13 @@ var TIMING = {
   undecided: ["Sofort", "Zeitnah", "Vor der Ansprache der K\xE4ufer"]
 };
 var TOPIC_TASK = {
-  debt: "Pr\xFCfen, ob Kredite, Gesellschafterdarlehen oder Sicherheiten bestehen",
+  debt: "Pr\xFCfen, ob Fremdkapitalfinanzierung oder Sicherheiten auf Beteiligungen bestehen",
   acquisitions: "Pr\xFCfen, ob aus fr\xFCheren Zuk\xE4ufen noch Integrationsaufgaben offen sind",
   employee_equity: "Pr\xFCfen, ob Mitarbeitende oder Gesch\xE4ftsf\xFChrer beteiligt sind (Anteile, Optionen oder virtuelle Beteiligung)",
   regulated: "Pr\xFCfen, ob wichtige Genehmigungen oder Zulassungen bestehen",
   contingent: "Kl\xE4ren, ob ein Earn-out oder eine R\xFCckbeteiligung in Frage kommt",
   shared_services: "Pr\xFCfen, welche Leistungen das Unternehmen von einer anderen Firma des Eigent\xFCmers bezieht",
-  restructuring: "Mit dem Steuerberater kl\xE4ren, ob es fr\xFChere Umstrukturierungen gab",
+  restructuring: "Mit dem Steuerberater kl\xE4ren, ob es fr\xFChere Umstrukturierungen der Beteiligungsverh\xE4ltnisse gab",
   cross_border_ops: "Pr\xFCfen, ob es wesentliche T\xE4tigkeit in mehreren L\xE4ndern gibt"
 };
 function statusTaskTitle(q2, status) {
@@ -1619,7 +2093,7 @@ function buildTasks(ctx, answers, score, risks) {
         key: `Q:${q2.id}`,
         kind: "gap",
         title: q2.name,
-        reason: `Heute: ${text.anchors[(c2.points ?? 0) / 50]} Ziel: ${text.anchors[2]}`,
+        reason: `Heute: ${a ? answerLabel(q2, text.anchors, a) : text.anchors[(c2.points ?? 0) / 50]} Ziel: ${targetLabel(q2, text.anchors)}`,
         impact: e * (100 - (c2.points ?? 0)) / 100
       });
     } else if (a?.requiresReconfirmation) {
@@ -1753,6 +2227,8 @@ function buildResult(ctx, answers, now = (/* @__PURE__ */ new Date()).toISOStrin
     groups,
     scopeOpenNote: isOpenScope(ctx),
     adviserNote: !score.crisis && !!q41 && q41.known && (q41.points === 0 || q41.points === 50),
+    master: computeMasterScore(score, answers),
+    measures: buildMeasurePlan(ctx, answers, score),
     remainingLater: shown.filter((q2) => q2.chapter > 3 && !isKnown(answers[q2.id]) && answers[q2.id]?.status !== "not_applicable").map((q2) => q2.id)
   };
 }
@@ -1830,19 +2306,22 @@ Deno.serve(async (req) => {
         points: a.points ?? void 0,
         answeredAt: a.created_at,
         followUp: a.value?.followUp ?? null,
+        choice: a.value?.choice ?? null,
+        choices: a.value?.choices ?? null,
+        follows: a.value?.follows ?? null,
         requiresReconfirmation: a.requires_reconfirmation,
         inactiveSince: a.inactive_since
       };
     }
     const base = blankContext();
     const ctx = { ...base, ...assessment.context ?? {}, company: { ...base.company, ...assessment.context?.company ?? {} } };
-    const result = buildResult(ctx, answers);
+    const result = buildResult(ctx, migrateAnswers(answers));
     if (result.crisis) return json(req, 400, { error: "crisis", message: "F\xFCr diesen Fall erstellt ExitIQ keinen Bericht." });
     const now = /* @__PURE__ */ new Date();
     const ins = await rest("report_requests", {
       method: "POST",
       headers: { Prefer: "return=representation" },
-      body: JSON.stringify({ assessment_id: assessmentId, owner_id: user.id, full_name: form.name, email: form.email, company: form.company, phone: form.phone, note: form.note, consent_at: now.toISOString() })
+      body: JSON.stringify({ assessment_id: assessmentId, owner_id: user.id, full_name: form.name, email: form.email, company: form.company, phone: form.phone, note: form.note, techspheres: form.techspheres, consent_at: now.toISOString() })
     });
     const inserted = await ins.json();
     if (!ins.ok || !Array.isArray(inserted) || !inserted[0]) {

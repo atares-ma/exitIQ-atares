@@ -2,7 +2,7 @@
 // progress and the input counts used by the acceptance cases (section 12).
 // No React and no storage here.
 
-import { INTERIM_AFTER_CHAPTER } from '../model/catalogue';
+import { INTERIM_AFTER_CHAPTER, QUESTION_BY_ID } from '../model/catalogue';
 import { asksPerspective, asksSellerTax, crisisReason, followUpQuestion, isPart, perspectiveCandidates, shownQuestions } from '../model/routing';
 import type { Answer, AnswerMap, AssessmentContext, QuestionDef } from '../model/types';
 
@@ -58,6 +58,8 @@ export function deepList(ctx: AssessmentContext, answers: AnswerMap): DeepItem[]
 export function hasResponse(id: string, a: Answer | undefined, answers: AnswerMap): boolean {
   if (!a || a.requiresReconfirmation || a.inactiveSince) return false;
   if (followUpQuestion(id, answers) && !a.followUp) return false;
+  // Q16: complete once every needed follow-up is answered (points are set then).
+  if (QUESTION_BY_ID[id]?.multi && a.status === 'substantive' && a.points == null) return false;
   return true;
 }
 

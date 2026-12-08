@@ -228,7 +228,7 @@ export function appendAnswer(id: string, questionId: string, a: Answer | null, p
       ? {
           assessment_id: id, question_id: questionId, status: a.status, points: a.status === 'substantive' ? a.points ?? null : null,
           option_id: a.status === 'substantive' && a.points != null ? `a${a.points}` : null,
-          value: a.followUp ? { followUp: a.followUp } : null,
+          value: a.followUp || a.choice || a.choices?.length ? { ...(a.followUp ? { followUp: a.followUp } : {}), ...(a.choice ? { choice: a.choice } : {}), ...(a.choices?.length ? { choices: a.choices, follows: a.follows ?? {} } : {}) } : null,
           requires_reconfirmation: !!a.requiresReconfirmation, inactive_since: a.inactiveSince ?? null,
           previous_answer_id: previousId, source_version: CATALOGUE_VERSION,
         }
@@ -391,7 +391,7 @@ export async function loadLatest(): Promise<RemoteAssessment | null> {
     answerIds[r.question_id] = r.id;
     if (r.status === 'cleared') continue;
     answers[r.question_id] = {
-      status: r.status, points: r.points ?? undefined, answeredAt: r.created_at, followUp: r.value?.followUp ?? null,
+      status: r.status, points: r.points ?? undefined, answeredAt: r.created_at, followUp: r.value?.followUp ?? null, choice: r.value?.choice ?? null, choices: r.value?.choices ?? null, follows: r.value?.follows ?? null,
       requiresReconfirmation: r.requires_reconfirmation, inactiveSince: r.inactive_since,
     };
   }
@@ -447,6 +447,7 @@ export interface ReportRequestInput {
   company: string | null;
   phone: string | null;
   note: string | null;
+  techspheres: boolean;
   consent: true;
   xlsxBase64: string | null;
 }

@@ -26,12 +26,12 @@ describe('R2-01 Fortschrittsanzeige', () => {
     const k = ctxOf({ ownershipTags: ['private_family'], managementModel: 'employed', intents: ['whole'], liquidity: 'no_pressure' });
     expect(totalLabel(progressTotal(k, {}))).toBe('ca. 40');
   });
-  it('counts the Florian case exactly: Q01 8, Q19 16, Q14 27, Q41 42 of 42', () => {
-    expect(progressTotal(florian, {})).toEqual({ total: 42, approx: false });
+  it('counts the Florian case exactly: Q01 8, Q19 15, Q14 26, Q41 40 of 40 (catalogue 3.0)', () => {
+    expect(progressTotal(florian, {})).toEqual({ total: 40, approx: false });
     expect(pos(florian, 'Q01')).toBe(8);
-    expect(pos(florian, 'Q19')).toBe(16);
-    expect(pos(florian, 'Q14')).toBe(27);
-    expect(pos(florian, 'Q41')).toBe(42);
+    expect(pos(florian, 'Q19')).toBe(15);
+    expect(pos(florian, 'Q14')).toBe(26);
+    expect(pos(florian, 'Q41')).toBe(40);
   });
   it('never raises the total when only a part is sold; a statement at Q53 lowers it by 1', () => {
     const part = ctxOf({ ownershipTags: ['corporate_group'], managementModel: 'employed', intents: ['part'], liquidity: 'no_pressure', horizon: 'm6_18', seller: 'holding', sellerTax: 'same' });

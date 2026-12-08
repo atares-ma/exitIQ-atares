@@ -55,14 +55,14 @@ export function Overview() {
     { label: 'Vorhaben', value: ctx.intents.map((i) => intentLabel(ctx, i)).join(', '), edit: 'context' },
     { label: 'Zahlungen der nächsten sechs Monate', value: labelOf(LIQUIDITY_OPTIONS, ctx.liquidity), edit: 'context' },
     { label: 'Perspektive', value: PROFILE_NAMES[profileOf(ctx)], edit: 'profile' },
-    { label: investorWording(ctx) ? 'Ansprache der Investoren' : 'Ansprache der Käufer', value: labelOf(HORIZON_OPTIONS, ctx.horizon), edit: 'setup1' },
+    { label: investorWording(ctx) ? 'Ansprache der Investoren' : 'Ansprache der Transaktionspartner', value: labelOf(HORIZON_OPTIONS, ctx.horizon), edit: 'setup1' },
     { label: 'Unternehmensangaben', value: company || 'Keine Angaben', edit: 'setup1' },
     {
       label: 'Spezialthemen', value: topics.length || unsure.length ? '' : 'Nichts davon', edit: 'setup2',
       chips: [...topics.map((t) => ({ label: TOPIC_SHORT[t] })), ...unsure.map((t) => ({ label: `${TOPIC_SHORT[t]}: noch ungeklärt`, unsure: true }))],
     },
     {
-      label: 'Verkäufer', edit: 'setup2',
+      label: 'Aktuelle Anteilseigner', edit: 'setup2',
       value: ctx.seller ? `${sellerLabel(ctx, ctx.seller)}${asksSellerTax(ctx) && ctx.sellerTax ? ` · ${labelOf(SELLER_TAX_OPTIONS, ctx.sellerTax)}` : ''}` : 'Nicht angegeben',
     },
   ];

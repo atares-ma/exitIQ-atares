@@ -1,10 +1,11 @@
-import { Glossed, RadioGroup } from '../../components/ui';
+import { CheckboxGroup, Glossed, RadioGroup } from '../../components/ui';
+import { neededFollows } from '../../model/answers';
 import { endsFirstPart, firstIndexOfChapter, hasResponse, deepList, needsVisit, questionPosition } from '../../lib/journey';
-import { chapterDone, go, reconfirm, setAnswer, setFollowUp, setPosition, useAssessment } from '../../lib/store';
-import { CHAPTERS, INTERIM_AFTER_CHAPTER } from '../../model/catalogue';
+import { chapterDone, go, reconfirm, setAnswer, setFollowUp, setMultiAnswer, setOptionAnswer, setPosition, useAssessment } from '../../lib/store';
+import { CHAPTERS, INTERIM_AFTER_CHAPTER, QUESTION_BY_ID } from '../../model/catalogue';
 import { buildResult } from '../../model/plan';
 import { STATUS_LABEL, followUpQuestion, naLabel, questionText, statusLine } from '../../model/routing';
-import type { Answer, Points } from '../../model/types';
+import type { Answer, FollowKey, Points } from '../../model/types';
 import { Notice } from './Notice';
 import { ProgressCounter } from './Progress';
 import { TrackQuestion } from './TrackQuestion';
@@ -37,13 +38,18 @@ export function Deep() {
   const value = valueOf(a);
   const done = hasResponse(q.id, a, s.answers);
 
+  // Q03: own options (keys '1' to '4'); Q16: multiple choice, see below.
+  const optionValue = q.options && a?.status === 'substantive' && !a.inactiveSince && !a.requiresReconfirmation ? (a.choice ?? null) : null;
   const choices = [
-    ...text.anchors.map((label, i) => ({ value: (i * 50) as Value, label: <Glossed nested text={label} /> })),
+    ...(q.options
+      ? q.options.map((o) => ({ value: `o${o.key}` as unknown as Value, label: <Glossed nested text={o.label} /> }))
+      : q.multi ? [] : text.anchors.map((label, i) => ({ value: (i * 50) as Value, label: <Glossed nested text={label} /> }))),
     ...(line ? [{ value: line as Value, label: STATUS_LABEL[line], status: true }] : []),
     ...(q.naAllowed ? [{ value: 'na' as Value, label: naLabel(q), status: true }] : []),
   ];
 
   const choose = (v: Value) => {
+    if (typeof v === 'string' && v.startsWith('o')) { setOptionAnswer(q.id, v.slice(1)); return; }
     if (v === 'na') setAnswer(q.id, { status: 'not_applicable' });
     else if (v === 'clarify' || v === 'lookup') setAnswer(q.id, { status: v });
     else setAnswer(q.id, { status: 'substantive', points: v });
@@ -94,7 +100,11 @@ export function Deep() {
             <button type="button" className="btn btn-lime btn-sm" onClick={() => reconfirm(q.id)}>Unverändert bestätigen</button>
           </div>
         )}
-        <RadioGroup<Value> layout="list" label={text.question} value={a?.requiresReconfirmation ? null : value} choices={choices} onChange={choose} />
+        {q.multi && <MultiChoice qid={q.id} />}
+        {(!q.multi || choices.length > 0) && (
+          <RadioGroup<Value> layout="list" label={text.question} choices={choices} onChange={choose}
+            value={a?.requiresReconfirmation ? null : q.options ? (optionValue ? (`o${optionValue}` as unknown as Value) : (value === 'clarify' || value === 'lookup' || value === 'na' ? value : null)) : q.multi ? (value === 'clarify' || value === 'lookup' || value === 'na' ? value : null) : value} />
+        )}
         {follow && !a?.requiresReconfirmation && (
           <div className="followup">
             <h2 className="followup-label">{follow}</h2>
@@ -132,6 +142,45 @@ export function Deep() {
           })}
         </ol>
       </details>
+    </>
+  );
+}
+
+const FOLLOW_CHOICES: { value: Points; label: string }[] = [
+  { value: 100, label: 'Ja' },
+  { value: 50, label: 'Wird derzeit eingeführt' },
+  { value: 0, label: 'Nein' },
+];
+
+/** Q16: multiple choice (answer 1 not combinable) with follow-up questions for answers 2 to 4 and 5. */
+function MultiChoice({ qid }: { qid: string }) {
+  const s = useAssessment();
+  const q = QUESTION_BY_ID[qid];
+  const a = s.answers[qid];
+  if (!q.multi) return null;
+  const m = q.multi;
+  const live = a?.status === 'substantive' && !a.inactiveSince && !a.requiresReconfirmation;
+  const choices = live ? a.choices ?? [] : [];
+  const follows = (live ? a.follows : null) ?? {};
+  const toggle = (key: string) => {
+    let next = choices.includes(key) ? choices.filter((x) => x !== key) : [...choices, key];
+    if (key === m.exclusive && next.includes(key)) next = [key];
+    else if (key !== m.exclusive) next = next.filter((x) => x !== m.exclusive);
+    next.sort();
+    setMultiAnswer(qid, next, follows);
+  };
+  const setFollow = (k: FollowKey, v: Points) => setMultiAnswer(qid, choices, { ...follows, [k]: v });
+  return (
+    <>
+      <CheckboxGroup label={q.base.question} layout="list" values={choices}
+        choices={m.options.map((o) => ({ value: o.key, label: <Glossed nested text={o.label} /> }))} onToggle={toggle} />
+      <p className="field-note" style={{ margin: 0 }}>Mehrfachauswahl möglich; „Nein“ ist nicht mit anderen Antworten kombinierbar.</p>
+      {neededFollows(q, choices).map((k) => (
+        <div key={k} className="followup">
+          <h2 className="followup-label">{m.follows[k]}</h2>
+          <RadioGroup<Points> label={m.follows[k]} value={follows[k] ?? null} min="160px" choices={FOLLOW_CHOICES} onChange={(v) => setFollow(k, v)} />
+        </div>
+      ))}
     </>
   );
 }

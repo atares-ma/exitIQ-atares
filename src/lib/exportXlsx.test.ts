@@ -12,6 +12,6 @@ describe('Excel export', () => {
     const ExcelJS = (await import('exceljs')).default;
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(bytes);
-    expect(wb.worksheets.map((w) => w.name)).toEqual(['Übersicht', 'Maßnahmenplan', 'Unterlagen', 'Antworten']);
+    expect(wb.worksheets.map((w) => w.name)).toEqual(['Übersicht', 'Maßnahmenplan', 'Checkliste Maßnahmen', 'Unterlagen', 'Antworten']);
   });
 });

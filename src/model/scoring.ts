@@ -87,7 +87,7 @@ export function contradictedIds(answers: AnswerMap): string[] {
 
 /** Dimensions an unresolved topic marks as provisional (EI9 column "vorläufig an"). */
 export const TOPIC_DIMENSIONS: Record<Topic, DimensionKey[]> = {
-  debt: ['T'], acquisitions: ['O'], employee_equity: ['T'], regulated: ['T'], contingent: ['T'],
+  debt: ['T'], acquisitions: ['O'], employee_equity: ['T'], regulated: ['T'], contingent: [],
   shared_services: ['S', 'O', 'T'], restructuring: ['T'], cross_border_ops: ['T'],
 };
 

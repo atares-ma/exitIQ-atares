@@ -3,9 +3,10 @@
 // action plan, documents and answers. `buildActionPlanWorkbook` returns the
 // bytes and runs in node, so it is tested without a browser.
 
+import { answerLabel } from '../model/answers';
 import { PROFILE_NAMES, QUESTION_BY_ID } from '../model/catalogue';
 import type { Result } from '../model/plan';
-import { questionText, STATUS_LABEL } from '../model/routing';
+import { naLabel, questionText, STATUS_LABEL } from '../model/routing';
 import type { AnswerMap, AssessmentContext } from '../model/types';
 import { fileDate, formatDate } from './i18n';
 import { deepList } from './journey';
@@ -115,7 +116,9 @@ export async function buildActionPlanWorkbook({ result: r, ctx, answers, tasks, 
   const ov = sheet('Übersicht', [34, 16, 60, 20]);
   let row = 5;
   cell(ov, row, 1, 'Angaben', true, GREY_1); ov.mergeCells(row, 2, row, 4); cell(ov, row, 2, chips.join(' · ')); row++;
-  cell(ov, row, 1, 'Perspektive', true, GREY_1); ov.mergeCells(row, 2, row, 4); cell(ov, row, 2, PROFILE_NAMES[r.score.profile]); row += 2;
+  cell(ov, row, 1, 'Perspektive', true, GREY_1); ov.mergeCells(row, 2, row, 4); cell(ov, row, 2, PROFILE_NAMES[r.score.profile]); row++;
+  cell(ov, row, 1, 'Gesamteinschätzung', true, GREY_1); ov.mergeCells(row, 2, row, 4);
+  cell(ov, row, 2, r.master ? `${r.master.label} (Gesamtwert ${r.master.overall})` : 'Erscheint, sobald alle drei Werte feststehen'); row += 2;
   header(ov, row, ['Wert', 'Ergebnis', 'Status', 'Abdeckung']); row++;
   for (const d of r.dimensions) {
     cell(ov, row, 1, d.name, true);
@@ -140,6 +143,21 @@ export async function buildActionPlanWorkbook({ result: r, ctx, answers, tasks, 
   });
   plan.autoFilter = { from: { row: 5, column: 1 }, to: { row: 5 + r.tasks.length, column: 7 } };
 
+  // ── Checkliste Exit-Vorbereitung (catalogue of measures) ───────────────────
+  const ms = sheet('Checkliste Maßnahmen', [12, 26, 26, 70, 18, 40]);
+  header(ms, 5, ['ID', 'Kapitel', 'Unterkapitel', 'Maßnahme', 'Horizont', 'Ausgelöst durch']);
+  let mr = 6;
+  for (const ch of r.measures.chapters) for (const sec of ch.sections) for (const m of sec.measures) {
+    cell(ms, mr, 1, m.id);
+    cell(ms, mr, 2, ch.title);
+    cell(ms, mr, 3, sec.sub || null);
+    cell(ms, mr, 4, m.text, m.h === 'short');
+    cell(ms, mr, 5, m.h === 'short' ? '3 bis 12 Monate' : '12 bis 36 Monate');
+    cell(ms, mr, 6, m.standard ? 'Standardmaßnahme (in ExitIQ nicht abgefragt)' : m.sources.join(', '));
+    mr++;
+  }
+  ms.autoFilter = { from: { row: 5, column: 1 }, to: { row: Math.max(5, mr - 1), column: 6 } };
+
   // ── Unterlagen ─────────────────────────────────────────────────────────────
   const docs = sheet('Unterlagen', [70, 30, 14]);
   header(docs, 5, ['Unterlage', 'Wartet auf', 'Status']);
@@ -156,8 +174,8 @@ export async function buildActionPlanWorkbook({ result: r, ctx, answers, tasks, 
     const a = answers[x.q.id];
     const text = questionText(x.q, ctx, answers);
     const answer = !a ? 'Nicht beantwortet'
-      : a.status === 'substantive' && a.points != null ? text.anchors[a.points / 50]
-      : a.status === 'not_applicable' ? 'Trifft auf uns nicht zu'
+      : a.status === 'substantive' && a.points != null ? answerLabel(x.q, text.anchors, a)
+      : a.status === 'not_applicable' ? naLabel(x.q)
       : STATUS_LABEL[a.status as 'clarify' | 'lookup'];
     cell(ans, 6 + i, 1, `${x.chapter + 1}`);
     cell(ans, 6 + i, 2, `${x.q.name}`);

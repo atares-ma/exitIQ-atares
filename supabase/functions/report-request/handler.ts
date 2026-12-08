@@ -21,6 +21,7 @@
 
 import { blankContext } from '../../../src/lib/context';
 import { teamEmailHtml, teamSubject, userEmailHtml, userEmailText, USER_SUBJECT, validateForm } from '../../../src/lib/reportEmail';
+import { migrateAnswers } from '../../../src/model/answers';
 import { buildResult } from '../../../src/model/plan';
 import type { AnswerMap, AssessmentContext } from '../../../src/model/types';
 
@@ -103,25 +104,25 @@ Deno.serve(async (req: Request) => {
 
     // Recompute the result from the stored answers.
     const ansRes = await rest(`current_answers?assessment_id=eq.${assessmentId}&select=question_id,status,points,value,requires_reconfirmation,inactive_since,created_at`);
-    const answerRows = await ansRes.json() as { question_id: string; status: string; points: number | null; value: { followUp?: 'yes' | 'no' } | null; requires_reconfirmation: boolean; inactive_since: string | null; created_at: string }[];
+    const answerRows = await ansRes.json() as { question_id: string; status: string; points: number | null; value: { followUp?: 'yes' | 'no'; choice?: string; choices?: string[]; follows?: Record<string, 0 | 50 | 100> } | null; requires_reconfirmation: boolean; inactive_since: string | null; created_at: string }[];
     const answers: AnswerMap = {};
     for (const a of Array.isArray(answerRows) ? answerRows : []) {
       if (a.status === 'cleared') continue;
       answers[a.question_id] = {
         status: a.status as AnswerMap[string]['status'], points: (a.points ?? undefined) as 0 | 50 | 100 | undefined, answeredAt: a.created_at,
-        followUp: a.value?.followUp ?? null, requiresReconfirmation: a.requires_reconfirmation, inactiveSince: a.inactive_since,
+        followUp: a.value?.followUp ?? null, choice: a.value?.choice ?? null, choices: a.value?.choices ?? null, follows: a.value?.follows ?? null, requiresReconfirmation: a.requires_reconfirmation, inactiveSince: a.inactive_since,
       };
     }
     const base = blankContext();
     const ctx: AssessmentContext = { ...base, ...(assessment.context ?? {}), company: { ...base.company, ...(assessment.context?.company ?? {}) } };
-    const result = buildResult(ctx, answers);
+    const result = buildResult(ctx, migrateAnswers(answers));
     if (result.crisis) return json(req, 400, { error: 'crisis', message: 'Für diesen Fall erstellt ExitIQ keinen Bericht.' });
 
     // Record the request before sending.
     const now = new Date();
     const ins = await rest('report_requests', {
       method: 'POST', headers: { Prefer: 'return=representation' },
-      body: JSON.stringify({ assessment_id: assessmentId, owner_id: user.id, full_name: form.name, email: form.email, company: form.company, phone: form.phone, note: form.note, consent_at: now.toISOString() }),
+      body: JSON.stringify({ assessment_id: assessmentId, owner_id: user.id, full_name: form.name, email: form.email, company: form.company, phone: form.phone, note: form.note, techspheres: form.techspheres, consent_at: now.toISOString() }),
     });
     const inserted = await ins.json() as { id: string }[];
     if (!ins.ok || !Array.isArray(inserted) || !inserted[0]) {

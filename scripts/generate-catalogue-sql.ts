@@ -25,7 +25,7 @@ ${weights.join(',\n')};
 }
 
 const seed = catalogueSql();
-writeFileSync('supabase/migrations/20261124120100_seed_catalogue_v2.sql', seed);
+writeFileSync('supabase/migrations/20261210120100_seed_catalogue_v3.sql', seed);
 const schema = readFileSync('supabase/migrations/20261124120000_init_schema_v2.sql', 'utf8');
 writeFileSync('supabase/setup-all-in-one.sql', `-- ExitIQ v2: complete database setup for a NEW Supabase project.
 -- Paste into the SQL Editor and run once. Runs as one transaction and stops

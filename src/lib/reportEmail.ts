@@ -4,6 +4,7 @@
 // report-request recomputes the result from the stored answers and calls
 // these; tests call them directly.
 
+import { answerLabel } from '../model/answers';
 import { CHAPTERS, PROFILE_NAMES, QUESTION_BY_ID, ROUTE_LABELS } from '../model/catalogue';
 import {
   COUNTRY_OPTIONS, EARNINGS_OPTIONS, HORIZON_OPTIONS, LARGEST_CUSTOMER_OPTIONS, LIQUIDITY_OPTIONS, MANAGEMENT_OPTIONS, OWNERSHIP_OPTIONS,
@@ -20,6 +21,8 @@ export interface ReportRequestForm {
   company: string | null;
   phone: string | null;
   note: string | null;
+  /** Also register for TechSpheres (Florian, Dez. 2026, item 9). */
+  techspheres: boolean;
 }
 
 export const LIMITS = { name: 120, email: 200, company: 200, phone: 60, note: 2000 };
@@ -37,7 +40,7 @@ export function validateForm(raw: Partial<Record<keyof ReportRequestForm, unknow
   if (name.length > LIMITS.name) return { error: 'Der Name ist zu lang.' };
   if (!EMAIL_RE.test(email) || email.length > LIMITS.email) return { error: 'Bitte geben Sie eine gültige E-Mail-Adresse an.' };
   if (company.length > LIMITS.company || phone.length > LIMITS.phone || note.length > LIMITS.note) return { error: 'Eine Angabe ist zu lang.' };
-  return { form: { name, email, company: company || null, phone: phone || null, note: note || null } };
+  return { form: { name, email, company: company || null, phone: phone || null, note: note || null, techspheres: raw.techspheres === true } };
 }
 
 const esc = (x: unknown) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
@@ -52,7 +55,7 @@ function answerText(id: string, ctx: AssessmentContext, answers: AnswerMap, auto
   if (a.status === 'clarify' || a.status === 'lookup') return STATUS_LABEL[a.status];
   const t = questionText(q, ctx, answers);
   const follow = a.followUp ? ` · Zusatzfrage: ${a.followUp === 'yes' ? 'Ja' : 'Nein'}` : '';
-  return `${t.anchors[(a.points ?? 0) / 50]} (${a.points} Punkte)${follow}`;
+  return `${answerLabel(q, t.anchors, a)} (${a.points ?? 'offen'} Punkte)${follow}`;
 }
 
 /** Facts about the setting, as label/value rows. */
@@ -111,12 +114,16 @@ export function teamEmailHtml(form: ReportRequestForm, ctx: AssessmentContext, a
 <div style="max-width:760px;margin:0 auto;background:#fff;padding:28px;border-radius:12px">
 <h1 style="font-size:20px;margin:0 0 4px">Ausführlicher Bericht angefordert</h1>
 <p style="margin:0 0 16px;color:#324e5e;font-size:13px">${esc(meta.requestedAt.toLocaleString('de-DE', { timeZone: 'Europe/Berlin' }))} · Assessment ${esc(meta.assessmentId)}</p>
-${h('Kontakt')}<table style="font-size:14px">${row('Name', form.name)}${row('E-Mail', form.email)}${form.company ? row('Unternehmen', form.company) : ''}${form.phone ? row('Telefon', form.phone) : ''}</table>
+<p style="margin:0 0 16px;font-size:14px;background:#e6f5f5;border-left:3px solid #00c3bf;padding:10px 12px;border-radius:0 8px 8px 0"><b>Ablauf:</b> Bericht bis spätestens ${esc(new Date(meta.requestedAt.getTime() + 48 * 3600 * 1000).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))} Uhr erstellen (48 Stunden). Vor dem Versand gibt ein Partner den Bericht nach der Qualitätskontrolle frei.</p>
+${h('Kontakt')}<table style="font-size:14px">${row('Name', form.name)}${row('E-Mail', form.email)}${form.company ? row('Unternehmen', form.company) : ''}${form.phone ? row('Telefon', form.phone) : ''}${row('TechSpheres', form.techspheres ? 'Ja, möchte sich für TechSpheres registrieren' : 'Nein')}</table>
 ${form.note ? `<p style="font-size:14px;background:#f2f3f4;padding:10px 12px;border-radius:8px;white-space:pre-wrap">${esc(form.note)}</p>` : ''}
 ${h('Ausgangslage')}<table style="font-size:14px">${contextRows(ctx, r).map(([k, v]) => row(k, v)).join('')}</table>
+${h('Gesamteinschätzung')}<p style="font-size:15px;margin:0"><b>${esc(r.master ? r.master.label : 'Noch keine Gesamteinschätzung (nicht alle drei Werte stehen fest)')}</b>${r.master ? ` · Gesamtwert ${r.master.overall}${r.master.lowestDomain ? ` · niedrigster Bereich: ${esc(r.master.lowestDomain.name)} (${r.master.lowestDomain.index})` : ''}` : ''}</p>
+${r.master && (r.master.knockoutsAt0.length || r.master.knockoutsAt50.length) ? `<p style="font-size:13px;color:#324e5e;margin:6px 0 0">K.O.-Fragen bei 0: ${esc(r.master.knockoutsAt0.map((id) => QUESTION_BY_ID[id].name).join(', ') || 'keine')} · bei 50: ${esc(r.master.knockoutsAt50.map((id) => QUESTION_BY_ID[id].name).join(', ') || 'keine')}</p>` : ''}
 ${h('Werte')}<table style="font-size:14px">${r.dimensions.map((d) => row(d.name, valueText(d))).join('')}</table>
 ${r.risks.length ? `${h('Kritische Voraussetzungen und Hinweise')}<ul style="font-size:14px;padding-left:18px">${r.risks.map((k) => `<li><b>${esc(k.title)}.</b> ${esc(k.text)}</li>`).join('')}</ul>` : ''}
 ${h(`Maßnahmenplan (${r.tasks.length} Aufgaben)`)}<p style="font-size:13px;margin:0 0 6px;color:#324e5e">Die ersten fünf sind die wichtigsten Schritte.</p><ol style="font-size:14px;padding-left:20px">${r.tasks.map(taskLi).join('')}</ol>
+${h(`Checkliste Exit-Vorbereitung: ${r.measures.count.short} kurzfristige, ${r.measures.count.long} langfristige Maßnahmen`)}${r.measures.chapters.map((ch) => `<h3 style="font-size:14px;color:#003e5f;margin:14px 0 4px">${esc(ch.title)}</h3>${ch.sections.map((sec) => `${sec.sub ? `<p style="font-size:13px;margin:6px 0 2px;color:#007775"><b>${esc(sec.sub)}</b></p>` : ''}${sec.asked ? '' : '<p style="font-size:12px;margin:0;color:#324e5e"><i>In ExitIQ nicht abgefragt, Standardmaßnahmen</i></p>'}<ul style="font-size:13px;padding-left:18px;margin:4px 0">${sec.measures.map((m) => `<li style="margin-bottom:4px">[${m.h === 'short' ? '3–12 Mon.' : '12–36 Mon.'}] ${esc(m.text)} <span style="color:#98a6ae">(${esc(m.id)}${m.sources.length ? `; ${esc(m.sources.join(', '))}` : ''})</span></li>`).join('')}</ul>`).join('')}`).join('')}
 ${r.checklist.length ? `${h('Unterlagen')}<ul style="font-size:14px;padding-left:18px">${r.checklist.map((c) => `<li>${esc(c.title)}</li>`).join('')}</ul>` : ''}
 ${h('Alle Antworten')}${answersHtml}
 <p style="font-size:12px;color:#324e5e;margin-top:24px">Antworten an diese E-Mail gehen direkt an ${esc(form.email)}. Modell ${esc(r.versions.catalogue)}, ${esc(r.versions.scoring)}.</p>
@@ -131,7 +138,7 @@ export function userEmailHtml(form: ReportRequestForm): string {
 <body style="margin:0;padding:24px;background:#f4f6f8;font-family:Aptos,'Segoe UI',Arial,sans-serif;color:#002336">
 <div style="max-width:600px;margin:0 auto;background:#fff;padding:28px;border-radius:12px;font-size:15px;line-height:1.6">
 <p>Guten Tag ${esc(form.name)},</p>
-<p>vielen Dank für Ihre Anfrage. Das atares-Team erstellt auf Basis Ihrer ExitIQ-Selbsteinschätzung einen ausführlichen Bericht und meldet sich in der Regel innerhalb von zwei bis drei Werktagen bei Ihnen.</p>
+<p>vielen Dank für Ihre Anfrage. Das atares-Team erstellt auf Basis Ihrer ExitIQ-Selbsteinschätzung einen ausführlichen Bericht und meldet sich in der Regel innerhalb von zwei Werktagen bei Ihnen.</p>
 <p>Ihre Selbsteinschätzung und Ihr Maßnahmenplan bleiben in ExitIQ für Sie abrufbar. Bei Fragen erreichen Sie uns unter <a href="mailto:exitiq@atares.team" style="color:#007775">exitiq@atares.team</a>.</p>
 <p>Mit freundlichen Grüßen<br>Ihr atares-Team</p>
 <p style="font-size:12px;color:#324e5e;margin-top:24px">Sie erhalten diese E-Mail, weil diese Adresse in ExitIQ für einen ausführlichen Bericht angegeben wurde. Falls Sie das nicht waren, können Sie diese E-Mail ignorieren.</p>
@@ -139,5 +146,5 @@ export function userEmailHtml(form: ReportRequestForm): string {
 }
 
 export function userEmailText(form: ReportRequestForm): string {
-  return `Guten Tag ${form.name},\n\nvielen Dank für Ihre Anfrage. Das atares-Team erstellt auf Basis Ihrer ExitIQ-Selbsteinschätzung einen ausführlichen Bericht und meldet sich in der Regel innerhalb von zwei bis drei Werktagen bei Ihnen.\n\nBei Fragen erreichen Sie uns unter exitiq@atares.team.\n\nMit freundlichen Grüßen\nIhr atares-Team`;
+  return `Guten Tag ${form.name},\n\nvielen Dank für Ihre Anfrage. Das atares-Team erstellt auf Basis Ihrer ExitIQ-Selbsteinschätzung einen ausführlichen Bericht und meldet sich in der Regel innerhalb von zwei Werktagen bei Ihnen.\n\nBei Fragen erreichen Sie uns unter exitiq@atares.team.\n\nMit freundlichen Grüßen\nIhr atares-Team`;
 }

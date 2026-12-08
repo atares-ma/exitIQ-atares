@@ -147,7 +147,8 @@ export function resolveRoutes(ctx: AssessmentContext): RouteMap {
     RESTRUCTURING: on(topics.has('restructuring')),
     DEBT: on(topics.has('debt')),
     ACQUISITIONS: on(topics.has('acquisitions')),
-    CONTINGENT: on(topics.has('contingent')),
+    // Earn-out module dropped with Q31 (MF 133); the topic no longer activates a module.
+    CONTINGENT: false,
     REGULATED: on(topics.has('regulated')),
     EMPLOYEE_EQUITY: on(topics.has('employee_equity')),
     INVESTOR_RIGHTS: on(hasPE(ctx) || hasVC(ctx)),
@@ -265,8 +266,6 @@ export function questionText(q: QuestionDef, ctx: AssessmentContext, answers: An
     case 'Q06':
       return T(isEmployedOrMixed(ctx) ? 'Ist festgelegt, welche Rolle die heutige Geschäftsführung nach dem Verkauf übernimmt und wie lange?' : b.question);
     case 'Q03':
-      return T(b.question, [a0, a50, isEmployedOrMixed(ctx) ? 'Ja, gemeinsam beschlossen, oder eine Person entscheidet allein.' : a100]);
-    case 'Q04':
       if (hasCorporate(ctx)) return T(ex(b.question, '(z. B. Mitgesellschafter, Beirat, Ehepartner)', '(z. B. Vorstand, Aufsichtsrat)'));
       if (hasPE(ctx) || hasVC(ctx)) return T(ex(b.question, '(z. B. Mitgesellschafter, Beirat, Ehepartner)', '(z. B. Mitgesellschafter, Beirat, Investmentkomitee)'));
       return T(b.question);
@@ -342,6 +341,7 @@ export function questionText(q: QuestionDef, ctx: AssessmentContext, answers: An
 
 /** Label of "Trifft auf uns nicht zu" (ST3). */
 export function naLabel(q: QuestionDef): string {
+  if (q.id === 'Q10') return 'Nicht relevant';
   return q.id === 'Q53' ? 'Trifft auf uns nicht zu, der Teil wird als eigene Gesellschaft verkauft' : 'Trifft auf uns nicht zu';
 }
 

@@ -9,7 +9,7 @@ import { QUESTION_BY_ID } from './catalogue';
 import { withTerms } from './glossary';
 import { TOPIC_OPTIONS } from './options';
 import { buildResult } from './plan';
-import { questionText, shownQuestions, statusLine } from './routing';
+import { naLabel, questionText, shownQuestions, statusLine } from './routing';
 import type { AnswerMap, AssessmentContext, Points } from './types';
 
 const T = '2026-12-02T09:00:00.000Z';
@@ -35,7 +35,7 @@ describe('R2-16 Wert erscheint nach rund …', () => {
     const ctx = ctxOf({ ...owner, managementModel: 'employed', topics: ['debt', 'acquisitions', 'employee_equity', 'regulated', 'contingent'], topicsNone: false, company: { largestCustomer: '20_30' } as AssessmentContext['company'] });
     const r = buildResult(ctx, {});
     const c = cardData(r.dimensions[2], r.score, ctx, {});
-    expect(c.total).toBe(15);
+    expect(c.total).toBe(14); // Q31 removed (catalogue 3.0)
     expect(c.valueFrom).toBe(12);
   });
 });
@@ -72,9 +72,10 @@ describe('R2-22 Notiz zu unsicheren Themen', () => {
 });
 
 describe('R2-23 to R2-27 Wortlaute', () => {
-  it('Q07 and Q10 offer "Muss ich erst klären" for everybody', () => {
+  it('Q07 offers "Muss ich erst klären"; Q10 offers "Nicht relevant" instead (MF 33)', () => {
     expect(statusLine(QUESTION_BY_ID.Q07, owner)).toBe('clarify');
-    expect(statusLine(QUESTION_BY_ID.Q10, owner)).toBe('clarify');
+    expect(statusLine(QUESTION_BY_ID.Q10, owner)).toBeNull();
+    expect(naLabel(QUESTION_BY_ID.Q10)).toBe('Nicht relevant');
   });
   it('shows the new texts with their Erläuterung', () => {
     const q07 = questionText(QUESTION_BY_ID.Q07, owner);

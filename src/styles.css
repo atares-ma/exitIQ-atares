@@ -1124,3 +1124,31 @@ textarea.input { border-radius: 14px; }
 .step-btn:hover { background: #e6f5f5; }
 .stepper li:has(.step-btn):hover { border-color: var(--teal); }
 @media (max-width: 900px) { .step-btn { padding: 5px; } }
+
+/* Master score and catalogue of measures (Dez. 2026) */
+.master { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; padding: 14px 18px; border-radius: 10px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.28); max-width: 900px; }
+.master-k { font-size: 13px; color: var(--teal-pale); }
+.master-v { font-size: 22px; font-weight: 500; color: var(--white); }
+.master-1 .master-v { color: var(--lime); }
+.master-n { flex-basis: 100%; font-size: 13px; color: rgba(255, 255, 255, 0.8); }
+.measure-chapters { display: flex; flex-direction: column; gap: 22px; }
+.measure-chapter { border: 1px solid var(--card-border); border-radius: 10px; padding: 18px 20px; background: var(--card-grad); box-shadow: var(--card-shadow); display: flex; flex-direction: column; gap: 12px; }
+.measure-ch-title { margin: 0; font-size: 20px; font-weight: 400; color: var(--navy-2); }
+.measure-sec { display: flex; flex-direction: column; gap: 8px; }
+.measure-sub { margin: 4px 0 0; font-size: 14px; font-weight: 600; color: var(--teal-dark); }
+.measure-note { margin: 0; font-size: 13px; color: var(--grey-4); font-style: italic; }
+.measure-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.measure { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; align-items: start; background: var(--white); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.measure-h { font-size: 11.5px; font-weight: 600; padding: 3px 8px; border-radius: 999px; text-align: center; white-space: nowrap; }
+.measure-h-short { background: var(--navy); color: var(--white); }
+.measure-h-long { background: #e6f5f5; color: var(--teal-dark); }
+.measure-text { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--navy); }
+.measure-src { margin: 4px 0 0; font-size: 12px; color: var(--grey-4); }
+@media (max-width: 560px) { .measure { grid-template-columns: 1fr; } .measure-h { justify-self: start; } }
+@media print {
+  .master { background: #fff !important; border-color: var(--grey-2) !important; }
+  .master-k, .master-v, .master-n { color: var(--navy) !important; }
+  .measure-chapter { box-shadow: none; background: #fff; padding: 10px 12px; break-inside: auto; }
+  .measure { padding: 6px 8px; break-inside: avoid; }
+  .measure-text { font-size: 10.5px; }
+}

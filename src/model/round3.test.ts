@@ -1,0 +1,113 @@
+// Acceptance checks for the change requests of Dec 2026 (Excel "ExitIQ_Change_Requests",
+// FINAL tabs): merged Q03/Q04, new Q16, Q10 "Nicht relevant", Q31 removed,
+// master score and the catalogue of measures.
+
+import { describe, expect, it } from 'vitest';
+import { blankContext } from '../lib/context';
+import { hasResponse } from '../lib/journey';
+import { knockoutPoints, migrateAnswers, multiResult } from './answers';
+import { QUESTION_BY_ID, QUESTIONS } from './catalogue';
+import { computeMasterScore } from './masterscore';
+import { MAPPINGS, MEASURES } from './measures-data';
+import { buildResult } from './plan';
+import { computeScores } from './scoring';
+import type { Answer, AnswerMap, AssessmentContext, Points } from './types';
+
+const T = '2026-12-10T09:00:00.000Z';
+const ctxOf = (p: Partial<AssessmentContext>): AssessmentContext => ({ ...blankContext(), ...p, company: { ...blankContext().company, ...p.company } });
+const sub = (points: Points, extra: Partial<Answer> = {}): Answer => ({ status: 'substantive', points, answeredAt: T, ...extra });
+const owner = ctxOf({ ownershipTags: ['private_family'], managementModel: 'owner_led', intents: ['whole'], liquidity: 'no_pressure', horizon: 'm6_18', topicsNone: true, seller: 'individuals_domestic' });
+const Q16 = QUESTION_BY_ID.Q16;
+
+describe('Catalogue 3.0', () => {
+  it('has 47 questions, no Q04 and no Q31, and eight knock-out questions', () => {
+    expect(QUESTIONS).toHaveLength(47);
+    expect(QUESTION_BY_ID.Q04).toBeUndefined();
+    expect(QUESTION_BY_ID.Q31).toBeUndefined();
+    expect(QUESTIONS.filter((q) => q.knockout).map((q) => q.id).sort()).toEqual(['Q03', 'Q16', 'Q20', 'Q21', 'Q22', 'Q24', 'Q33', 'Q34']);
+  });
+  it('gives Q03 four answers: 1 = 100, 2 and 3 = 50, 4 = 0', () => {
+    expect(QUESTION_BY_ID.Q03.options!.map((o) => [o.key, o.points])).toEqual([['1', 100], ['2', 50], ['3', 50], ['4', 0]]);
+  });
+  it('keeps old Q03 answers where unambiguous and drops Q04, Q31 and old Q16 answers', () => {
+    const m = migrateAnswers({ Q03: sub(100), Q04: sub(0), Q31: sub(50), Q16: sub(50), Q01: sub(50) });
+    expect(Object.keys(m).sort()).toEqual(['Q01', 'Q03']);
+    expect(m.Q03.choice).toBe('1');
+    expect(migrateAnswers({ Q03: sub(50) }).Q03).toBeUndefined();
+  });
+});
+
+describe('Q16 multiple choice', () => {
+  it('answer 1 alone gives 0, answer 6 gives 100', () => {
+    expect(multiResult(Q16, { choices: ['1'] })).toEqual({ score: 0, worst: 0 });
+    expect(multiResult(Q16, { choices: ['6'] })).toEqual({ score: 100, worst: 100 });
+  });
+  it('answers 2 to 5 need their follow-up; the score takes the higher, the knock-out check the lower value', () => {
+    expect(multiResult(Q16, { choices: ['2', '5'], follows: { kpi: 100 } })).toBeNull();
+    expect(multiResult(Q16, { choices: ['2', '5'], follows: { kpi: 100, digital: 0 } })).toEqual({ score: 100, worst: 0 });
+    const a = sub(100, { choices: ['2', '5'], follows: { kpi: 100, digital: 0 } });
+    expect(knockoutPoints(Q16, a)).toBe(0);
+  });
+  it('is not complete while a follow-up is open', () => {
+    const open: Answer = { status: 'substantive', answeredAt: T, choices: ['3'], follows: {} };
+    expect(hasResponse('Q16', open, { Q16: open })).toBe(false);
+  });
+});
+
+describe('Master score', () => {
+  const all = (p: Points): AnswerMap => Object.fromEntries(QUESTIONS.map((q) => [q.id, q.multi ? sub(p, { choices: p === 100 ? ['6'] : ['1'] }) : q.options ? sub(p, { choice: p === 100 ? '1' : '4' }) : sub(p)]));
+  it('is transaction-ready with everything at 100', () => {
+    const answers = all(100);
+    expect(computeMasterScore(computeScores(owner, answers), answers)?.label).toBe('Transaktionsbereit');
+  });
+  it('is capped at 12 to 36 months by one knock-out question at 0', () => {
+    const answers = { ...all(100), Q21: sub(0) };
+    const m = computeMasterScore(computeScores(owner, answers), answers)!;
+    expect(m.levelFromScores).toBe(1);
+    expect(m.knockoutsAt0).toEqual(['Q21']);
+    expect(m.label).toBe('Transaktionsbereit in 12 bis 36 Monaten');
+  });
+  it('is capped at 3 to 12 months by one or two knock-out questions at 50, at 12 to 36 from three', () => {
+    const one = { ...all(100), Q22: sub(50) };
+    expect(computeMasterScore(computeScores(owner, one), one)!.level).toBe(2);
+    const three = { ...all(100), Q20: sub(50), Q22: sub(50), Q33: sub(50) };
+    expect(computeMasterScore(computeScores(owner, three), three)!.level).toBe(3);
+  });
+  it('is missing while a value is missing', () => {
+    expect(computeMasterScore(computeScores(owner, {}), {})).toBeNull();
+  });
+});
+
+describe('Catalogue of measures', () => {
+  it('has 183 measures and 96 mappings, every mapping points to a measure and a known question', () => {
+    expect(MEASURES).toHaveLength(183);
+    expect(MAPPINGS).toHaveLength(96);
+    const ids = new Set(MEASURES.map((m) => m.id));
+    for (const m of MAPPINGS) {
+      expect(ids.has(m.m)).toBe(true);
+      expect(m.q === 'A1' || !!QUESTION_BY_ID[m.q]).toBe(true);
+    }
+  });
+  it('triggers the measures of Q02 at 0 and 50 but not at 100', () => {
+    const has = (a: AnswerMap) => buildResult(owner, a).measures.chapters.flatMap((c) => c.sections.flatMap((s) => s.measures)).some((m) => m.id === 'VII-K-01');
+    expect(has({ Q02: sub(50) })).toBe(true);
+    expect(has({ Q02: sub(100) })).toBe(false);
+  });
+  it('triggers the Q03 measures by answer: 3 → II.1-K-02, 2 → II.1-L-03', () => {
+    const got = (choice: string, p: Points) => buildResult(owner, { Q03: sub(p, { choice }) }).measures.chapters.flatMap((c) => c.sections.flatMap((s) => s.measures.map((m) => m.id)));
+    expect(got('3', 50)).toContain('II.1-K-02');
+    expect(got('3', 50)).not.toContain('II.1-L-03');
+    expect(got('2', 50)).toContain('II.1-L-03');
+  });
+  it('shows standard measures for a section ExitIQ did not ask (II.3 Beteiligungen when the whole company is sold)', () => {
+    const ii = buildResult(owner, {}).measures.chapters.find((c) => c.title === 'II. Struktur')!;
+    const s3 = ii.sections.find((s) => s.code === 'II.3')!;
+    expect(s3.asked).toBe(false);
+    expect(s3.measures.length).toBeGreaterThan(0);
+    expect(s3.measures.every((m) => m.standard && m.h === 'short')).toBe(true);
+  });
+  it('is deterministic: same answers, same measures', () => {
+    const a = { Q02: sub(0), Q07: sub(50), Q21: sub(0) };
+    expect(JSON.stringify(buildResult(owner, a).measures)).toBe(JSON.stringify(buildResult(owner, a).measures));
+  });
+});

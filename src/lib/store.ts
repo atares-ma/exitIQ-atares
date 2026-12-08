@@ -4,11 +4,13 @@
 // Storage key v2: sessions saved with the old structure (discovery, Q27, Q30,
 // Q40–Q43, Q51, old statuses) are not migrated but start fresh (H6).
 
+import { migrateAnswers, multiResult, neededFollows } from '../model/answers';
 import { useSyncExternalStore } from 'react';
 import { TOPIC_SHORT } from '../model/options';
 import { buildResult, snapshotOf } from '../model/plan';
 import { activeModules, crisisReason, profileOf, reconcileScope, resolveRoutes } from '../model/routing';
-import type { Answer, AnswerMap, AssessmentContext, Topic } from '../model/types';
+import type { Answer, AnswerMap, AssessmentContext, FollowKey, Points, Topic } from '../model/types';
+import { QUESTION_BY_ID } from '../model/catalogue';
 import { blankContext } from './context';
 import { deepList, firstOpenIndex, normalizeScreen, progressTotal, type Screen } from './journey';
 import { answerMatches } from './reconcile';
@@ -63,7 +65,7 @@ function load(): State {
     const s = JSON.parse(raw) as State;
     if (s.v !== 2) return blank();
     return {
-      ...blank(), ...s, ctx: { ...blankContext(), ...s.ctx, company: { ...blankContext().company, ...s.ctx?.company } },
+      ...blank(), ...s, answers: migrateAnswers(s.answers), ctx: { ...blankContext(), ...s.ctx, company: { ...blankContext().company, ...s.ctx?.company } },
       screen: s.screen === 'saved' ? 'saved' : normalizeScreen(s.screen), resumeTo: s.resumeTo ? normalizeScreen(s.resumeTo) : null,
     };
   } catch {
@@ -258,7 +260,7 @@ export function changeNotice(diff: number): string {
 }
 
 /** "Trifft auf uns nicht zu" at Q28 or Q31 deselects the specialist topic (ST3). */
-const NA_TOPIC: Record<string, Topic> = { Q28: 'restructuring', Q31: 'contingent' };
+const NA_TOPIC: Record<string, Topic> = { Q28: 'restructuring' };
 
 export function setAnswer(questionId: string, answer: Omit<Answer, 'answeredAt'> | null) {
   const answers = { ...state.answers };
@@ -279,6 +281,24 @@ export function setAnswer(questionId: string, answer: Omit<Answer, 'answeredAt'>
   // An answer can change the scope (Q53 "Trifft auf uns nicht zu" brings Q34 in).
   applyContext(state.ctx, answers);
   void mirrorAnswer(questionId);
+}
+
+/** Q03 (merged with Q04): one of four options with its own points. */
+export function setOptionAnswer(questionId: string, key: string) {
+  const o = QUESTION_BY_ID[questionId]?.options?.find((x) => x.key === key);
+  if (o) setAnswer(questionId, { status: 'substantive', points: o.points, choice: key });
+}
+
+/** Q16: multiple choice with follow-ups. Points are set once every needed follow-up is answered. */
+export function setMultiAnswer(questionId: string, choices: string[], follows: Partial<Record<FollowKey, Points>>) {
+  const q = QUESTION_BY_ID[questionId];
+  if (!q?.multi) return;
+  if (!choices.length) { setAnswer(questionId, null); return; }
+  const needed = neededFollows(q, choices);
+  const kept: Partial<Record<FollowKey, Points>> = {};
+  for (const k of needed) if (follows[k] != null) kept[k] = follows[k];
+  const res = multiResult(q, { choices, follows: kept });
+  setAnswer(questionId, { status: 'substantive', ...(res ? { points: res.score } : {}), choices, follows: kept });
 }
 
 export function setFollowUp(questionId: string, followUp: 'yes' | 'no') {
@@ -404,7 +424,7 @@ export async function hydrateFromRemote(): Promise<boolean> {
     for (const [k, m] of Object.entries(r.tasks)) tasks[k] = { status: (m.status as TaskStatus) ?? 'open', dueDate: m.dueDate, resolution: m.resolution };
     write({
       ...blank(), remoteId: r.id, answerIds: r.answerIds, ctx: { ...blankContext(), ...r.ctx, company: { ...blankContext().company, ...r.ctx?.company } },
-      answers: r.answers, screen: 'saved', resumeTo: normalizeScreen(ui.resumeTo ?? ui.screen), qIdx: ui.qIdx ?? 0, tasks,
+      answers: migrateAnswers(r.answers), screen: 'saved', resumeTo: normalizeScreen(ui.resumeTo ?? ui.screen), qIdx: ui.qIdx ?? 0, tasks,
       startedAt: r.updatedAt, savedAt: r.updatedAt,
     });
     return true;
@@ -439,7 +459,7 @@ export function startNew() {
  * server recomputes the result from the stored answers), then calls the Edge
  * Function with the contact details and the Excel plan as attachment.
  */
-export async function submitReportRequest(form: { name: string; email: string; company: string | null; phone: string | null; note: string | null }): Promise<{ ok: true } | { ok: false; message: string }> {
+export async function submitReportRequest(form: { name: string; email: string; company: string | null; phone: string | null; note: string | null; techspheres: boolean }): Promise<{ ok: true } | { ok: false; message: string }> {
   const synced = await syncAll();
   if (!synced || !state.remoteId) {
     return { ok: false, message: 'Ihre Antworten konnten gerade nicht online gesichert werden. Bitte prüfen Sie die Verbindung und versuchen Sie es erneut.' };

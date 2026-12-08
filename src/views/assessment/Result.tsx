@@ -7,6 +7,8 @@ import { deleteEverything, go, openQuestion, recordResult, taskMetaOf, updateTas
 import { PROFILE_NAMES, QUESTION_BY_ID, ROUTE_LABELS } from '../../model/catalogue';
 import { HORIZON_OPTIONS, labelOf } from '../../model/options';
 import { buildResult, type Task } from '../../model/plan';
+import { HORIZON_LABEL, type Horizon } from '../../model/measures';
+import { MASTER_THRESHOLDS } from '../../model/masterscore';
 import { intentLabel } from '../../model/routing';
 import { REPORT_REQUEST_ENABLED, ReportRequest } from './ReportRequest';
 import { ValueCard } from './Values';
@@ -109,6 +111,13 @@ export function Result() {
             {chips.map((c) => <span key={c} className="pill hero-chip">{c}</span>)}
             <button type="button" className="btn btn-ghost btn-sm no-print" onClick={() => go('overview')}>Angaben ansehen</button>
           </div>
+          <div className={`master master-${r.master?.level ?? 0}`}>
+            <span className="master-k">Gesamteinschätzung</span>
+            {r.master
+              ? <><b className="master-v">{r.master.label}</b>
+                  {r.master.levelFromKnockouts > r.master.levelFromScores && <span className="master-n">Begrenzt durch {r.master.knockoutsAt0.length + r.master.knockoutsAt50.length === 1 ? 'eine Grundvoraussetzung' : 'mehrere Grundvoraussetzungen'}: {[...r.master.knockoutsAt0, ...r.master.knockoutsAt50].map((id) => QUESTION_BY_ID[id].name).join(', ')}</span>}</>
+              : <span className="master-n">Erscheint, sobald alle drei Werte feststehen.</span>}
+          </div>
           <ul className="glance">
             <li className={critical.length ? 'alert' : ''}>
               <a href="#steps-title"><b>{critical.length}</b> {critical.length === 1 ? 'kritische Voraussetzung' : 'kritische Voraussetzungen'}</a>
@@ -122,7 +131,7 @@ export function Result() {
       <div className="result-body">
         <div className="wrap" style={{ padding: '44px 24px 64px', display: 'flex', flexDirection: 'column', gap: 56 }}>
           <section className="rsec" aria-labelledby="values-title">
-            <SectionHead n={1} id="values-title" title="Ihre drei Werte" sub="Jeder Wert zeigt, wie gut ein Bereich auf einen Verkauf vorbereitet ist, von 0 bis 100. Es gibt bewusst keinen Gesamtwert." />
+            <SectionHead n={1} id="values-title" title="Ihre drei Werte" sub="Jeder Wert zeigt, wie gut ein Bereich auf einen Verkauf vorbereitet ist, von 0 bis 100. Zusammen mit den Grundvoraussetzungen ergeben sie die Gesamteinschätzung oben." />
             {r.scopeOpenNote && (
               <p className="scope-note" role="note">Ihr Verkaufsumfang ist noch offen. Verkaufen Sie nur einen Teil, kommen bis zu 7 Fragen hinzu, und die Werte können sich ändern.</p>
             )}
@@ -158,9 +167,11 @@ export function Result() {
             )}
           </section>
 
+          <MeasureSection r={r} />
+
           {r.groups.length > 0 && (
             <section className="rsec" aria-labelledby="more-title">
-              <SectionHead n={3} id="more-title" title="Weitere Aufgaben nach Kapitel" sub={`${r.tasks.length - r.topSteps.length} weitere Aufgaben. Öffnen Sie ein Kapitel, um sie zu sehen.`} />
+              <SectionHead n={4} id="more-title" title="Weitere Aufgaben nach Kapitel" sub={`${r.tasks.length - r.topSteps.length} weitere Aufgaben. Öffnen Sie ein Kapitel, um sie zu sehen.`} />
               <div className="plan-groups">
                 {r.groups.map((g) => (
                   <details key={g.title} className="plan-group">
@@ -181,7 +192,7 @@ export function Result() {
 
           {r.checklist.length > 0 && (
             <section className="rsec" aria-labelledby="docs-title">
-              <SectionHead n={r.groups.length ? 4 : 3} id="docs-title" title="Unterlagen bereithalten" sub={`Checkliste ohne Einfluss auf Ihre Werte · ${docsDone} von ${r.checklist.length} erledigt`} />
+              <SectionHead n={r.groups.length ? 5 : 4} id="docs-title" title="Unterlagen bereithalten" sub={`Checkliste ohne Einfluss auf Ihre Werte · ${docsDone} von ${r.checklist.length} erledigt`} />
               <ul className="checklist">
                 {r.checklist.map((c) => {
                   const done = taskMetaOf(s, c.key).status === 'done';
@@ -215,7 +226,7 @@ export function Result() {
           <footer className="result-foot">
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxWidth: 760 }}>
               <b style={{ fontSize: 13 }}>Was ExitIQ bewusst nicht zeigt</b>
-              <span>Keinen Gesamtwert, keine Unternehmensbewertung, keine Verkaufswahrscheinlichkeit. Die Werte beschreiben die Vorbereitung, nicht den Preis.</span>
+              <span>Keine Unternehmensbewertung, keine Verkaufswahrscheinlichkeit. Die Werte beschreiben die Vorbereitung, nicht den Preis.</span>
               <span>ExitIQ ist eine strukturierte Selbsteinschätzung. Sie ersetzt keine rechtliche, steuerliche oder finanzielle Beratung.</span>
             </div>
             <div className="print-only print-sources">
@@ -250,5 +261,54 @@ function SectionHead({ n, id, title, sub, children }: { n: number; id: string; t
       </div>
       {children}
     </div>
+  );
+}
+
+/** Action plan from the catalogue of measures (Checkliste Exit-Vorbereitung), by horizon and chapter. */
+function MeasureSection({ r }: { r: ReturnType<typeof buildResult> }) {
+  const [h, setH] = useState<Horizon | 'all'>('short');
+  const plan = r.measures;
+  const visible = (x: { h: Horizon; standard: boolean }) => h === 'all' || x.h === h || x.standard;
+  return (
+    <section className="rsec" aria-labelledby="measures-title" id="sec-measures">
+      <SectionHead n={3} id="measures-title" title="Ihr Maßnahmenplan"
+        sub={`Aus der atares Checkliste Exit-Vorbereitung, ausgelöst durch Ihre Antworten: ${plan.count.short} kurzfristige und ${plan.count.long} langfristige Maßnahmen.`} />
+      <div className="chips no-print" role="group" aria-label="Zeithorizont">
+        {(['short', 'long', 'all'] as const).map((k) => (
+          <button key={k} type="button" className="filter-btn" aria-pressed={h === k} onClick={() => setH(k)}>
+            {k === 'all' ? 'Alle' : HORIZON_LABEL[k]}
+          </button>
+        ))}
+      </div>
+      <div className="measure-chapters">
+        {plan.chapters.map((ch) => {
+          const sections = ch.sections.map((sec) => ({ ...sec, measures: sec.measures.filter(visible) })).filter((sec) => sec.measures.length);
+          if (!sections.length) return null;
+          return (
+            <div key={ch.title} className="measure-chapter">
+              <h3 className="measure-ch-title">{ch.title}</h3>
+              {sections.map((sec) => (
+                <div key={sec.code} className="measure-sec">
+                  {sec.sub && <h4 className="measure-sub">{sec.sub}</h4>}
+                  {!sec.asked && <p className="measure-note">In ExitIQ nicht abgefragt. Diese Maßnahmen empfehlen wir als Standard für die Vorbereitung.</p>}
+                  <ul className="measure-list">
+                    {sec.measures.map((m) => (
+                      <li key={m.id} className="measure">
+                        <span className={`measure-h measure-h-${m.h}`}>{m.h === 'short' ? '3–12 Mon.' : '12–36 Mon.'}</span>
+                        <div>
+                          <p className="measure-text">{m.text}</p>
+                          {m.sources.length > 0 && <p className="measure-src">Aus Ihrer Antwort zu: {m.sources.join(', ')}</p>}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+      <p className="rsec-note">Gesamteinschätzung: Transaktionsbereit ab einem Gesamtwert von {MASTER_THRESHOLDS.S1} und keinem Bereich unter {MASTER_THRESHOLDS.S2}; in 3 bis 12 Monaten ab {MASTER_THRESHOLDS.S3} und keinem Bereich unter {MASTER_THRESHOLDS.S4}. Offene Grundvoraussetzungen (K.O.-Fragen) begrenzen das Ergebnis.</p>
+    </section>
   );
 }

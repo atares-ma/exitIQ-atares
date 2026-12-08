@@ -51,25 +51,25 @@ export const HORIZON_OPTIONS: Opt<Horizon>[] = [
 
 /** EI9: specialist topics with their sub-line, in the order of the change list. */
 export const TOPIC_OPTIONS: Opt<Topic>[] = [
-  { value: 'debt', label: 'Kredite, Gesellschafterdarlehen oder Sicherheiten', sub: 'z. B. Bankkredit, Darlehen eines Gesellschafters, Grundschuld oder Ihre persönliche Bürgschaft' },
+  { value: 'debt', label: 'Fremdkapitalfinanzierung oder Sicherheiten auf Beteiligung', sub: 'z. B. Bankkredit, Darlehen eines Gesellschafters, Grundschuld oder Ihre persönliche Bürgschaft' },
   { value: 'acquisitions', label: 'Zugekauftes Unternehmen, das noch integriert wird', sub: 'Sie haben ein Unternehmen gekauft, und die Eingliederung oder eine Kaufpreiszahlung läuft noch' },
   { value: 'employee_equity', label: 'Beteiligung von Mitarbeitenden oder Management', sub: 'Mitarbeitende oder Geschäftsführer haben Anteile, Optionen oder eine virtuelle Beteiligung' },
   { value: 'regulated', label: 'Behördliche Erlaubnis für Ihr Geschäft nötig', sub: 'z. B. Meisterpflicht, Konzession, Kassenzulassung oder BaFin-Lizenz, nicht die normale Gewerbeanmeldung' },
   { value: 'contingent', label: 'Earn-out oder Rückbeteiligung denkbar', sub: 'Sie können sich vorstellen, dass ein Teil des Kaufpreises später fließt oder Sie beteiligt bleiben' },
   { value: 'shared_services', label: 'Leistungen oder Immobilie des Eigentümers, die nicht mitverkauft werden', sub: 'Das Unternehmen nutzt etwas, das dem Eigentümer privat oder einer anderen seiner Firmen gehört, z. B. Betriebsimmobilie, IT oder Buchhaltung' },
-  { value: 'restructuring', label: 'Frühere Umstrukturierungen', sub: 'z. B. Holding gegründet oder Anteile in eine andere Firma eingebracht, in den letzten sieben Jahren' },
+  { value: 'restructuring', label: 'Frühere Umstrukturierung der Beteiligungsverhältnisse', sub: 'z. B. Holding gegründet oder Anteile in eine andere Firma eingebracht, in den letzten sieben Jahren' },
   { value: 'cross_border_ops', label: 'Tätigkeit in mehreren Ländern', sub: 'Standorte, Tochterfirmen oder Mitarbeitende im Ausland' },
 ];
 
 /** Short names of the topics (status line "vorläufig · [Thema] noch ungeklärt", notices). */
 export const TOPIC_SHORT: Record<Topic, string> = {
-  debt: 'Kredite und Sicherheiten',
+  debt: 'Fremdkapital und Sicherheiten',
   acquisitions: 'Früherer Zukauf',
   employee_equity: 'Beteiligung von Mitarbeitenden',
   regulated: 'Genehmigungen',
   contingent: 'Earn-out oder Rückbeteiligung',
   shared_services: 'Leistungen einer anderen Firma des Eigentümers',
-  restructuring: 'Frühere Umstrukturierungen',
+  restructuring: 'Frühere Umstrukturierung der Beteiligungsverhältnisse',
   cross_border_ops: 'Tätigkeit in mehreren Ländern',
 };
 

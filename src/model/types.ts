@@ -37,7 +37,19 @@ export interface Answer {
   requiresReconfirmation?: boolean;
   /** Set while the question is out of scope (answer kept, excluded from calculation). */
   inactiveSince?: string | null;
+  /** Chosen option for questions with their own options (Q03: '1' to '4'). */
+  choice?: string | null;
+  /** Chosen options for multiple-choice questions (Q16). */
+  choices?: string[] | null;
+  /** Answers to the follow-up questions of a multiple-choice question (Q16: kpi, digital). */
+  follows?: Partial<Record<FollowKey, Points>> | null;
 }
+
+export type FollowKey = 'kpi' | 'digital';
+
+export interface QuestionOption { key: string; label: string; points: Points }
+export interface MultiOption { key: string; label: string; points?: Points; follow?: FollowKey }
+export interface MultiDef { exclusive: string; options: MultiOption[]; follows: Record<FollowKey, string> }
 
 export type AnswerMap = Record<string, Answer>;
 
@@ -143,4 +155,10 @@ export interface QuestionDef {
   naAllowed?: boolean;
   /** Base wording (Neu: Frage / Aussagen). */
   base: QuestionText;
+  /** K.O. question for the master score (FINAL Masterscore). */
+  knockout?: boolean;
+  /** Own single-choice options instead of the three statements (Q03/Q04 merged). */
+  options?: QuestionOption[];
+  /** Multiple choice with follow-up questions (Q16). */
+  multi?: MultiDef;
 }
