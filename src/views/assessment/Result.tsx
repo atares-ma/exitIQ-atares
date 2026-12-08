@@ -102,7 +102,7 @@ export function Result() {
       <section className="result-hero">
         <div className="wrap" style={{ padding: '44px 24px 36px', display: 'flex', flexDirection: 'column', gap: 18 }}>
           <span className="kicker">Ihr Ergebnis vom {formatDate()}</span>
-          <h1 className="h1" style={{ color: 'var(--lime)', maxWidth: 900 }}>
+          <h1 className="h1" style={{ color: 'var(--white)', maxWidth: 900 }}>
             {r.dataStatus === 'data_complete' ? 'Ihre Selbsteinschätzung ist vollständig.' : 'Ihr Ergebnis und Ihre nächsten Schritte.'}
           </h1>
           <div className="chips">

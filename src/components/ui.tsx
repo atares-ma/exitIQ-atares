@@ -1,10 +1,10 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { withTerms } from '../model/glossary';
 
-export function Brand({ href = '/' }: { href?: string }) {
+export function Brand({ href = '/', light = false }: { href?: string; light?: boolean }) {
   return (
-    <a href={href} className="brand" aria-label="ExitIQ von atares, zur Startseite">
-      <img src="/media/atares-logo-white.png" alt="atares" />
+    <a href={href} className={`brand${light ? ' brand-light' : ''}`} aria-label="ExitIQ von atares, zur Startseite">
+      <img src={light ? '/media/atares-logo-navy.png' : '/media/atares-logo-white.png'} alt="atares" />
       <span className="divider" aria-hidden="true" />
       <span className="name">Exit<b>IQ</b></span>
     </a>

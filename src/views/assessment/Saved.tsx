@@ -52,7 +52,7 @@ export function Saved() {
       {backup === 'on' && (
         <section className="glass" style={{ display: 'flex', flexDirection: 'column', gap: 12 }} aria-labelledby="link-title">
           <h2 id="link-title" style={{ margin: 0, fontSize: 18 }}>Auf einem anderen Gerät fortsetzen</h2>
-          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: 'rgba(255,255,255,0.8)' }}>
+          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: 'var(--grey-4)' }}>
             Geben Sie Ihre E-Mail-Adresse an. Sie erhalten einen Link, mit dem Sie Ihre Einschätzung auf jedem Gerät öffnen können.
           </p>
           <form style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }} onSubmit={async (e) => { e.preventDefault(); setBusy(true); setMsg(await linkEmail(email)); setBusy(false); }}>
@@ -60,7 +60,7 @@ export function Saved() {
             <input id="save-email" className="input" style={{ flex: '1 1 260px' }} type="email" required autoComplete="email" placeholder="name@unternehmen.de" value={email} onChange={(e) => setEmail(e.target.value)} />
             <button type="submit" className="btn btn-lime" disabled={busy}>{busy ? 'Wird gesendet …' : 'Link senden'}</button>
           </form>
-          {msg && <p role="status" style={{ margin: 0, fontSize: 14, color: msg.ok ? 'var(--lime)' : 'var(--lime-2)' }}>{msg.message}</p>}
+          {msg && <p role="status" style={{ margin: 0, fontSize: 14, color: msg.ok ? 'var(--teal-dark)' : 'var(--red-strong)' }}>{msg.message}</p>}
         </section>
       )}
 
@@ -75,7 +75,7 @@ export function Saved() {
         {confirm === null && (
           <>
             <button type="button" className="btn-link" onClick={() => setConfirm('new')}>Neue Einschätzung beginnen</button>
-            <button type="button" className="btn-link" style={{ color: '#ff9c8f' }} onClick={() => setConfirm('delete')}>Diese Einschätzung löschen</button>
+            <button type="button" className="btn-link" style={{ color: 'var(--red-strong)' }} onClick={() => setConfirm('delete')}>Diese Einschätzung löschen</button>
           </>
         )}
         {confirm === 'new' && (

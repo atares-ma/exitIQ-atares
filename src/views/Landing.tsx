@@ -89,7 +89,7 @@ export default function Landing() {
           <div className="wrap section two-col worum">
             <div className="story">
               <div className="kicker dark">Worum es geht</div>
-              <h2 className="h2" id="about-title">Ein Käufer prüft mehr als die Zahlen.</h2>
+              <h2 className="h2" id="about-title">Ein Käufer prüft <span className="hl">mehr als die Zahlen.</span></h2>
               <p>Wer ein Unternehmen kauft, will wissen, ob es auch ohne den heutigen Inhaber läuft, ob die Zahlen stimmen und ob es Risiken gibt, die den Preis drücken.</p>
               <p>Genau diese Fragen stellt Ihnen ExitIQ, in einfacher Sprache und ohne Fachbegriffe. So erkennen Sie früh, wo Ihr Unternehmen schon gut aufgestellt ist und wo sich die Vorbereitung vor einem Verkauf noch lohnt.</p>
               <p>Am Ende erhalten Sie drei Werte und einen Plan mit den wichtigsten nächsten Schritten, sortiert nach Dringlichkeit.</p>
@@ -107,12 +107,14 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="section-dark">
-          <div className="wrap section closing">
-            <h2 className="h2" style={{ color: 'var(--lime)' }}>In etwa 15 Minuten wissen Sie, wo Sie stehen.</h2>
+        <section className="closing-section">
+          <div className="wrap closing-wrap">
+          <div className="closing banner-card">
+            <h2 className="h2">In etwa 15 Minuten wissen Sie, wo Sie stehen.</h2>
             <p className="lead">Kostenlos und vertraulich. Ein Gespräch mit atares ist eine freiwillige, getrennte Entscheidung.</p>
             <div><button type="button" className="btn btn-lime btn-lg" onClick={startCta}>Einschätzung starten <span aria-hidden="true">→</span></button></div>
             <p className="by-atares">Entwickelt von den M&amp;A-Beratern von atares, mit über 200 begleiteten Technologietransaktionen.</p>
+          </div>
           </div>
         </section>
       </main>
