@@ -20,7 +20,7 @@
 //   AFFINITY_API_KEY optional: with it, every request is also entered in Affinity
 //                   (person, organisation, note with the results; Florian Dez. 2026, item 8)
 //   AFFINITY_LIST_ID optional: Affinity list the person is added to (e.g. the ExitIQ lead list)
-//   ALLOWED_ORIGINS default https://exitiq-atares.vercel.app,https://exitregeln.de,https://www.exitregeln.de,http://localhost:5173,http://localhost:4173
+//   ALLOWED_ORIGINS default https://exitiq-atares.vercel.app,https://exitregeln.de,https://www.exitregeln.de,https://exitiq.atares.team,http://localhost:5173,http://localhost:4173
 // SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
 
 import { blankContext } from '../../../src/lib/context';
@@ -36,7 +36,7 @@ const MAX_PER_DAY = 3;
 const MAX_XLSX_B64 = 3_000_000;
 
 function cors(req: Request): Record<string, string> {
-  const allowed = env('ALLOWED_ORIGINS', 'https://exitiq-atares.vercel.app,https://exitregeln.de,https://www.exitregeln.de,http://localhost:5173,http://localhost:4173').split(',').map((s) => s.trim());
+  const allowed = env('ALLOWED_ORIGINS', 'https://exitiq-atares.vercel.app,https://exitregeln.de,https://www.exitregeln.de,https://exitiq.atares.team,http://localhost:5173,http://localhost:4173').split(',').map((s) => s.trim());
   const origin = req.headers.get('Origin') ?? '';
   return {
     'Access-Control-Allow-Origin': allowed.includes(origin) ? origin : allowed[0],

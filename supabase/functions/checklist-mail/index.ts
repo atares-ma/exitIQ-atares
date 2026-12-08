@@ -3,7 +3,7 @@
 // Checkliste Exit-Vorbereitung (PDF) attached sent to an address of their choice.
 //
 // Off until both are in place (then the app switch CHECKLIST_MAIL_ENABLED goes on):
-//   - a sender on a domain verified in Resend (REPORT_FROM, e.g. "atares ExitIQ <exitiq@atares.team>");
+//   - a sender on a domain verified in Resend (REPORT_FROM, e.g. "atares ExitIQ <exitiq@exitiq.atares.team>");
 //     the Resend test sender onboarding@resend.dev can only deliver to the account owner;
 //   - the checklist PDF (without the Düsseldorf address and Instagram) at CHECKLIST_PDF_URL.
 //
@@ -15,7 +15,7 @@ declare const Deno: { env: { get(k: string): string | undefined }; serve(h: (req
 
 const env = (k: string, d = '') => Deno.env.get(k) ?? d;
 const EMAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
-const ORIGINS = 'https://exitiq-atares.vercel.app,https://exitregeln.de,https://www.exitregeln.de,http://localhost:5173,http://localhost:4173';
+const ORIGINS = 'https://exitiq-atares.vercel.app,https://exitregeln.de,https://www.exitregeln.de,https://exitiq.atares.team,http://localhost:5173,http://localhost:4173';
 
 function cors(req: Request): Record<string, string> {
   const allowed = env('ALLOWED_ORIGINS', ORIGINS).split(',').map((s) => s.trim());
