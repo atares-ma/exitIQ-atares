@@ -9,7 +9,7 @@
 // name is filled in), so it cannot be used to send arbitrary content.
 //
 // Secrets / variables (Dashboard → Edge Functions → Secrets):
-//   RESEND_API_KEY  required
+//   Mail: Strato SMTP (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS; preferred) or RESEND_API_KEY, see ../_shared/mail.ts
 //   REPORT_TO       default exitiq@atares.team (comma-separated list allowed)
 //   REPORT_FROM     default "ExitIQ <onboarding@resend.dev>" (Resend's test sender, no own domain
 //                   needed; it can only deliver to the email address of the Resend account, so
@@ -25,6 +25,7 @@
 
 import { blankContext } from '../../../src/lib/context';
 import { teamEmailHtml, teamSubject, userEmailHtml, userEmailText, USER_SUBJECT, validateForm, type ReportRequestForm } from '../../../src/lib/reportEmail';
+import { mailConfigured, onlyTestDelivery, sendMail } from '../_shared/mail';
 import { migrateAnswers } from '../../../src/model/answers';
 import { buildResult } from '../../../src/model/plan';
 import type { AnswerMap, AssessmentContext } from '../../../src/model/types';
@@ -116,22 +117,12 @@ async function rest(path: string, init: RequestInit = {}): Promise<Response> {
   });
 }
 
-async function sendMail(payload: Record<string, unknown>): Promise<{ id: string | null; error: string | null }> {
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${env('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-  const body = await res.json().catch(() => ({})) as { id?: string; message?: string; name?: string };
-  return res.ok ? { id: body.id ?? null, error: null } : { id: null, error: (body.message || body.name || `HTTP ${res.status}`).slice(0, 500) };
-}
-
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors(req) });
   if (req.method !== 'POST') return json(req, 405, { error: 'method_not_allowed' });
   const requestId = crypto.randomUUID();
   try {
-    if (!env('RESEND_API_KEY')) return json(req, 503, { error: 'not_configured', message: 'Der E-Mail-Versand ist noch nicht eingerichtet.' });
+    if (!mailConfigured()) return json(req, 503, { error: 'not_configured', message: 'Der E-Mail-Versand ist noch nicht eingerichtet.' });
 
     // Who is calling?
     const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
@@ -193,8 +184,8 @@ Deno.serve(async (req: Request) => {
     }
     const requestRowId = inserted[0].id;
 
-    const from = env('REPORT_FROM', 'ExitIQ <onboarding@resend.dev>');
-    const testSender = /@resend\.dev>?\s*$/i.test(from);
+    const from = env('REPORT_FROM', env('SMTP_USER') ? `atares ExitIQ <${env('SMTP_USER')}>` : 'ExitIQ <onboarding@resend.dev>');
+    const testSender = onlyTestDelivery(from);
     const to = env('REPORT_TO', 'exitiq@atares.team').split(',').map((s) => s.trim()).filter(Boolean);
     const team = await sendMail({
       from, to, reply_to: form.email, subject: teamSubject(form),

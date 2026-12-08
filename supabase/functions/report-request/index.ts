@@ -1404,6 +1404,50 @@ Mit freundlichen Gr\xFC\xDFen
 Ihr atares-Team`;
 }
 
+// supabase/functions/_shared/mail.ts
+import nodemailer from "npm:nodemailer@6.9.16";
+var env = (k, d = "") => Deno.env.get(k) ?? d;
+var usesSmtp = () => !!env("SMTP_HOST");
+function onlyTestDelivery(from) {
+  if (usesSmtp()) return false;
+  return !env("RESEND_API_KEY") || /@resend\.dev>?\s*$/i.test(from);
+}
+function mailConfigured() {
+  return usesSmtp() ? !!env("SMTP_USER") && !!env("SMTP_PASS") : !!env("RESEND_API_KEY");
+}
+var transport = null;
+async function sendMail(p) {
+  if (usesSmtp()) {
+    try {
+      transport ??= nodemailer.createTransport({
+        host: env("SMTP_HOST"),
+        port: Number(env("SMTP_PORT", "465")),
+        secure: true,
+        auth: { user: env("SMTP_USER"), pass: env("SMTP_PASS") }
+      });
+      const info = await transport.sendMail({
+        from: p.from,
+        to: p.to.join(", "),
+        replyTo: p.reply_to,
+        subject: p.subject,
+        html: p.html,
+        text: p.text,
+        attachments: (p.attachments ?? []).map((a) => ({ filename: a.filename, content: a.content, encoding: "base64" }))
+      });
+      return { id: info.messageId ?? null, error: null };
+    } catch (e) {
+      return { id: null, error: String(e?.message ?? e).slice(0, 500) };
+    }
+  }
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env("RESEND_API_KEY")}`, "Content-Type": "application/json" },
+    body: JSON.stringify(p)
+  });
+  const body = await res.json().catch(() => ({}));
+  return res.ok ? { id: body.id ?? null, error: null } : { id: null, error: (body.message || body.name || `HTTP ${res.status}`).slice(0, 500) };
+}
+
 // src/model/masterscore.ts
 var MASTER_THRESHOLDS = {
   /** Minimum overall score for level 1. */
@@ -2237,11 +2281,11 @@ function buildResult(ctx, answers, now = (/* @__PURE__ */ new Date()).toISOStrin
 }
 
 // supabase/functions/report-request/handler.ts
-var env = (k, d = "") => Deno.env.get(k) ?? d;
+var env2 = (k, d = "") => Deno.env.get(k) ?? d;
 var MAX_PER_DAY = 3;
 var MAX_XLSX_B64 = 3e6;
 function cors(req) {
-  const allowed = env("ALLOWED_ORIGINS", "https://exitiq-atares.vercel.app,https://exitregeln.de,https://www.exitregeln.de,https://exitiq.atares.team,http://localhost:5173,http://localhost:4173").split(",").map((s) => s.trim());
+  const allowed = env2("ALLOWED_ORIGINS", "https://exitiq-atares.vercel.app,https://exitregeln.de,https://www.exitregeln.de,https://exitiq.atares.team,http://localhost:5173,http://localhost:4173").split(",").map((s) => s.trim());
   const origin = req.headers.get("Origin") ?? "";
   return {
     "Access-Control-Allow-Origin": allowed.includes(origin) ? origin : allowed[0],
@@ -2252,7 +2296,7 @@ function cors(req) {
 }
 async function checklistAttachment() {
   try {
-    const res = await fetch(env("CHECKLIST_PDF_URL", "https://exitiq-atares.vercel.app/media/Checkliste_Exit-Vorbereitung.pdf"));
+    const res = await fetch(env2("CHECKLIST_PDF_URL", "https://exitiq-atares.vercel.app/media/Checkliste_Exit-Vorbereitung.pdf"));
     if (!res.ok || !(res.headers.get("content-type") ?? "").includes("pdf")) return null;
     const bytes = new Uint8Array(await res.arrayBuffer());
     let bin = "";
@@ -2265,7 +2309,7 @@ async function checklistAttachment() {
 async function aff(path, init = {}) {
   return fetch(`https://api.affinity.co${path}`, {
     ...init,
-    headers: { Authorization: `Basic ${btoa(`:${env("AFFINITY_API_KEY")}`)}`, "Content-Type": "application/json", ...init.headers ?? {} }
+    headers: { Authorization: `Basic ${btoa(`:${env2("AFFINITY_API_KEY")}`)}`, "Content-Type": "application/json", ...init.headers ?? {} }
   });
 }
 async function toAffinity(form, result) {
@@ -2287,7 +2331,7 @@ async function toAffinity(form, result) {
     if (!r.ok) return { personId: null, error: `person ${r.status}` };
     personId = (await r.json()).id;
   }
-  const listId = env("AFFINITY_LIST_ID");
+  const listId = env2("AFFINITY_LIST_ID");
   if (listId) await aff(`/lists/${encodeURIComponent(listId)}/list-entries`, { method: "POST", body: JSON.stringify({ entity_id: personId }) });
   const values = result.dimensions.map((d) => `${d.name}: ${d.displayIndex ?? "noch kein Wert"}`).join(" \xB7 ");
   const content = [
@@ -2306,29 +2350,20 @@ function json(req, status, body) {
   return new Response(JSON.stringify(body), { status, headers: { ...cors(req), "Content-Type": "application/json" } });
 }
 async function rest(path, init = {}) {
-  const key = env("SUPABASE_SERVICE_ROLE_KEY");
-  return fetch(`${env("SUPABASE_URL")}/rest/v1/${path}`, {
+  const key = env2("SUPABASE_SERVICE_ROLE_KEY");
+  return fetch(`${env2("SUPABASE_URL")}/rest/v1/${path}`, {
     ...init,
     headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", ...init.headers ?? {} }
   });
-}
-async function sendMail(payload) {
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${env("RESEND_API_KEY")}`, "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  });
-  const body = await res.json().catch(() => ({}));
-  return res.ok ? { id: body.id ?? null, error: null } : { id: null, error: (body.message || body.name || `HTTP ${res.status}`).slice(0, 500) };
 }
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
   if (req.method !== "POST") return json(req, 405, { error: "method_not_allowed" });
   const requestId = crypto.randomUUID();
   try {
-    if (!env("RESEND_API_KEY")) return json(req, 503, { error: "not_configured", message: "Der E-Mail-Versand ist noch nicht eingerichtet." });
+    if (!mailConfigured()) return json(req, 503, { error: "not_configured", message: "Der E-Mail-Versand ist noch nicht eingerichtet." });
     const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
-    const userRes = await fetch(`${env("SUPABASE_URL")}/auth/v1/user`, { headers: { apikey: env("SUPABASE_ANON_KEY"), Authorization: `Bearer ${token}` } });
+    const userRes = await fetch(`${env2("SUPABASE_URL")}/auth/v1/user`, { headers: { apikey: env2("SUPABASE_ANON_KEY"), Authorization: `Bearer ${token}` } });
     if (!userRes.ok) return json(req, 401, { error: "unauthorized" });
     const user = await userRes.json();
     if (!user.id) return json(req, 401, { error: "unauthorized" });
@@ -2384,9 +2419,9 @@ Deno.serve(async (req) => {
       return json(req, 500, { error: "store_failed" });
     }
     const requestRowId = inserted[0].id;
-    const from = env("REPORT_FROM", "ExitIQ <onboarding@resend.dev>");
-    const testSender = /@resend\.dev>?\s*$/i.test(from);
-    const to = env("REPORT_TO", "exitiq@atares.team").split(",").map((s) => s.trim()).filter(Boolean);
+    const from = env2("REPORT_FROM", env2("SMTP_USER") ? `atares ExitIQ <${env2("SMTP_USER")}>` : "ExitIQ <onboarding@resend.dev>");
+    const testSender = onlyTestDelivery(from);
+    const to = env2("REPORT_TO", "exitiq@atares.team").split(",").map((s) => s.trim()).filter(Boolean);
     const team = await sendMail({
       from,
       to,
@@ -2413,7 +2448,7 @@ Deno.serve(async (req) => {
       console.error("report-request:team-mail-failed", requestId, team.error);
       return json(req, 502, { error: "send_failed", message: "Die Anfrage konnte gerade nicht versendet werden. Bitte versuchen Sie es sp\xE4ter erneut." });
     }
-    if (env("AFFINITY_API_KEY")) {
+    if (env2("AFFINITY_API_KEY")) {
       try {
         const aff2 = await toAffinity(form, result);
         await rest(`report_requests?id=eq.${requestRowId}`, { method: "PATCH", body: JSON.stringify({ affinity_person_id: aff2.personId, affinity_error: aff2.error }) });
