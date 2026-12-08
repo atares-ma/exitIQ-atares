@@ -81,7 +81,7 @@ export default function AssessmentApp() {
       <a href="#main" className="sr-only">Zum Inhalt springen</a>
       <header className="app-header no-print">
         <div className="app-header-inner">
-          <Brand light />
+          <Brand />
           <ol className="stepper" aria-label="Fortschritt">
             {STEPS.map((l, i) => {
               const st = state.screen === 'saved' ? (i < at ? 'done' : '') : i < at ? 'done' : i === at ? 'current' : '';

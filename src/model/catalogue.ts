@@ -180,7 +180,7 @@ export const QUESTIONS: QuestionDef[] = [
     c('Vertriebs- / Produktleitung', 'Sie'),
     'Datierte Sammlung von Kundennachweisen (Befragung, Referenzen, Wiederkaufquote)',
     t('Können Sie belegen, warum sich Kunden für Ihr Produkt oder Ihre Leistung entscheiden?',
-      'Nein, das beruht auf unserer Einschätzung.', 'Teilweise, zum Beispiel einzelne Referenzen oder Kundenstimmen, oder der Außenauftritt ist nicht aktuell.', 'Ja, zum Beispiel mit Kundenbefragungen, Referenzen oder Zahlen zu Wiederkauf und Preisen, und Website und Unterlagen zeigen diese Vorteile aktuell und einheitlich.')),
+      'Nein, das beruht auf unserer Einschätzung.', 'Teilweise, zum Beispiel einzelne Referenzen oder Kundenstimmen, aber nicht mit einer breiten Datenlage dahinter.', 'Ja, zum Beispiel mit Kundenbefragungen, Referenzen oder Zahlen zu Wiederkauf und Preisen, und Website und Unterlagen zeigen diese Vorteile aktuell und einheitlich.')),
   q('Q20', 'O5', 2, 'CORE', 'Weiterentwicklung des Angebots', 'K',
     c('Produkt / Strategie', 'Sie'),
     'Datierte Planung mit Prioritäten, Ressourcen, Meilensteinen und verantwortlicher Person',
@@ -213,7 +213,8 @@ export const QUESTIONS: QuestionDef[] = [
     t('Könnte eine neue Person die wichtigsten Abläufe anhand Ihrer Unterlagen erledigen?',
       'Nein, das Wissen steckt in den Köpfen.', 'Teilweise, einige Abläufe sind beschrieben.', 'Ja, beschrieben und mit festen Verantwortlichen.')),
   // Q16 reworded (MF 44 to 48): multiple choice with two follow-up questions, see `multi`.
-  q('Q16', 'O4', 2, 'CORE', 'Steigerung des operativen Ergebnisses', 'K',
+  // Feedback 09.12.2026: no "Muss ich erst klären" for Q16.
+  q('Q16', 'O4', 2, 'CORE', 'Steigerung des operativen Ergebnisses', '-',
     c('Operations / CFO', 'Sie'),
     'Engpassanalyse mit Maßnahmen und Ressourcen',
     t('Wissen Sie, welche Maßnahmen Ihr Unternehmen heute anstoßen könnte, um zusätzliches Umsatz- bzw. Ergebniswachstum zu generieren?',
@@ -262,7 +263,7 @@ export const QUESTIONS: QuestionDef[] = [
     c('Operations / Personalleitung', 'Sie'),
     'Vertretungsplan für Schlüsselpersonen mit Stand der Einarbeitung',
     t('Könnte jemand anderes die Arbeit Ihrer wichtigsten Fachleute übernehmen, wenn diese länger ausfallen?',
-      'Nein, dafür gibt es niemanden.', 'Eine Vertretung ist benannt, aber nicht eingearbeitet.', 'Ja, die Vertretung ist eingearbeitet, das Wissen übergeben, und die wichtigsten Fachleute sind an das Unternehmen gebunden.',
+      'Nein, dafür gibt es niemanden.', 'Eine Vertretung ist benannt, aber nicht eingearbeitet.', 'Ja, die Vertretung ist eingearbeitet, das Wissen ist personenunabhängig festgehalten, und die wichtigsten Fachleute sind an das Unternehmen gebunden.',
       'Bindung heißt z. B. passende Verträge, Entwicklungsmöglichkeiten oder eine Beteiligung am Erfolg.')),
   q('Q14', 'O3', 2, 'CORE', 'Ansprechpartner der Schlüsselkunden', 'F',
     c('Vertriebsleitung', 'Sie'),

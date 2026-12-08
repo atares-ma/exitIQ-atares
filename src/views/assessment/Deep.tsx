@@ -4,7 +4,7 @@ import { endsFirstPart, firstIndexOfChapter, hasResponse, deepList, needsVisit, 
 import { chapterDone, go, reconfirm, setAnswer, setFollowUp, setMultiAnswer, setOptionAnswer, setPosition, useAssessment } from '../../lib/store';
 import { CHAPTERS, INTERIM_AFTER_CHAPTER, QUESTION_BY_ID } from '../../model/catalogue';
 import { buildResult } from '../../model/plan';
-import { STATUS_LABEL, followUpQuestion, naLabel, questionText, statusLine } from '../../model/routing';
+import { followUpQuestion, statusLabel, naLabel, questionText, statusLine } from '../../model/routing';
 import type { Answer, FollowKey, Points } from '../../model/types';
 import { Notice } from './Notice';
 import { ProgressCounter } from './Progress';
@@ -44,7 +44,7 @@ export function Deep() {
     ...(q.options
       ? q.options.map((o) => ({ value: `o${o.key}` as unknown as Value, label: <Glossed nested text={o.label} /> }))
       : q.multi ? [] : text.anchors.map((label, i) => ({ value: (i * 50) as Value, label: <Glossed nested text={label} /> }))),
-    ...(line ? [{ value: line as Value, label: STATUS_LABEL[line], status: true }] : []),
+    ...(line ? [{ value: line as Value, label: statusLabel(q, line), status: true }] : []),
     ...(q.naAllowed ? [{ value: 'na' as Value, label: naLabel(q), status: true }] : []),
   ];
 

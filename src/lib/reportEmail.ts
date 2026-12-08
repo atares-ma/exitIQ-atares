@@ -11,7 +11,7 @@ import {
   RECURRING_OPTIONS, SELLER_TAX_OPTIONS, TOPIC_SHORT, labelOf,
 } from '../model/options';
 import type { Result } from '../model/plan';
-import { STATUS_LABEL, activeTopics, asksSellerTax, intentLabel, naLabel, questionText, sellerLabel, uncertainTopics } from '../model/routing';
+import { statusLabel, activeTopics, asksSellerTax, intentLabel, naLabel, questionText, sellerLabel, uncertainTopics } from '../model/routing';
 import type { AnswerMap, AssessmentContext } from '../model/types';
 import { deepList } from './journey';
 
@@ -52,7 +52,7 @@ function answerText(id: string, ctx: AssessmentContext, answers: AnswerMap, auto
   if (!a || a.inactiveSince) return 'Nicht beantwortet';
   if (a.requiresReconfirmation) return 'Wieder im Umfang, noch nicht bestätigt';
   if (a.status === 'not_applicable') return naLabel(q);
-  if (a.status === 'clarify' || a.status === 'lookup') return STATUS_LABEL[a.status];
+  if (a.status === 'clarify' || a.status === 'lookup') return statusLabel(q, a.status);
   const t = questionText(q, ctx, answers);
   const follow = a.followUp ? ` · Zusatzfrage: ${a.followUp === 'yes' ? 'Ja' : 'Nein'}` : '';
   return `${answerLabel(q, t.anchors, a)} (${a.points ?? 'offen'} Punkte)${follow}`;

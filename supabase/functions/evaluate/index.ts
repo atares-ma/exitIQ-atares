@@ -254,7 +254,7 @@ var QUESTIONS = [
     t(
       "K\xF6nnen Sie belegen, warum sich Kunden f\xFCr Ihr Produkt oder Ihre Leistung entscheiden?",
       "Nein, das beruht auf unserer Einsch\xE4tzung.",
-      "Teilweise, zum Beispiel einzelne Referenzen oder Kundenstimmen, oder der Au\xDFenauftritt ist nicht aktuell.",
+      "Teilweise, zum Beispiel einzelne Referenzen oder Kundenstimmen, aber nicht mit einer breiten Datenlage dahinter.",
       "Ja, zum Beispiel mit Kundenbefragungen, Referenzen oder Zahlen zu Wiederkauf und Preisen, und Website und Unterlagen zeigen diese Vorteile aktuell und einheitlich."
     )
   ),
@@ -345,13 +345,14 @@ var QUESTIONS = [
     )
   ),
   // Q16 reworded (MF 44 to 48): multiple choice with two follow-up questions, see `multi`.
+  // Feedback 09.12.2026: no "Muss ich erst klären" for Q16.
   q(
     "Q16",
     "O4",
     2,
     "CORE",
     "Steigerung des operativen Ergebnisses",
-    "K",
+    "-",
     c("Operations / CFO", "Sie"),
     "Engpassanalyse mit Ma\xDFnahmen und Ressourcen",
     t(
@@ -457,7 +458,7 @@ var QUESTIONS = [
       "K\xF6nnte jemand anderes die Arbeit Ihrer wichtigsten Fachleute \xFCbernehmen, wenn diese l\xE4nger ausfallen?",
       "Nein, daf\xFCr gibt es niemanden.",
       "Eine Vertretung ist benannt, aber nicht eingearbeitet.",
-      "Ja, die Vertretung ist eingearbeitet, das Wissen \xFCbergeben, und die wichtigsten Fachleute sind an das Unternehmen gebunden.",
+      "Ja, die Vertretung ist eingearbeitet, das Wissen ist personenunabh\xE4ngig festgehalten, und die wichtigsten Fachleute sind an das Unternehmen gebunden.",
       "Bindung hei\xDFt z. B. passende Vertr\xE4ge, Entwicklungsm\xF6glichkeiten oder eine Beteiligung am Erfolg."
     )
   ),
@@ -961,8 +962,14 @@ var MASTER_THRESHOLDS = {
   S3: 50,
   /** Minimum of every domain for level 2. */
   S4: 30,
-  /** Knock-out questions at 50 % from which the result is always level 3. */
-  K1: 3
+  /** Feedback 09.12.2026: level 3 from this many K.O. questions at 0 … */
+  KO0_L3: 3,
+  /** … or from this many at 50 or 0. */
+  KO050_L3: 6,
+  /** Level 2 at best from one K.O. question at 0 … */
+  KO0_L2: 1,
+  /** … or from this many at 50. */
+  KO50_L2: 3
 };
 var MASTER_LABEL = {
   1: "Transaktionsbereit",
@@ -986,7 +993,7 @@ function computeMasterScore(score, answers) {
     if (p === 0) at0.push(q2.id);
     else if (p === 50) at50.push(q2.id);
   }
-  const levelFromKnockouts = at0.length > 0 || at50.length >= t2.K1 ? 3 : at50.length > 0 ? 2 : 1;
+  const levelFromKnockouts = at0.length >= t2.KO0_L3 || at0.length + at50.length >= t2.KO050_L3 ? 3 : at0.length >= t2.KO0_L2 || at50.length >= t2.KO50_L2 ? 2 : 1;
   const level = Math.max(levelFromScores, levelFromKnockouts);
   return {
     level,
@@ -1936,24 +1943,15 @@ function dependencyOrder(sorted) {
   sorted.forEach(visit);
   return out;
 }
-function buildChecklist(ctx, score) {
+function buildChecklist(_ctx, score) {
   if (score.crisis) return [];
-  const q41Open = !(score.controls.Q41?.points === 100);
   const items = [
-    { key: "DOC:Q30", title: "Steuerunterlagen seit der letzten Betriebspr\xFCfung geordnet in den Datenraum", waitingFor: [], questionIds: [] },
-    { key: "DOC:Q40", title: "Dokumentenindex f\xFCr den Datenraum mit Verantwortlichen und L\xFCckenliste anlegen", waitingFor: q41Open ? ["Q41"] : [], questionIds: [] },
+    { key: "DOC:Q30", title: "Steuerunterlagen der letzten Betriebspr\xFCfung sammeln", waitingFor: [], questionIds: [] },
     { key: "DOC:Q42", title: "Liste offener Punkte f\xFChren (Export der Aufgabenliste aus ExitIQ)", waitingFor: [], questionIds: [] },
-    { key: "DOC:Q43", title: "Festlegen, wer welche vertraulichen Informationen wann sieht", waitingFor: q41Open ? ["Q41"] : [], questionIds: [] }
+    { key: "DOC:FIN", title: "Dokumentenset aus Finanzbuchhaltung, Kunden- und Produktums\xE4tzen und Vertriebspipeline anlegen", waitingFor: [], questionIds: [] },
+    { key: "DOC:BUYERS", title: "Unterschiedliche Investoren- bzw. K\xE4uferprofile definieren, priorisieren und festlegen, wer wann welche Informationen sieht", waitingFor: [], questionIds: [] },
+    { key: "DOC:QUESTIONS", title: "Liste der eigenen offenen Fragen an den Prozess und an einen K\xE4ufer bzw. Investor anlegen", waitingFor: [], questionIds: [] }
   ];
-  if (score.controls.Q09 && (q09Auto(ctx) || score.controls.Q09.known)) {
-    items.push({ key: "DOC:Q09", title: "Kundenliste mit Umsatzanteilen bereithalten", waitingFor: [], questionIds: ["Q09"] });
-  }
-  const auto26 = score.controls.Q26 ? q26Auto(ctx) : null;
-  if (auto26 === "individuals") {
-    items.push({ key: "DOC:Q26", title: "Gesellschafterliste, Gesellschaftsvertrag und Urkunden aller Anteils\xFCbertragungen bereithalten", waitingFor: [], questionIds: ["Q26", "Q32"] });
-  } else if (auto26 === "group") {
-    items.push({ key: "DOC:Q26", title: "Konzernorganigramm mit verkaufender Gesellschaft bereithalten", waitingFor: [], questionIds: ["Q26"] });
-  }
   return items;
 }
 var TOP_STEPS = 5;

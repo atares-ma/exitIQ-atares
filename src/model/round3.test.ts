@@ -60,18 +60,23 @@ describe('Master score', () => {
     const answers = all(100);
     expect(computeMasterScore(computeScores(owner, answers), answers)?.label).toBe('Transaktionsbereit');
   });
-  it('is capped at 12 to 36 months by one knock-out question at 0', () => {
-    const answers = { ...all(100), Q21: sub(0) };
-    const m = computeMasterScore(computeScores(owner, answers), answers)!;
+  // Feedback 09.12.2026: 12–36 months from 3 K.O. at 0 or 6 at 0/50; at best 3–12 months from 1 at 0 or 3 at 50.
+  it('is capped at 3 to 12 months by one knock-out question at 0, at 12 to 36 from three at 0', () => {
+    const one = { ...all(100), Q21: sub(0) };
+    const m = computeMasterScore(computeScores(owner, one), one)!;
     expect(m.levelFromScores).toBe(1);
     expect(m.knockoutsAt0).toEqual(['Q21']);
-    expect(m.label).toBe('Transaktionsbereit in 12 bis 36 Monaten');
+    expect(m.label).toBe('Transaktionsbereit in 3 bis 12 Monaten');
+    const three = { ...all(100), Q20: sub(0), Q21: sub(0), Q22: sub(0) };
+    expect(computeMasterScore(computeScores(owner, three), three)!.label).toBe('Transaktionsbereit in 12 bis 36 Monaten');
   });
-  it('is capped at 3 to 12 months by one or two knock-out questions at 50, at 12 to 36 from three', () => {
-    const one = { ...all(100), Q22: sub(50) };
-    expect(computeMasterScore(computeScores(owner, one), one)!.level).toBe(2);
+  it('needs three K.O. at 50 for the 3–12 cap, six at 0 or 50 for 12–36', () => {
+    const two = { ...all(100), Q22: sub(50), Q33: sub(50) };
+    expect(computeMasterScore(computeScores(owner, two), two)!.levelFromKnockouts).toBe(1);
     const three = { ...all(100), Q20: sub(50), Q22: sub(50), Q33: sub(50) };
-    expect(computeMasterScore(computeScores(owner, three), three)!.level).toBe(3);
+    expect(computeMasterScore(computeScores(owner, three), three)!.levelFromKnockouts).toBe(2);
+    const six = { ...all(100), Q20: sub(50), Q21: sub(50), Q22: sub(50), Q33: sub(50), Q34: sub(50), Q03: sub(0, { choice: '4' }) };
+    expect(computeMasterScore(computeScores(owner, six), six)!.levelFromKnockouts).toBe(3);
   });
   it('is missing while a value is missing', () => {
     expect(computeMasterScore(computeScores(owner, {}), {})).toBeNull();

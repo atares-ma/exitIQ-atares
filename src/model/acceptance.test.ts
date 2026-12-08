@@ -44,7 +44,7 @@ describe('Florian (Privat, angestellt, ganz verkaufen, 5 Spezialthemen, Privatpe
   it('shows the status lines of I46', () => {
     const line = (id: string) => statusLine(QUESTION_BY_ID[id], florian);
     expect([line('Q25'), line('Q39')]).toEqual([null, null]);
-    expect([line('Q16'), line('Q22'), line('Q29')]).toEqual(['clarify', 'clarify', 'clarify']);
+    expect([line('Q16'), line('Q22'), line('Q29')]).toEqual([null, 'clarify', 'clarify']); // Q16 without status line (feedback 09.12.2026)
     expect(line('Q32')).toBe('lookup');
     expect(line('Q41')).toBeNull();
   });
@@ -60,7 +60,7 @@ describe('Florian (Privat, angestellt, ganz verkaufen, 5 Spezialthemen, Privatpe
   it('counts Q26 as answered with 100 points and lists the documents', () => {
     const r = buildResult(florian, {});
     expect(r.score.controls.Q26).toMatchObject({ points: 100, known: true, auto: true });
-    expect(r.checklist.map((c) => c.key)).toEqual(['DOC:Q30', 'DOC:Q40', 'DOC:Q42', 'DOC:Q43', 'DOC:Q26']);
+    expect(r.checklist.map((c) => c.key)).toEqual(['DOC:Q30', 'DOC:Q42', 'DOC:FIN', 'DOC:BUYERS', 'DOC:QUESTIONS']); // fixed list, feedback 09.12.2026
   });
 });
 

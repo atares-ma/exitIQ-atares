@@ -7,7 +7,7 @@ import { answerLabel, targetLabel } from './answers';
 import { CATALOGUE_VERSION, CHAPTERS, DEPENDENCIES, DOMAIN_LEAD, QUESTION_BY_ID, REPORT_VERSION, SCORING_VERSION } from './catalogue';
 import { TOPIC_SHORT } from './options';
 import {
-  activeModules, contributorOf, domainLead, isOpenScope, isPart, q26Auto, q09Auto, questionText, sellerUnresolved, shownQuestions, uncertainTopics,
+  activeModules, contributorOf, domainLead, isOpenScope, isPart, questionText, sellerUnresolved, shownQuestions, uncertainTopics,
 } from './routing';
 import { computeScores, contradictedIds, isKnown, type ScoreResult } from './scoring';
 import type { AnswerMap, AssessmentContext, Horizon, QuestionDef, RouteCode, Topic } from './types';
@@ -280,24 +280,16 @@ export function dependencyOrder(sorted: Task[]): Task[] {
 }
 
 /** ER7: documents without weight, kept as a checklist apart from the tasks. */
-export function buildChecklist(ctx: AssessmentContext, score: ScoreResult): ChecklistItem[] {
+export function buildChecklist(_ctx: AssessmentContext, score: ScoreResult): ChecklistItem[] {
   if (score.crisis) return [];
-  const q41Open = !(score.controls.Q41?.points === 100);
+  // Feedback 09.12.2026: fixed list of five documents.
   const items: ChecklistItem[] = [
-    { key: 'DOC:Q30', title: 'Steuerunterlagen seit der letzten Betriebsprüfung geordnet in den Datenraum', waitingFor: [], questionIds: [] },
-    { key: 'DOC:Q40', title: 'Dokumentenindex für den Datenraum mit Verantwortlichen und Lückenliste anlegen', waitingFor: q41Open ? ['Q41'] : [], questionIds: [] },
+    { key: 'DOC:Q30', title: 'Steuerunterlagen der letzten Betriebsprüfung sammeln', waitingFor: [], questionIds: [] },
     { key: 'DOC:Q42', title: 'Liste offener Punkte führen (Export der Aufgabenliste aus ExitIQ)', waitingFor: [], questionIds: [] },
-    { key: 'DOC:Q43', title: 'Festlegen, wer welche vertraulichen Informationen wann sieht', waitingFor: q41Open ? ['Q41'] : [], questionIds: [] },
+    { key: 'DOC:FIN', title: 'Dokumentenset aus Finanzbuchhaltung, Kunden- und Produktumsätzen und Vertriebspipeline anlegen', waitingFor: [], questionIds: [] },
+    { key: 'DOC:BUYERS', title: 'Unterschiedliche Investoren- bzw. Käuferprofile definieren, priorisieren und festlegen, wer wann welche Informationen sieht', waitingFor: [], questionIds: [] },
+    { key: 'DOC:QUESTIONS', title: 'Liste der eigenen offenen Fragen an den Prozess und an einen Käufer bzw. Investor anlegen', waitingFor: [], questionIds: [] },
   ];
-  if (score.controls.Q09 && (q09Auto(ctx) || score.controls.Q09.known)) {
-    items.push({ key: 'DOC:Q09', title: 'Kundenliste mit Umsatzanteilen bereithalten', waitingFor: [], questionIds: ['Q09'] });
-  }
-  const auto26 = score.controls.Q26 ? q26Auto(ctx) : null;
-  if (auto26 === 'individuals') {
-    items.push({ key: 'DOC:Q26', title: 'Gesellschafterliste, Gesellschaftsvertrag und Urkunden aller Anteilsübertragungen bereithalten', waitingFor: [], questionIds: ['Q26', 'Q32'] });
-  } else if (auto26 === 'group') {
-    items.push({ key: 'DOC:Q26', title: 'Konzernorganigramm mit verkaufender Gesellschaft bereithalten', waitingFor: [], questionIds: ['Q26'] });
-  }
   return items;
 }
 

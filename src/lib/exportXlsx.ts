@@ -6,7 +6,7 @@
 import { answerLabel } from '../model/answers';
 import { PROFILE_NAMES, QUESTION_BY_ID } from '../model/catalogue';
 import type { Result } from '../model/plan';
-import { naLabel, questionText, STATUS_LABEL } from '../model/routing';
+import { naLabel, questionText, statusLabel } from '../model/routing';
 import type { AnswerMap, AssessmentContext } from '../model/types';
 import { fileDate, formatDate } from './i18n';
 import { deepList } from './journey';
@@ -176,7 +176,7 @@ export async function buildActionPlanWorkbook({ result: r, ctx, answers, tasks, 
     const answer = !a ? 'Nicht beantwortet'
       : a.status === 'substantive' && a.points != null ? answerLabel(x.q, text.anchors, a)
       : a.status === 'not_applicable' ? naLabel(x.q)
-      : STATUS_LABEL[a.status as 'clarify' | 'lookup'];
+      : statusLabel(x.q, a.status as 'clarify' | 'lookup');
     cell(ans, 6 + i, 1, `${x.chapter + 1}`);
     cell(ans, 6 + i, 2, `${x.q.name}`);
     cell(ans, 6 + i, 3, text.question);

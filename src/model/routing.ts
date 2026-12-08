@@ -364,6 +364,12 @@ export const STATUS_LABEL: Record<'clarify' | 'lookup', string> = {
 };
 
 /** I46: G (shareholder question) none for families; F (management question) none when owner-led; K always clarify; N always look up. */
+/** Label of the status option; Q06 says "Keine Angaben" (feedback 09.12.2026). */
+export function statusLabel(q: QuestionDef, line: 'clarify' | 'lookup'): string {
+  if (q.id === 'Q06' && line === 'clarify') return 'Keine Angaben';
+  return STATUS_LABEL[line];
+}
+
 export function statusLine(q: QuestionDef, ctx: AssessmentContext): StatusLine {
   switch (q.statusType) {
     case 'G': return isFamily(ctx) ? null : 'clarify';

@@ -12,7 +12,10 @@ export const MASTER_THRESHOLDS = {
   /** Minimum of every domain for level 1. */ S2: 50,
   /** Minimum overall score for level 2. */ S3: 50,
   /** Minimum of every domain for level 2. */ S4: 30,
-  /** Knock-out questions at 50 % from which the result is always level 3. */ K1: 3,
+  /** Feedback 09.12.2026: level 3 from this many K.O. questions at 0 … */ KO0_L3: 3,
+  /** … or from this many at 50 or 0. */ KO050_L3: 6,
+  /** Level 2 at best from one K.O. question at 0 … */ KO0_L2: 1,
+  /** … or from this many at 50. */ KO50_L2: 3,
 };
 
 export type MasterLevel = 1 | 2 | 3;
@@ -54,7 +57,9 @@ export function computeMasterScore(score: ScoreResult, answers: AnswerMap): Mast
     if (p === 0) at0.push(q.id);
     else if (p === 50) at50.push(q.id);
   }
-  const levelFromKnockouts: MasterLevel = at0.length > 0 || at50.length >= t.K1 ? 3 : at50.length > 0 ? 2 : 1;
+  const levelFromKnockouts: MasterLevel =
+    at0.length >= t.KO0_L3 || at0.length + at50.length >= t.KO050_L3 ? 3
+    : at0.length >= t.KO0_L2 || at50.length >= t.KO50_L2 ? 2 : 1;
   const level = Math.max(levelFromScores, levelFromKnockouts) as MasterLevel;
   return {
     level, label: MASTER_LABEL[level], overall,
