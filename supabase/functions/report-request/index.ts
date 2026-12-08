@@ -947,6 +947,7 @@ function migrateAnswers(answers) {
     if (id === "Q04" || id === "Q31") continue;
     const q2 = QUESTION_BY_ID[id];
     if (!q2) continue;
+    if (q2.naAllowed && (a.status === "clarify" || a.status === "lookup")) continue;
     if (q2.multi && a.status === "substantive" && !a.choices?.length) continue;
     if (q2.options && a.status === "substantive" && !a.choice) {
       const match = q2.options.filter((o) => o.points === a.points);
@@ -1262,16 +1263,15 @@ function questionText(q2, ctx, answers = {}) {
       return T(b.question);
   }
 }
-function naLabel(q2) {
-  if (q2.id === "Q10") return "Nicht relevant";
-  return q2.id === "Q53" ? "Trifft auf uns nicht zu, der Teil wird als eigene Gesellschaft verkauft" : "Trifft auf uns nicht zu";
+var NOT_RELEVANT_OR_UNKNOWN = "Nicht relevant oder nicht bekannt";
+function naLabel(_q) {
+  return NOT_RELEVANT_OR_UNKNOWN;
 }
 var STATUS_LABEL = {
-  clarify: "Muss ich erst kl\xE4ren",
-  lookup: "Muss ich erst nachsehen"
+  clarify: NOT_RELEVANT_OR_UNKNOWN,
+  lookup: NOT_RELEVANT_OR_UNKNOWN
 };
-function statusLabel(q2, line) {
-  if (q2.id === "Q06" && line === "clarify") return "Keine Angaben";
+function statusLabel(_q, line) {
   return STATUS_LABEL[line];
 }
 function contributorOf(q2, ctx) {

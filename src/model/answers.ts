@@ -54,6 +54,8 @@ export function migrateAnswers(answers: AnswerMap): AnswerMap {
     if (id === 'Q04' || id === 'Q31') continue;
     const q = QUESTION_BY_ID[id];
     if (!q) continue;
+    // Feedback round 2: these questions no longer offer a separate status option.
+    if (q.naAllowed && (a.status === 'clarify' || a.status === 'lookup')) continue;
     if (q.multi && a.status === 'substantive' && !a.choices?.length) continue;
     if (q.options && a.status === 'substantive' && !a.choice) {
       const match = q.options.filter((o) => o.points === a.points);

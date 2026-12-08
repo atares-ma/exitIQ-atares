@@ -9,7 +9,7 @@ import { QUESTION_BY_ID } from './catalogue';
 import { withTerms } from './glossary';
 import { TOPIC_OPTIONS } from './options';
 import { buildResult } from './plan';
-import { naLabel, questionText, shownQuestions, statusLine } from './routing';
+import { naLabel, questionText, shownQuestions, statusLabel, statusLine } from './routing';
 import type { AnswerMap, AssessmentContext, Points } from './types';
 
 const T = '2026-12-02T09:00:00.000Z';
@@ -72,10 +72,18 @@ describe('R2-22 Notiz zu unsicheren Themen', () => {
 });
 
 describe('R2-23 to R2-27 Wortlaute', () => {
-  it('Q07 offers "Muss ich erst klären"; Q10 offers "Nicht relevant" instead (MF 33)', () => {
+  it('one option "Nicht relevant oder nicht bekannt" everywhere (feedback round 2)', () => {
     expect(statusLine(QUESTION_BY_ID.Q07, owner)).toBe('clarify');
+    expect(statusLabel(QUESTION_BY_ID.Q07, 'clarify')).toBe('Nicht relevant oder nicht bekannt');
+    expect(statusLabel(QUESTION_BY_ID.Q06, 'clarify')).toBe('Nicht relevant oder nicht bekannt');
+    expect(statusLabel(QUESTION_BY_ID.Q07, 'lookup')).toBe('Nicht relevant oder nicht bekannt');
     expect(statusLine(QUESTION_BY_ID.Q10, owner)).toBeNull();
-    expect(naLabel(QUESTION_BY_ID.Q10)).toBe('Nicht relevant');
+    expect(naLabel(QUESTION_BY_ID.Q10)).toBe('Nicht relevant oder nicht bekannt');
+    // Q28, Q48, Q53: no separate status option any more, only the merged one.
+    for (const id of ['Q28', 'Q48', 'Q53']) {
+      expect(statusLine(QUESTION_BY_ID[id], owner)).toBeNull();
+      expect(naLabel(QUESTION_BY_ID[id])).toBe('Nicht relevant oder nicht bekannt');
+    }
   });
   it('shows the new texts with their Erläuterung', () => {
     const q07 = questionText(QUESTION_BY_ID.Q07, owner);

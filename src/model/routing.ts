@@ -339,10 +339,12 @@ export function questionText(q: QuestionDef, ctx: AssessmentContext, answers: An
   }
 }
 
-/** Label of "Trifft auf uns nicht zu" (ST3). */
-export function naLabel(q: QuestionDef): string {
-  if (q.id === 'Q10') return 'Nicht relevant';
-  return q.id === 'Q53' ? 'Trifft auf uns nicht zu, der Teil wird als eigene Gesellschaft verkauft' : 'Trifft auf uns nicht zu';
+/** Feedback round 2 (Max): one option for the whole questionnaire. */
+export const NOT_RELEVANT_OR_UNKNOWN = 'Nicht relevant oder nicht bekannt';
+
+/** Label of "Trifft auf uns nicht zu" (ST3); merged into "Nicht relevant oder nicht bekannt". */
+export function naLabel(_q: QuestionDef): string {
+  return NOT_RELEVANT_OR_UNKNOWN;
 }
 
 /** Extra lines (RG3, RG4): shown below the answer, a yes answer triggers a critical rule. */
@@ -359,18 +361,19 @@ export function followUpQuestion(id: string, answers: AnswerMap): string | null 
 export type StatusLine = 'clarify' | 'lookup' | null;
 
 export const STATUS_LABEL: Record<'clarify' | 'lookup', string> = {
-  clarify: 'Muss ich erst klären',
-  lookup: 'Muss ich erst nachsehen',
+  clarify: NOT_RELEVANT_OR_UNKNOWN,
+  lookup: NOT_RELEVANT_OR_UNKNOWN,
 };
 
 /** I46: G (shareholder question) none for families; F (management question) none when owner-led; K always clarify; N always look up. */
-/** Label of the status option; Q06 says "Keine Angaben" (feedback 09.12.2026). */
-export function statusLabel(q: QuestionDef, line: 'clarify' | 'lookup'): string {
-  if (q.id === 'Q06' && line === 'clarify') return 'Keine Angaben';
+/** Label of the status option: "Nicht relevant oder nicht bekannt" everywhere (feedback round 2). */
+export function statusLabel(_q: QuestionDef, line: 'clarify' | 'lookup'): string {
   return STATUS_LABEL[line];
 }
 
 export function statusLine(q: QuestionDef, ctx: AssessmentContext): StatusLine {
+  // Feedback round 2: where "Trifft auf uns nicht zu" is offered, the merged option replaces both.
+  if (q.naAllowed) return null;
   switch (q.statusType) {
     case 'G': return isFamily(ctx) ? null : 'clarify';
     case 'F': return isOwnerLed(ctx) ? null : 'clarify';

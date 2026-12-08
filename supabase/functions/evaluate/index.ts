@@ -925,6 +925,7 @@ function migrateAnswers(answers) {
     if (id === "Q04" || id === "Q31") continue;
     const q2 = QUESTION_BY_ID[id];
     if (!q2) continue;
+    if (q2.naAllowed && (a.status === "clarify" || a.status === "lookup")) continue;
     if (q2.multi && a.status === "substantive" && !a.choices?.length) continue;
     if (q2.options && a.status === "substantive" && !a.choice) {
       const match = q2.options.filter((o) => o.points === a.points);
