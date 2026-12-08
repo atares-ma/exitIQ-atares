@@ -50,11 +50,11 @@ const HTML = `<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"></head>
 <p>Guten Tag,</p>
 <p>vielen Dank, dass Sie ExitIQ ausgefüllt haben. Ihre Antworten sind bei uns eingegangen.</p>
 <p>Im Anhang finden Sie unsere <b>Checkliste Exit-Vorbereitung</b>. Sie ergänzt Ihren Maßnahmenplan aus ExitIQ und zeigt, was Käufer typischerweise prüfen.</p>
-<p>Ihre Selbsteinschätzung und Ihr Maßnahmenplan bleiben in ExitIQ für Sie abrufbar. Bei Fragen erreichen Sie uns unter <a href="mailto:exitiq@atares.team" style="color:#007775">exitiq@atares.team</a>.</p>
+<p>Ihre Selbsteinschätzung und Ihr Maßnahmenplan bleiben in ExitIQ für Sie abrufbar. Bei Fragen erreichen Sie uns unter <a href="mailto:atares@exitregeln.de" style="color:#007775">atares@exitregeln.de</a>.</p>
 <p>Mit freundlichen Grüßen<br>Ihr atares-Team</p>
 <p style="font-size:12px;color:#324e5e;margin-top:24px">Sie erhalten diese E-Mail, weil diese Adresse in ExitIQ angegeben wurde. Falls Sie das nicht waren, können Sie diese E-Mail ignorieren.</p>
 </div></body></html>`;
-const TEXT = 'Guten Tag,\n\nvielen Dank, dass Sie ExitIQ ausgefüllt haben. Ihre Antworten sind bei uns eingegangen.\n\nIm Anhang finden Sie unsere Checkliste Exit-Vorbereitung.\n\nBei Fragen erreichen Sie uns unter exitiq@atares.team.\n\nMit freundlichen Grüßen\nIhr atares-Team';
+const TEXT = 'Guten Tag,\n\nvielen Dank, dass Sie ExitIQ ausgefüllt haben. Ihre Antworten sind bei uns eingegangen.\n\nIm Anhang finden Sie unsere Checkliste Exit-Vorbereitung.\n\nBei Fragen erreichen Sie uns unter atares@exitregeln.de.\n\nMit freundlichen Grüßen\nIhr atares-Team';
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors(req) });
@@ -89,7 +89,7 @@ Deno.serve(async (req: Request) => {
 
     const ins = await rest('checklist_mails', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ assessment_id: assessmentId, owner_id: user.id, email }) });
     const row = (await ins.json() as { id: string }[])[0];
-    const out = await sendMail({ from, to: [email], reply_to: 'exitiq@atares.team', subject: SUBJECT, html: HTML, text: TEXT, attachments: [{ filename: 'atares_Checkliste_Exit-Vorbereitung.pdf', content }] });
+    const out = await sendMail({ from, to: [email], reply_to: 'atares@exitregeln.de', subject: SUBJECT, html: HTML, text: TEXT, attachments: [{ filename: 'atares_Checkliste_Exit-Vorbereitung.pdf', content }] });
     if (row) await rest(`checklist_mails?id=eq.${row.id}`, { method: 'PATCH', body: JSON.stringify({ status: out.error ? 'send_failed' : 'sent', email_id: out.id, error: out.error }) });
     if (out.error) return json(req, 502, { error: 'send_failed', message: 'Die E-Mail konnte gerade nicht versendet werden. Bitte versuchen Sie es später erneut.' });
     return json(req, 200, { ok: true });

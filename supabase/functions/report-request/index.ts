@@ -1386,7 +1386,7 @@ function userEmailHtml(form) {
 <p>Guten Tag ${esc(form.name)},</p>
 <p>vielen Dank f\xFCr Ihre Anfrage. Im Anhang finden Sie vorab unsere <b>Checkliste Exit-Vorbereitung</b>. Sie zeigt, was K\xE4ufer typischerweise pr\xFCfen und was Sie kurz- und langfristig angehen k\xF6nnen.</p>
 <p>Ihre individuelle Auswertung erstellt das atares-Team auf Basis Ihrer ExitIQ-Selbsteinsch\xE4tzung. Sie erhalten sie in der Regel innerhalb von zwei Werktagen.</p>
-<p>Ihre Selbsteinsch\xE4tzung und Ihr Ma\xDFnahmenplan bleiben in ExitIQ f\xFCr Sie abrufbar. Bei Fragen erreichen Sie uns unter <a href="mailto:exitiq@atares.team" style="color:#007775">exitiq@atares.team</a>.</p>
+<p>Ihre Selbsteinsch\xE4tzung und Ihr Ma\xDFnahmenplan bleiben in ExitIQ f\xFCr Sie abrufbar. Bei Fragen erreichen Sie uns unter <a href="mailto:atares@exitregeln.de" style="color:#007775">atares@exitregeln.de</a>.</p>
 <p>Mit freundlichen Gr\xFC\xDFen<br>Ihr atares-Team</p>
 <p style="font-size:12px;color:#324e5e;margin-top:24px">Sie erhalten diese E-Mail, weil diese Adresse in ExitIQ f\xFCr einen ausf\xFChrlichen Bericht angegeben wurde. Falls Sie das nicht waren, k\xF6nnen Sie diese E-Mail ignorieren.</p>
 </div></body></html>`;
@@ -1398,7 +1398,7 @@ vielen Dank f\xFCr Ihre Anfrage. Im Anhang finden Sie vorab unsere Checkliste Ex
 
 Ihre individuelle Auswertung erstellt das atares-Team auf Basis Ihrer ExitIQ-Selbsteinsch\xE4tzung. Sie erhalten sie in der Regel innerhalb von zwei Werktagen.
 
-Bei Fragen erreichen Sie uns unter exitiq@atares.team.
+Bei Fragen erreichen Sie uns unter atares@exitregeln.de.
 
 Mit freundlichen Gr\xFC\xDFen
 Ihr atares-Team`;
@@ -2384,7 +2384,7 @@ Deno.serve(async (req) => {
     const rl = await rest(`report_requests?select=id&created_at=gte.${encodeURIComponent(since)}&or=(assessment_id.eq.${assessmentId},owner_id.eq.${user.id})`);
     const recent = await rl.json();
     if (Array.isArray(recent) && recent.length >= MAX_PER_DAY) {
-      return json(req, 429, { error: "rate_limited", message: "Sie haben heute bereits mehrere Berichte angefordert. Bitte versuchen Sie es morgen erneut oder schreiben Sie an exitiq@atares.team." });
+      return json(req, 429, { error: "rate_limited", message: "Sie haben heute bereits mehrere Berichte angefordert. Bitte versuchen Sie es morgen erneut oder schreiben Sie an atares@exitregeln.de." });
     }
     const ansRes = await rest(`current_answers?assessment_id=eq.${assessmentId}&select=question_id,status,points,value,requires_reconfirmation,inactive_since,created_at`);
     const answerRows = await ansRes.json();
@@ -2421,7 +2421,7 @@ Deno.serve(async (req) => {
     const requestRowId = inserted[0].id;
     const from = env2("REPORT_FROM", env2("SMTP_USER") ? `atares ExitIQ <${env2("SMTP_USER")}>` : "ExitIQ <onboarding@resend.dev>");
     const testSender = onlyTestDelivery(from);
-    const to = env2("REPORT_TO", "exitiq@atares.team").split(",").map((s) => s.trim()).filter(Boolean);
+    const to = env2("REPORT_TO", "atares@exitregeln.de").split(",").map((s) => s.trim()).filter(Boolean);
     const team = await sendMail({
       from,
       to,
@@ -2434,7 +2434,7 @@ Deno.serve(async (req) => {
     const confirm = team.error || testSender ? { id: null, error: null } : await sendMail({
       from,
       to: [form.email],
-      reply_to: "exitiq@atares.team",
+      reply_to: "atares@exitregeln.de",
       subject: USER_SUBJECT,
       html: userEmailHtml(form),
       text: userEmailText(form),

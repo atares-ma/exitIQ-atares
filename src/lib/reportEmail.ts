@@ -140,12 +140,12 @@ export function userEmailHtml(form: ReportRequestForm): string {
 <p>Guten Tag ${esc(form.name)},</p>
 <p>vielen Dank für Ihre Anfrage. Im Anhang finden Sie vorab unsere <b>Checkliste Exit-Vorbereitung</b>. Sie zeigt, was Käufer typischerweise prüfen und was Sie kurz- und langfristig angehen können.</p>
 <p>Ihre individuelle Auswertung erstellt das atares-Team auf Basis Ihrer ExitIQ-Selbsteinschätzung. Sie erhalten sie in der Regel innerhalb von zwei Werktagen.</p>
-<p>Ihre Selbsteinschätzung und Ihr Maßnahmenplan bleiben in ExitIQ für Sie abrufbar. Bei Fragen erreichen Sie uns unter <a href="mailto:exitiq@atares.team" style="color:#007775">exitiq@atares.team</a>.</p>
+<p>Ihre Selbsteinschätzung und Ihr Maßnahmenplan bleiben in ExitIQ für Sie abrufbar. Bei Fragen erreichen Sie uns unter <a href="mailto:atares@exitregeln.de" style="color:#007775">atares@exitregeln.de</a>.</p>
 <p>Mit freundlichen Grüßen<br>Ihr atares-Team</p>
 <p style="font-size:12px;color:#324e5e;margin-top:24px">Sie erhalten diese E-Mail, weil diese Adresse in ExitIQ für einen ausführlichen Bericht angegeben wurde. Falls Sie das nicht waren, können Sie diese E-Mail ignorieren.</p>
 </div></body></html>`;
 }
 
 export function userEmailText(form: ReportRequestForm): string {
-  return `Guten Tag ${form.name},\n\nvielen Dank für Ihre Anfrage. Im Anhang finden Sie vorab unsere Checkliste Exit-Vorbereitung.\n\nIhre individuelle Auswertung erstellt das atares-Team auf Basis Ihrer ExitIQ-Selbsteinschätzung. Sie erhalten sie in der Regel innerhalb von zwei Werktagen.\n\nBei Fragen erreichen Sie uns unter exitiq@atares.team.\n\nMit freundlichen Grüßen\nIhr atares-Team`;
+  return `Guten Tag ${form.name},\n\nvielen Dank für Ihre Anfrage. Im Anhang finden Sie vorab unsere Checkliste Exit-Vorbereitung.\n\nIhre individuelle Auswertung erstellt das atares-Team auf Basis Ihrer ExitIQ-Selbsteinschätzung. Sie erhalten sie in der Regel innerhalb von zwei Werktagen.\n\nBei Fragen erreichen Sie uns unter atares@exitregeln.de.\n\nMit freundlichen Grüßen\nIhr atares-Team`;
 }

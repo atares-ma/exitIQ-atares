@@ -15,7 +15,7 @@ export function privacyUrl(): string {
 export const ATARES_HOME = 'https://atares.team';
 
 /** Contact address for "Gespräch vereinbaren". */
-export const CONTACT_EMAIL = 'exitiq@atares.team';
+export const CONTACT_EMAIL = 'atares@exitregeln.de';
 
 /**
  * mailto link with a short, neutral pre-filled message. It deliberately

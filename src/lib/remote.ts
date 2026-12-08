@@ -462,9 +462,9 @@ export async function requestReport(input: ReportRequestInput): Promise<{ ok: tr
     let message: string | undefined;
     const ctx = (error as { context?: Response } | null)?.context;
     if (ctx && typeof ctx.json === 'function') message = ((await ctx.json().catch(() => null)) as { message?: string } | null)?.message;
-    return { ok: false, message: message ?? 'Die Anfrage konnte gerade nicht gesendet werden. Bitte versuchen Sie es später erneut oder schreiben Sie an exitiq@atares.team.' };
+    return { ok: false, message: message ?? 'Die Anfrage konnte gerade nicht gesendet werden. Bitte versuchen Sie es später erneut oder schreiben Sie an atares@exitregeln.de.' };
   } catch {
-    return { ok: false, message: 'Die Anfrage konnte gerade nicht gesendet werden. Bitte versuchen Sie es später erneut oder schreiben Sie an exitiq@atares.team.' };
+    return { ok: false, message: 'Die Anfrage konnte gerade nicht gesendet werden. Bitte versuchen Sie es später erneut oder schreiben Sie an atares@exitregeln.de.' };
   }
 }
 

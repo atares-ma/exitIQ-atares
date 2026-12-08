@@ -70,7 +70,7 @@ Im Ergebnis kann der Nutzer einen ausführlichen Bericht anfordern (Name, E-Mail
 Nachricht, Einwilligung). Die Edge Function `report-request` prüft Sitzung und Eigentum, rechnet das Ergebnis aus
 den gespeicherten Antworten neu, speichert die Anfrage in `report_requests` und sendet über Resend:
 
-- an exitiq@atares.team: Kontakt, Ausgangslage, Werte, kritische Punkte, Maßnahmenplan, alle Antworten, Excel im Anhang (Antworten gehen an den Nutzer)
+- an atares@exitregeln.de: Kontakt, Ausgangslage, Werte, kritische Punkte, Maßnahmenplan, alle Antworten, Excel im Anhang (Antworten gehen an den Nutzer)
 - an den Nutzer: Bestätigung mit festem Text
 
 Einrichtung (einmalig):
@@ -78,8 +78,8 @@ Einrichtung (einmalig):
 1. SQL Editor: `supabase/migrations/20261202120000_report_requests.sql` ausführen.
 2. Edge Functions → Deploy a new function → Name `report-request`, Inhalt von `supabase/functions/report-request/index.ts`
    (oder `npx supabase functions deploy report-request`).
-3. Edge Functions → Secrets: `RESEND_API_KEY` (Pflicht); optional `REPORT_TO` (Standard exitiq@atares.team),
-   `REPORT_FROM` (Standard `ExitIQ <onboarding@resend.dev>`: Testabsender von Resend ohne eigene Domain, liefert nur an die E-Mail-Adresse des Resend-Kontos, also muss das Konto auf exitiq@atares.team laufen; ohne Bestätigungsmail an den Nutzer. Mit verifizierter Domain z. B. `atares ExitIQ <exitiq@atares.team>` setzen), `ALLOWED_ORIGINS`.
+3. Edge Functions → Secrets: `RESEND_API_KEY` (Pflicht); optional `REPORT_TO` (Standard atares@exitregeln.de),
+   `REPORT_FROM` (Standard `ExitIQ <onboarding@resend.dev>`: Testabsender von Resend ohne eigene Domain, liefert nur an die E-Mail-Adresse des Resend-Kontos, also muss das Konto auf atares@exitregeln.de laufen; ohne Bestätigungsmail an den Nutzer. Mit verifizierter Domain z. B. `atares ExitIQ <atares@exitregeln.de>` setzen), `ALLOWED_ORIGINS`.
 
 Nach Änderungen am Modell oder an den Mailtexten (`src/lib/reportEmail.ts`): `npm run build:report-function` und neu deployen.
 Begrenzung: höchstens 3 Anfragen je Einschätzung und Nutzer in 24 Stunden.

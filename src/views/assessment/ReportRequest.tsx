@@ -4,7 +4,7 @@ import { privacyUrl } from '../../lib/links';
 import { LIMITS, validateForm } from '../../lib/reportEmail';
 import { submitReportRequest, useAssessment } from '../../lib/store';
 
-/** On since 04.12.2026: test request sent via Resend to exitiq@atares.team. */
+/** On since 04.12.2026: test request sent via Resend to atares@exitregeln.de. */
 export const REPORT_REQUEST_ENABLED = true;
 
 /**
@@ -72,7 +72,7 @@ export function ReportRequest() {
             <button type="submit" className="btn btn-navy" disabled={busy} aria-busy={busy}>{busy ? 'Wird gesendet …' : 'Bericht anfordern'}</button>
             <button type="button" className="btn btn-outline" onClick={() => { setOpen(false); setError(null); }}>Abbrechen</button>
           </div>
-          <p className="report-req-note">* Pflichtangaben. Ihre Antworten, Werte und Ihr Maßnahmenplan werden an exitiq@atares.team übermittelt.</p>
+          <p className="report-req-note">* Pflichtangaben. Ihre Antworten, Werte und Ihr Maßnahmenplan werden an atares@exitregeln.de übermittelt.</p>
         </form>
       )}
     </section>

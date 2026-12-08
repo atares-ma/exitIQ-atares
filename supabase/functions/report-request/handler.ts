@@ -10,12 +10,12 @@
 //
 // Secrets / variables (Dashboard → Edge Functions → Secrets):
 //   Mail: Strato SMTP (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS; preferred) or RESEND_API_KEY, see ../_shared/mail.ts
-//   REPORT_TO       default exitiq@atares.team (comma-separated list allowed)
+//   REPORT_TO       default atares@exitregeln.de (comma-separated list allowed)
 //   REPORT_FROM     default "ExitIQ <onboarding@resend.dev>" (Resend's test sender, no own domain
 //                   needed; it can only deliver to the email address of the Resend account, so
-//                   that account must be registered with exitiq@atares.team, and the
+//                   that account must be registered with atares@exitregeln.de, and the
 //                   confirmation to the user is skipped). With a verified domain later, set
-//                   e.g. "atares ExitIQ <exitiq@atares.team>" here and the confirmation is sent.
+//                   e.g. "atares ExitIQ <atares@exitregeln.de>" here and the confirmation is sent.
 //   CHECKLIST_PDF_URL default https://exitiq-atares.vercel.app/media/Checkliste_Exit-Vorbereitung.pdf (attached to the confirmation)
 //   AFFINITY_API_KEY optional: with it, every request is also entered in Affinity
 //                   (person, organisation, note with the results; Florian Dez. 2026, item 8)
@@ -152,7 +152,7 @@ Deno.serve(async (req: Request) => {
     const rl = await rest(`report_requests?select=id&created_at=gte.${encodeURIComponent(since)}&or=(assessment_id.eq.${assessmentId},owner_id.eq.${user.id})`);
     const recent = await rl.json() as unknown[];
     if (Array.isArray(recent) && recent.length >= MAX_PER_DAY) {
-      return json(req, 429, { error: 'rate_limited', message: 'Sie haben heute bereits mehrere Berichte angefordert. Bitte versuchen Sie es morgen erneut oder schreiben Sie an exitiq@atares.team.' });
+      return json(req, 429, { error: 'rate_limited', message: 'Sie haben heute bereits mehrere Berichte angefordert. Bitte versuchen Sie es morgen erneut oder schreiben Sie an atares@exitregeln.de.' });
     }
 
     // Recompute the result from the stored answers.
@@ -186,7 +186,7 @@ Deno.serve(async (req: Request) => {
 
     const from = env('REPORT_FROM', env('SMTP_USER') ? `atares ExitIQ <${env('SMTP_USER')}>` : 'ExitIQ <onboarding@resend.dev>');
     const testSender = onlyTestDelivery(from);
-    const to = env('REPORT_TO', 'exitiq@atares.team').split(',').map((s) => s.trim()).filter(Boolean);
+    const to = env('REPORT_TO', 'atares@exitregeln.de').split(',').map((s) => s.trim()).filter(Boolean);
     const team = await sendMail({
       from, to, reply_to: form.email, subject: teamSubject(form),
       html: teamEmailHtml(form, ctx, answers, result, { assessmentId, requestedAt: now }),
@@ -195,7 +195,7 @@ Deno.serve(async (req: Request) => {
     // Jan, Dez. 2026: the requester first gets the Checkliste Exit-Vorbereitung, the individual report follows.
     const checklist = team.error || testSender ? null : await checklistAttachment();
     const confirm = team.error || testSender ? { id: null, error: null } : await sendMail({
-      from, to: [form.email], reply_to: 'exitiq@atares.team', subject: USER_SUBJECT, html: userEmailHtml(form), text: userEmailText(form),
+      from, to: [form.email], reply_to: 'atares@exitregeln.de', subject: USER_SUBJECT, html: userEmailHtml(form), text: userEmailText(form),
       ...(checklist ? { attachments: [checklist] } : {}),
     });
 

@@ -64,7 +64,7 @@ const PRIVACY: Record<'en' | 'de', { lead: string; sections: Section[]; updated:
       { h: 'I. Controller and data protection officer', body: [
         'The controller within the meaning of Art. 4 (7) GDPR is atares GmbH, Prinz-Ludwig-Str. 7, 80333 Munich, Germany, info@atares.team, +49 89 388881-0.',
         'Data protection officer: Bugl & Kollegen Gesellschaft für Datenschutz und Informationssicherheit mbH, Eifelstraße 55, 93057 Regensburg, Germany, kontakt@buglundkollegen.de.',
-        'For all questions about ExitIQ, please write to exitiq@atares.team.',
+        'For all questions about ExitIQ, please write to atares@exitregeln.de.',
       ] },
       { h: 'II. What data we process', body: [
         { list: [
@@ -93,11 +93,11 @@ const PRIVACY: Record<'en' | 'de', { lead: string; sections: Section[]; updated:
           'Vercel Inc. (USA): hosting and delivery of the tool, including the server log data described in section IV;',
           'Supabase (servers in the EU, Ireland): database and anonymous sign-in, including the email address for continuing on another device and the confirmation email sent for it.',
         ] },
-        'Where processing takes place outside the EU/EEA, in particular in the USA, it is safeguarded by EU standard contractual clauses or certification under the EU-US Data Privacy Framework. You can request a copy of these safeguards via exitiq@atares.team.',
+        'Where processing takes place outside the EU/EEA, in particular in the USA, it is safeguarded by EU standard contractual clauses or certification under the EU-US Data Privacy Framework. You can request a copy of these safeguards via atares@exitregeln.de.',
         'Your answers are not sent to any AI service. The written summary in the action plan is created by fixed rules in your browser.',
       ] },
       { h: 'VII. Reports and contact', body: [
-        'Reports are downloaded directly in your browser as PDF or Excel files; ExitIQ does not send reports by email and does not collect newsletter subscriptions. If you choose to contact atares, you write a normal email to exitiq@atares.team, which we process to answer your enquiry.',
+        'Reports are downloaded directly in your browser as PDF or Excel files; ExitIQ does not send reports by email and does not collect newsletter subscriptions. If you choose to contact atares, you write a normal email to atares@exitregeln.de, which we process to answer your enquiry.',
       ] },
       { h: 'VIII. Automated evaluation', body: [
         'Your result is calculated automatically from your answers by fixed rules and is non-binding guidance. There is no solely automated decision producing legal effects concerning you within the meaning of Art. 22 GDPR; any firm assessment is always made as part of personal advice.',
@@ -107,7 +107,7 @@ const PRIVACY: Record<'en' | 'de', { lead: string; sections: Section[]; updated:
       ] },
       { h: 'X. Your rights', body: [
         'You have the right of access (Art. 15 GDPR), to rectification or erasure (Art. 16, 17 GDPR), to restriction of processing (Art. 18 GDPR), to notification of recipients (Art. 19 GDPR), to data portability (Art. 20 GDPR) and to object (Art. 21 GDPR). You can withdraw consent at any time with effect for the future (Art. 7 (3) GDPR), and you have the right to lodge a complaint with a supervisory authority (Art. 77 GDPR).',
-        'To exercise your rights, an informal message to exitiq@atares.team or to our data protection officer is sufficient. The supervisory authority responsible for us is the Bavarian State Office for Data Protection Supervision (BayLDA), Promenade 18, 91522 Ansbach, Germany.',
+        'To exercise your rights, an informal message to atares@exitregeln.de or to our data protection officer is sufficient. The supervisory authority responsible for us is the Bavarian State Office for Data Protection Supervision (BayLDA), Promenade 18, 91522 Ansbach, Germany.',
         'This notice applies to the ExitIQ tool. A separate privacy policy applies to our main website atares.team, available in its footer.',
       ] },
     ],
@@ -119,7 +119,7 @@ const PRIVACY: Record<'en' | 'de', { lead: string; sections: Section[]; updated:
       { h: 'I. Verantwortlicher und Datenschutzbeauftragter', body: [
         'Verantwortlicher im Sinne von Art. 4 Nr. 7 DSGVO ist die atares GmbH, Prinz-Ludwig-Str. 7, 80333 München, info@atares.team, +49 89 388881-0.',
         'Datenschutzbeauftragter: Bugl & Kollegen Gesellschaft für Datenschutz und Informationssicherheit mbH, Eifelstraße 55, 93057 Regensburg, kontakt@buglundkollegen.de.',
-        'Für alle Fragen zu ExitIQ schreiben Sie bitte an exitiq@atares.team.',
+        'Für alle Fragen zu ExitIQ schreiben Sie bitte an atares@exitregeln.de.',
       ] },
       { h: 'II. Welche Daten wir verarbeiten', body: [
         { list: [
@@ -148,12 +148,12 @@ const PRIVACY: Record<'en' | 'de', { lead: string; sections: Section[]; updated:
           'Vercel Inc. (USA): Hosting und Auslieferung des Tools, einschließlich der in Abschnitt IV beschriebenen Server-Logdaten;',
           'Supabase (Server in der EU, Irland): Datenbank und anonyme Anmeldung, einschließlich der E-Mail-Adresse für das Weiterarbeiten auf einem anderen Gerät und der dafür versandten Bestätigungs-E-Mail.',
         ] },
-        'Soweit eine Verarbeitung außerhalb der EU/des EWR stattfindet, insbesondere in den USA, ist sie durch EU-Standardvertragsklauseln oder eine Zertifizierung nach dem EU-US Data Privacy Framework abgesichert. Eine Kopie dieser Garantien erhalten Sie über exitiq@atares.team.',
+        'Soweit eine Verarbeitung außerhalb der EU/des EWR stattfindet, insbesondere in den USA, ist sie durch EU-Standardvertragsklauseln oder eine Zertifizierung nach dem EU-US Data Privacy Framework abgesichert. Eine Kopie dieser Garantien erhalten Sie über atares@exitregeln.de.',
         'Ihre Antworten werden an keinen KI-Dienst übermittelt.',
       ] },
       { h: 'VII. Berichte und Kontakt', body: [
-        'Berichte werden direkt in Ihrem Browser als PDF- oder Excel-Datei heruntergeladen. ExitIQ erhebt keine Newsletter-Anmeldungen. Wenn Sie atares kontaktieren möchten, schreiben Sie eine normale E-Mail an exitiq@atares.team, die wir zur Beantwortung Ihrer Anfrage verarbeiten.',
-        'Ausführlicher Bericht: Wenn Sie im Ergebnis einen ausführlichen Bericht anfordern, verarbeiten wir Ihren Namen, Ihre E-Mail-Adresse und, falls angegeben, Unternehmen, Telefonnummer und Ihre Nachricht sowie Ihre Antworten, Werte und Ihren Maßnahmenplan aus ExitIQ. Diese Angaben werden in unserer Datenbank gespeichert und per E-Mail an das atares-Team (exitiq@atares.team) übermittelt; Sie erhalten an die angegebene Adresse unsere Checkliste Exit-Vorbereitung und später Ihre individuelle Auswertung. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO) und die Durchführung vorvertraglicher Maßnahmen auf Ihre Anfrage (Art. 6 Abs. 1 lit. b DSGVO). Für den E-Mail-Versand setzen wir den Dienstleister Resend (Resend, Inc., USA) als Auftragsverarbeiter ein; die Übermittlung ist durch EU-Standardvertragsklauseln abgesichert. Die Angaben zur Anfrage speichern wir, bis der Bericht erstellt und die Anfrage abgeschlossen ist, längstens zwölf Monate, sofern keine weitere Zusammenarbeit vereinbart wird.',
+        'Berichte werden direkt in Ihrem Browser als PDF- oder Excel-Datei heruntergeladen. ExitIQ erhebt keine Newsletter-Anmeldungen. Wenn Sie atares kontaktieren möchten, schreiben Sie eine normale E-Mail an atares@exitregeln.de, die wir zur Beantwortung Ihrer Anfrage verarbeiten.',
+        'Ausführlicher Bericht: Wenn Sie im Ergebnis einen ausführlichen Bericht anfordern, verarbeiten wir Ihren Namen, Ihre E-Mail-Adresse und, falls angegeben, Unternehmen, Telefonnummer und Ihre Nachricht sowie Ihre Antworten, Werte und Ihren Maßnahmenplan aus ExitIQ. Diese Angaben werden in unserer Datenbank gespeichert und per E-Mail an das atares-Team (atares@exitregeln.de) übermittelt; Sie erhalten an die angegebene Adresse unsere Checkliste Exit-Vorbereitung und später Ihre individuelle Auswertung. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO) und die Durchführung vorvertraglicher Maßnahmen auf Ihre Anfrage (Art. 6 Abs. 1 lit. b DSGVO). Für den E-Mail-Versand setzen wir den Dienstleister Resend (Resend, Inc., USA) als Auftragsverarbeiter ein; die Übermittlung ist durch EU-Standardvertragsklauseln abgesichert. Die Angaben zur Anfrage speichern wir, bis der Bericht erstellt und die Anfrage abgeschlossen ist, längstens zwölf Monate, sofern keine weitere Zusammenarbeit vereinbart wird.',
       ] },
       { h: 'VIII. Automatisierte Auswertung', body: [
         'Ihr Ergebnis wird nach festen Regeln automatisch aus Ihren Antworten berechnet und ist eine unverbindliche Orientierung. Eine ausschließlich automatisierte Entscheidung mit rechtlicher Wirkung im Sinne von Art. 22 DSGVO findet nicht statt; eine belastbare Einschätzung erfolgt stets im Rahmen einer persönlichen Beratung.',
@@ -163,7 +163,7 @@ const PRIVACY: Record<'en' | 'de', { lead: string; sections: Section[]; updated:
       ] },
       { h: 'X. Ihre Rechte', body: [
         'Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung oder Löschung (Art. 16, 17 DSGVO), Einschränkung der Verarbeitung (Art. 18 DSGVO), Unterrichtung der Empfänger (Art. 19 DSGVO), Datenübertragbarkeit (Art. 20 DSGVO) und Widerspruch (Art. 21 DSGVO). Eine Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen (Art. 7 Abs. 3 DSGVO), und Sie haben das Recht auf Beschwerde bei einer Aufsichtsbehörde (Art. 77 DSGVO).',
-        'Zur Ausübung Ihrer Rechte genügt eine formlose Nachricht an exitiq@atares.team oder an unseren Datenschutzbeauftragten. Die für uns zuständige Aufsichtsbehörde ist das Bayerische Landesamt für Datenschutzaufsicht (BayLDA), Promenade 18, 91522 Ansbach.',
+        'Zur Ausübung Ihrer Rechte genügt eine formlose Nachricht an atares@exitregeln.de oder an unseren Datenschutzbeauftragten. Die für uns zuständige Aufsichtsbehörde ist das Bayerische Landesamt für Datenschutzaufsicht (BayLDA), Promenade 18, 91522 Ansbach.',
         'Diese Erklärung gilt für das ExitIQ-Tool. Für unsere Website atares.team gilt eine eigene Datenschutzerklärung, abrufbar im Footer der Website.',
       ] },
     ],
