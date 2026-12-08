@@ -1117,3 +1117,10 @@ textarea.input { border-radius: 14px; }
 .banner-card { background: var(--banner-grad); color: var(--white); border-radius: 12px; padding: 56px 32px; box-shadow: 0 24px 44px -24px rgba(0, 35, 54, 0.55); }
 .banner-card .h2 { color: var(--white); }
 @media (max-width: 640px) { .banner-card { padding: 36px 20px; } .closing-section { padding-bottom: 64px; } }
+
+/* Stepper: reached steps are links (jump back to a section) */
+.stepper li:has(.step-btn) { padding: 0; }
+.step-btn { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 7px; border: 0; border-radius: 999px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.step-btn:hover { background: #e6f5f5; }
+.stepper li:has(.step-btn):hover { border-color: var(--teal); }
+@media (max-width: 900px) { .step-btn { padding: 5px; } }

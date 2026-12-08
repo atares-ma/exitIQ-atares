@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Brand } from '../../components/ui';
 import { formatTime } from '../../lib/i18n';
-import { deepList, STEPS, stepOf } from '../../lib/journey';
+import { contextComplete, deepList, setupComplete, STEPS, stepOf } from '../../lib/journey';
+import { INTERIM_AFTER_CHAPTER } from '../../model/catalogue';
+import { crisisReason } from '../../model/routing';
 import { onSyncStatus, type BackupHealth, type SyncStatus } from '../../lib/remote';
 import { SUPABASE_URL } from '../../lib/supabase';
 import { go, hasProgress, hydrateFromRemote, syncAll, useAssessment, type Screen } from '../../lib/store';
@@ -48,6 +50,26 @@ export default function AssessmentApp() {
   const list = deepList(state.ctx, state.answers);
   const chapter = state.screen === 'deep' ? list[Math.min(state.qIdx, list.length - 1)]?.chapter ?? null : null;
   const at = stepOf(state.screen === 'saved' ? state.resumeTo ?? 'context' : state.screen, chapter);
+  // Stepper: every step already reached can be opened directly.
+  const crisis = !!crisisReason(state.ctx);
+  const firstOf = (from: number, to: number) => {
+    const items = list.map((x, k) => ({ ...x, k })).filter((x) => x.chapter >= from && x.chapter <= to);
+    return items.length ? items[0].k : null;
+  };
+  const answeredIn = (from: number, to: number) => list.some((x) => x.chapter >= from && x.chapter <= to && !!state.answers[x.q.id]);
+  const furthest = crisis || !contextComplete(state.ctx) ? 0
+    : state.lastSnapshotKey ? 4
+    : answeredIn(INTERIM_AFTER_CHAPTER + 1, 99) || (answeredIn(0, INTERIM_AFTER_CHAPTER) && list.filter((x) => x.chapter <= INTERIM_AFTER_CHAPTER).every((x) => !!state.answers[x.q.id])) ? 3
+    : answeredIn(0, INTERIM_AFTER_CHAPTER) ? 2
+    : setupComplete(state.ctx) ? 2 : 1;
+  const openStep = (i: number) => {
+    if (i === 0) go('context');
+    else if (i === 1) go('setup1');
+    else if (i === 2 || i === 3) {
+      const k = i === 2 ? firstOf(0, INTERIM_AFTER_CHAPTER) : firstOf(INTERIM_AFTER_CHAPTER + 1, 99);
+      if (k != null) go('deep', { qIdx: k, returnTo: null });
+    } else go('result');
+  };
   const time = state.savedAt ? formatTime(new Date(state.savedAt)) : null;
   const saveLabel = !time ? 'Wird laufend gespeichert'
     : sync === 'saving' && health.online !== false ? 'Speichert …'
@@ -65,8 +87,13 @@ export default function AssessmentApp() {
               const st = state.screen === 'saved' ? (i < at ? 'done' : '') : i < at ? 'done' : i === at ? 'current' : '';
               return (
                 <li key={l} className={st} aria-current={st === 'current' ? 'step' : undefined}>
-                  <span className="dot" aria-hidden="true">{st === 'done' ? '✓' : i + 1}</span>
-                  <span className="label">{l}</span>
+                  {(() => {
+                    const inner = <><span className="dot" aria-hidden="true">{st === 'done' ? '✓' : i + 1}</span><span className="label">{l}</span></>;
+                    const canOpen = st !== 'current' && i <= furthest && (i < 2 || i === 4 || firstOf(i === 2 ? 0 : INTERIM_AFTER_CHAPTER + 1, i === 2 ? INTERIM_AFTER_CHAPTER : 99) != null);
+                    return canOpen
+                      ? <button type="button" className="step-btn" onClick={() => openStep(i)} aria-label={`Zu ${l} springen`}>{inner}</button>
+                      : inner;
+                  })()}
                 </li>
               );
             })}
