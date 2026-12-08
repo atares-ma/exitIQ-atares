@@ -46,6 +46,24 @@ async function sendMail(p) {
   return res.ok ? { id: body.id ?? null, error: null } : { id: null, error: (body.message || body.name || `HTTP ${res.status}`).slice(0, 500) };
 }
 
+// supabase/functions/_shared/checklist.ts
+var PATH = "/media/Checkliste_Exit-Vorbereitung.pdf";
+var HOSTS = ["https://exitregeln.de", "https://www.exitregeln.de", "https://exitiq-atares.vercel.app"];
+async function fetchChecklistPdf() {
+  const override = globalThis.Deno?.env.get("CHECKLIST_PDF_URL");
+  const urls = [...override ? [override] : [], ...HOSTS.map((h) => h + PATH)];
+  for (const url of urls) {
+    try {
+      const res = await fetch(url);
+      if (res.ok && (res.headers.get("content-type") ?? "").includes("pdf")) return await res.arrayBuffer();
+      console.error("checklist:fetch", url, res.status);
+    } catch (e) {
+      console.error("checklist:fetch", url, String(e));
+    }
+  }
+  return null;
+}
+
 // supabase/functions/checklist-mail/handler.ts
 var env2 = (k, d = "") => Deno.env.get(k) ?? d;
 var EMAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
@@ -104,10 +122,9 @@ Deno.serve(async (req) => {
     const since = new Date(Date.now() - 24 * 3600 * 1e3).toISOString();
     const recent = await (await rest(`checklist_mails?select=id&owner_id=eq.${user.id}&created_at=gte.${encodeURIComponent(since)}`)).json();
     if (Array.isArray(recent) && recent.length >= 3) return json(req, 429, { error: "rate_limited", message: "Sie haben die Checkliste heute bereits mehrfach angefordert." });
-    const pdfUrl = env2("CHECKLIST_PDF_URL", "https://exitiq-atares.vercel.app/media/Checkliste_Exit-Vorbereitung.pdf");
-    const pdf = await fetch(pdfUrl);
-    if (!pdf.ok || !(pdf.headers.get("content-type") ?? "").includes("pdf")) return json(req, 503, { error: "not_configured", message: "Die Checkliste ist noch nicht hinterlegt." });
-    const content = b64(await pdf.arrayBuffer());
+    const pdf = await fetchChecklistPdf();
+    if (!pdf) return json(req, 503, { error: "not_configured", message: "Die Checkliste ist noch nicht hinterlegt." });
+    const content = b64(pdf);
     const ins = await rest("checklist_mails", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ assessment_id: assessmentId, owner_id: user.id, email }) });
     const row = (await ins.json())[0];
     const out = await sendMail({ from, to: [email], reply_to: "atares@exitregeln.de", subject: SUBJECT, html: HTML, text: TEXT, attachments: [{ filename: "atares_Checkliste_Exit-Vorbereitung.pdf", content }] });

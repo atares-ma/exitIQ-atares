@@ -12,6 +12,7 @@
 // At most 3 mails per user within 24 hours. The text is fixed; nothing the user types is put into it.
 
 import { mailConfigured, onlyTestDelivery, sendMail } from '../_shared/mail';
+import { fetchChecklistPdf } from '../_shared/checklist';
 
 declare const Deno: { env: { get(k: string): string | undefined }; serve(h: (req: Request) => Response | Promise<Response>): void };
 
@@ -82,10 +83,9 @@ Deno.serve(async (req: Request) => {
     const recent = await (await rest(`checklist_mails?select=id&owner_id=eq.${user.id}&created_at=gte.${encodeURIComponent(since)}`)).json() as unknown[];
     if (Array.isArray(recent) && recent.length >= 3) return json(req, 429, { error: 'rate_limited', message: 'Sie haben die Checkliste heute bereits mehrfach angefordert.' });
 
-    const pdfUrl = env('CHECKLIST_PDF_URL', 'https://exitiq-atares.vercel.app/media/Checkliste_Exit-Vorbereitung.pdf');
-    const pdf = await fetch(pdfUrl);
-    if (!pdf.ok || !(pdf.headers.get('content-type') ?? '').includes('pdf')) return json(req, 503, { error: 'not_configured', message: 'Die Checkliste ist noch nicht hinterlegt.' });
-    const content = b64(await pdf.arrayBuffer());
+    const pdf = await fetchChecklistPdf();
+    if (!pdf) return json(req, 503, { error: 'not_configured', message: 'Die Checkliste ist noch nicht hinterlegt.' });
+    const content = b64(pdf);
 
     const ins = await rest('checklist_mails', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ assessment_id: assessmentId, owner_id: user.id, email }) });
     const row = (await ins.json() as { id: string }[])[0];

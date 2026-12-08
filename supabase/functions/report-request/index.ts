@@ -1453,6 +1453,24 @@ async function sendMail(p) {
   return res.ok ? { id: body.id ?? null, error: null } : { id: null, error: (body.message || body.name || `HTTP ${res.status}`).slice(0, 500) };
 }
 
+// supabase/functions/_shared/checklist.ts
+var PATH = "/media/Checkliste_Exit-Vorbereitung.pdf";
+var HOSTS = ["https://exitregeln.de", "https://www.exitregeln.de", "https://exitiq-atares.vercel.app"];
+async function fetchChecklistPdf() {
+  const override = globalThis.Deno?.env.get("CHECKLIST_PDF_URL");
+  const urls = [...override ? [override] : [], ...HOSTS.map((h) => h + PATH)];
+  for (const url of urls) {
+    try {
+      const res = await fetch(url);
+      if (res.ok && (res.headers.get("content-type") ?? "").includes("pdf")) return await res.arrayBuffer();
+      console.error("checklist:fetch", url, res.status);
+    } catch (e) {
+      console.error("checklist:fetch", url, String(e));
+    }
+  }
+  return null;
+}
+
 // src/model/masterscore.ts
 var MASTER_THRESHOLDS = {
   /** Minimum overall score for level 1. */
@@ -2298,9 +2316,9 @@ function cors(req) {
 }
 async function checklistAttachment() {
   try {
-    const res = await fetch(env2("CHECKLIST_PDF_URL", "https://exitiq-atares.vercel.app/media/Checkliste_Exit-Vorbereitung.pdf"));
-    if (!res.ok || !(res.headers.get("content-type") ?? "").includes("pdf")) return null;
-    const bytes = new Uint8Array(await res.arrayBuffer());
+    const buf = await fetchChecklistPdf();
+    if (!buf) return null;
+    const bytes = new Uint8Array(buf);
     let bin = "";
     for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode(...bytes.subarray(i, i + 32768));
     return { filename: "atares_Checkliste_Exit-Vorbereitung.pdf", content: btoa(bin) };

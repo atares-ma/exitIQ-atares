@@ -16,7 +16,7 @@
 //                   that account must be registered with atares@exitregeln.de, and the
 //                   confirmation to the user is skipped). With a verified domain later, set
 //                   e.g. "atares ExitIQ <atares@exitregeln.de>" here and the confirmation is sent.
-//   CHECKLIST_PDF_URL default https://exitiq-atares.vercel.app/media/Checkliste_Exit-Vorbereitung.pdf (attached to the confirmation)
+//   CHECKLIST_PDF_URL optional; default https://exitregeln.de/media/Checkliste_Exit-Vorbereitung.pdf (fallbacks in _shared/checklist.ts) (attached to the confirmation)
 //   AFFINITY_API_KEY optional: with it, every request is also entered in Affinity
 //                   (person, organisation, note with the results; Florian Dez. 2026, item 8)
 //   AFFINITY_LIST_ID optional: Affinity list the person is added to (e.g. the ExitIQ lead list)
@@ -26,6 +26,7 @@
 import { blankContext } from '../../../src/lib/context';
 import { teamEmailHtml, teamSubject, userEmailHtml, userEmailText, USER_SUBJECT, validateForm, type ReportRequestForm } from '../../../src/lib/reportEmail';
 import { mailConfigured, onlyTestDelivery, sendMail } from '../_shared/mail';
+import { fetchChecklistPdf } from '../_shared/checklist';
 import { migrateAnswers } from '../../../src/model/answers';
 import { buildResult } from '../../../src/model/plan';
 import type { AnswerMap, AssessmentContext } from '../../../src/model/types';
@@ -50,9 +51,9 @@ function cors(req: Request): Record<string, string> {
 /** The checklist PDF (CHECKLIST_PDF_URL, default: the file in the app). Null when it cannot be fetched. */
 async function checklistAttachment(): Promise<{ filename: string; content: string } | null> {
   try {
-    const res = await fetch(env('CHECKLIST_PDF_URL', 'https://exitiq-atares.vercel.app/media/Checkliste_Exit-Vorbereitung.pdf'));
-    if (!res.ok || !(res.headers.get('content-type') ?? '').includes('pdf')) return null;
-    const bytes = new Uint8Array(await res.arrayBuffer());
+    const buf = await fetchChecklistPdf();
+    if (!buf) return null;
+    const bytes = new Uint8Array(buf);
     let bin = '';
     for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
     return { filename: 'atares_Checkliste_Exit-Vorbereitung.pdf', content: btoa(bin) };
