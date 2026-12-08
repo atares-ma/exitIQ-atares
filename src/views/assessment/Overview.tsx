@@ -109,10 +109,17 @@ export function Overview() {
             <button type="button" className="btn btn-outline" onClick={() => go('setup2')}>Zurück</button>
             {!started ? (
               <button type="button" className="btn btn-lime" onClick={() => go('deep')}>Weiter zu Kapitel 1 <span aria-hidden="true">→</span></button>
-            ) : open === 0 ? (
-              <button type="button" className="btn btn-lime" onClick={() => go('result')}>Zum Ergebnis <span aria-hidden="true">→</span></button>
             ) : (
-              <button type="button" className="btn btn-lime" onClick={() => (resultSeen ? answerOpenQuestions() : go('deep'))}>{openLabel} <span aria-hidden="true">→</span></button>
+              <>
+                {/* Both ways: through the chapters from the start, or straight on to the open questions / the result. */}
+                <button type="button" className="btn btn-outline" onClick={() => go('deep', { qIdx: 0, returnTo: null })}>Weiter zu Kapitel 1</button>
+                {open > 0 && (
+                  <button type="button" className={`btn ${resultSeen ? 'btn-outline' : 'btn-lime'}`} onClick={() => (resultSeen ? answerOpenQuestions() : go('deep'))}>{openLabel} <span aria-hidden="true">→</span></button>
+                )}
+                {(open === 0 || resultSeen) && (
+                  <button type="button" className="btn btn-lime" onClick={() => go('result')}>Zum Ergebnis <span aria-hidden="true">→</span></button>
+                )}
+              </>
             )}
           </div>
         </div>
