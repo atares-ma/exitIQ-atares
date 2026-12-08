@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { formatDate } from '../../lib/i18n';
-import { privacyUrl } from '../../lib/links';
+import { contactMailto, CONTACT_EMAIL, privacyUrl } from '../../lib/links';
+import { track } from '../../lib/remote';
+import type { MasterLevel } from '../../model/masterscore';
 import { LIMITS, validateForm } from '../../lib/reportEmail';
 import { submitReportRequest, useAssessment } from '../../lib/store';
 
-/** On since 04.12.2026: test request sent via Resend to atares@exitregeln.de. */
+/** On since 04.12.2026. */
 export const REPORT_REQUEST_ENABLED = true;
 
 /**
@@ -12,7 +14,19 @@ export const REPORT_REQUEST_ENABLED = true;
  * team receives the answers, values and plan by email and prepares the
  * report and replies to the given address.
  */
-export function ReportRequest() {
+/** Intro depending on the overall assessment (Dez. 2026: visible, not pushy). */
+const INTRO: Record<MasterLevel | 0, string> = {
+  1: 'Sie sind gut vorbereitet. Sprechen wir über die nächsten Schritte bis zur Transaktion.',
+  2: 'Wir zeigen Ihnen, welche Maßnahmen sich für Sie in den nächsten Monaten zuerst lohnen.',
+  3: 'Wir zeigen Ihnen, mit welchen Maßnahmen Sie anfangen und wie Sie Ihr Unternehmen Schritt für Schritt transaktionsbereit machen.',
+  0: 'Wir ordnen Ihre Antworten ein und zeigen Ihnen, welche Maßnahmen sich für Sie zuerst lohnen.',
+};
+
+/**
+ * The one call to action of the result page: individual report, with a
+ * direct conversation as the alternative (replaces the separate adviser note).
+ */
+export function ReportRequest({ level = 0, adviserMissing = false }: { level?: MasterLevel | 0; adviserMissing?: boolean }) {
   const s = useAssessment();
   const done = s.reportRequested;
   const [open, setOpen] = useState(false);
@@ -37,10 +51,12 @@ export function ReportRequest() {
   };
 
   return (
-    <section className="report-req no-print" aria-labelledby="report-req-title">
+    <section className="report-req no-print" id="report-req" aria-labelledby="report-req-title">
       <div className="report-req-head">
-        <h2 className="h3" id="report-req-title">Ausführlichen Bericht anfordern</h2>
-        <p>Sie erhalten sofort unsere Checkliste Exit-Vorbereitung per E-Mail. Danach erstellt das atares-Team aus Ihren Antworten Ihre individuelle Auswertung mit Einordnung und Empfehlungen, in der Regel innerhalb von zwei Werktagen. Kostenlos und unverbindlich.</p>
+        <span className="report-req-kicker">Kostenlos und unverbindlich</span>
+        <h2 className="h3" id="report-req-title">Ihre individuelle Auswertung von atares</h2>
+        <p className="report-req-lead">{INTRO[level]}{adviserMissing ? ' Sie haben angegeben, dass ein erfahrener Berater noch fehlt; atares begleitet Unternehmer durch den ganzen Prozess.' : ''}</p>
+        <p>Sie erhalten sofort unsere Checkliste Exit-Vorbereitung per E-Mail. Danach erstellt das atares-Team aus Ihren Antworten Ihre individuelle Auswertung mit Einordnung und Empfehlungen, in der Regel innerhalb von zwei Werktagen.</p>
       </div>
 
       {done && !open ? (
@@ -49,7 +65,11 @@ export function ReportRequest() {
           <button type="button" className="link-btn" onClick={() => setOpen(true)}>Erneut anfordern</button>
         </div>
       ) : !open ? (
-        <div><button type="button" className="btn btn-navy" onClick={() => setOpen(true)}>Bericht anfordern</button></div>
+        <div className="report-req-actions">
+          <button type="button" className="btn btn-navy" onClick={() => { setOpen(true); track('stage_view', s.remoteId, { stage: 'CTA_FORM_OPEN' }); }}>Auswertung anfordern</button>
+          <a className="link-inline report-req-alt" href={contactMailto()} title={CONTACT_EMAIL}
+            onClick={() => track('contact_request', s.remoteId, { stage: 'RESULT_DIRECT' })}>Lieber direkt sprechen? Gespräch vereinbaren</a>
+        </div>
       ) : (
         <form className="report-req-form" onSubmit={submit} noValidate>
           <div className="report-req-grid">
@@ -69,7 +89,7 @@ export function ReportRequest() {
           </label>
           {error && <p className="report-req-error" role="alert">{error}</p>}
           <div className="report-req-actions">
-            <button type="submit" className="btn btn-navy" disabled={busy} aria-busy={busy}>{busy ? 'Wird gesendet …' : 'Bericht anfordern'}</button>
+            <button type="submit" className="btn btn-navy" disabled={busy} aria-busy={busy}>{busy ? 'Wird gesendet …' : 'Auswertung anfordern'}</button>
             <button type="button" className="btn btn-outline" onClick={() => { setOpen(false); setError(null); }}>Abbrechen</button>
           </div>
           <p className="report-req-note">* Pflichtangaben. Ihre Antworten, Werte und Ihr Maßnahmenplan werden an atares@exitregeln.de übermittelt.</p>

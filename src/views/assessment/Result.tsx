@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { navigate } from '../../App';
 import { fileDate, formatDate } from '../../lib/i18n';
-import { contactMailto, CONTACT_EMAIL } from '../../lib/links';
 import { track } from '../../lib/remote';
 import { deleteEverything, go, openQuestion, recordResult, taskMetaOf, updateTasks, useAssessment, type TaskStatus } from '../../lib/store';
 import { PROFILE_NAMES, QUESTION_BY_ID, ROUTE_LABELS } from '../../model/catalogue';
@@ -119,6 +118,11 @@ export function Result() {
                   {r.master.levelFromKnockouts > r.master.levelFromScores && <span className="master-n">Begrenzt durch {r.master.knockoutsAt0.length + r.master.knockoutsAt50.length === 1 ? 'eine Grundvoraussetzung' : 'mehrere Grundvoraussetzungen'}: {[...r.master.knockoutsAt0, ...r.master.knockoutsAt50].map((id) => QUESTION_BY_ID[id].name).join(', ')}</span>}</>
               : <span className="master-n">Erscheint, sobald alle drei Werte feststehen.</span>}
           </div>
+          {REPORT_REQUEST_ENABLED && !s.reportRequested && (
+            <a href="#report-req" className="hero-cta no-print" onClick={() => track('stage_view', s.remoteId, { stage: 'CTA_HERO' })}>
+              Ihre individuelle Auswertung von atares – kostenlos anfordern <span aria-hidden="true">→</span>
+            </a>
+          )}
           <ul className="glance">
             <li className={critical.length ? 'alert' : ''}>
               <a href="#steps-title"><b>{critical.length}</b> {critical.length === 1 ? 'kritische Voraussetzung' : 'kritische Voraussetzungen'}</a>
@@ -139,13 +143,6 @@ export function Result() {
             <div className="dim-grid">
               {r.dimensions.map((d) => <ValueCard key={d.key} d={d} score={r.score} returnTo="result" light />)}
             </div>
-            {r.adviserNote && (
-              <div className="atares-note">
-                <p>Sie haben angegeben, dass ein erfahrener Berater noch fehlt. {s.ctx.managementModel === 'owner_led' ? 'atares begleitet Inhaber durch den ganzen Verkauf.' : 'atares begleitet Gesellschafter und Management durch den ganzen Verkauf.'}</p>
-                <a className="btn btn-navy btn-sm no-print" href={contactMailto()} title={CONTACT_EMAIL}
-                  onClick={() => track('contact_request', s.remoteId, { stage: 'RESULT' })}>Gespräch vereinbaren</a>
-              </div>
-            )}
           </section>
 
           <section className="rsec" aria-labelledby="steps-title">
@@ -167,6 +164,8 @@ export function Result() {
               </ol>
             )}
           </section>
+
+          {REPORT_REQUEST_ENABLED && <ReportRequest level={r.master?.level ?? 0} adviserMissing={r.adviserNote} />}
 
           <MeasureSection r={r} />
 
@@ -211,7 +210,6 @@ export function Result() {
           )}
 
           {CHECKLIST_MAIL_ENABLED && <ChecklistMail />}
-          {REPORT_REQUEST_ENABLED && <ReportRequest />}
 
           <section className="next-card no-print" aria-labelledby="next-title">
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxWidth: 520 }}>
@@ -219,7 +217,10 @@ export function Result() {
               <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: 'rgba(255,255,255,0.84)' }}>Ihre Antworten sind gespeichert. Sie können jederzeit zurückkehren, Antworten ändern und den Plan als PDF oder Excel mitnehmen.</p>
             </div>
             <div className="next-actions">
-              <button type="button" className="btn btn-lime" onClick={() => go('deep', { qIdx: 0 })}>Antworten ansehen</button>
+              {REPORT_REQUEST_ENABLED && !s.reportRequested && (
+                <a href="#report-req" className="btn btn-lime" onClick={() => track('stage_view', s.remoteId, { stage: 'CTA_NEXT' })}>Auswertung anfordern</a>
+              )}
+              <button type="button" className={`btn ${REPORT_REQUEST_ENABLED && !s.reportRequested ? 'btn-ghost' : 'btn-lime'}`} onClick={() => go('deep', { qIdx: 0 })}>Antworten ansehen</button>
               <button type="button" className="btn btn-ghost" onClick={() => window.print()}>Als PDF speichern</button>
               <button type="button" className="btn btn-ghost" onClick={download} disabled={exporting} aria-busy={exporting}>Excel herunterladen</button>
             </div>

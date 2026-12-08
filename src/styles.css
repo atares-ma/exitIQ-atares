@@ -1152,3 +1152,12 @@ textarea.input { border-radius: 14px; }
   .measure { padding: 6px 8px; break-inside: avoid; }
   .measure-text { font-size: 10.5px; }
 }
+
+/* Result page call to action (Dez. 2026): visible, not pushy */
+.hero-cta { align-self: flex-start; display: inline-flex; gap: 8px; align-items: center; font-size: 15px; color: var(--white); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255, 255, 255, 0.5); }
+.hero-cta:hover { color: var(--lime); text-decoration-color: var(--lime); }
+.report-req { scroll-margin-top: 90px; border-color: var(--card-border); }
+.report-req-kicker { font-size: 13px; color: var(--teal-dark); }
+.report-req-lead { color: var(--navy) !important; font-size: 16px !important; }
+.report-req-actions { align-items: center; }
+.report-req-alt { font-size: 14px; align-self: center; }
