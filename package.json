@@ -13,7 +13,8 @@
     "typecheck": "tsc",
     "test": "vitest run",
     "gen:catalogue-sql": "tsx scripts/generate-catalogue-sql.ts",
-    "build:report-function": "node scripts/build-report-function.mjs"
+    "build:report-function": "node scripts/build-report-function.mjs",
+    "build:evaluate-function": "node scripts/build-report-function.mjs evaluate"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",

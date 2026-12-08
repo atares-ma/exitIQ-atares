@@ -2238,7 +2238,7 @@ var env = (k, d = "") => Deno.env.get(k) ?? d;
 var MAX_PER_DAY = 3;
 var MAX_XLSX_B64 = 3e6;
 function cors(req) {
-  const allowed = env("ALLOWED_ORIGINS", "https://exitiq-atares.vercel.app,http://localhost:5173,http://localhost:4173").split(",").map((s) => s.trim());
+  const allowed = env("ALLOWED_ORIGINS", "https://exitiq-atares.vercel.app,https://exitregeln.de,https://www.exitregeln.de,http://localhost:5173,http://localhost:4173").split(",").map((s) => s.trim());
   const origin = req.headers.get("Origin") ?? "";
   return {
     "Access-Control-Allow-Origin": allowed.includes(origin) ? origin : allowed[0],
@@ -2246,6 +2246,46 @@ function cors(req) {
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     Vary: "Origin"
   };
+}
+async function aff(path, init = {}) {
+  return fetch(`https://api.affinity.co${path}`, {
+    ...init,
+    headers: { Authorization: `Basic ${btoa(`:${env("AFFINITY_API_KEY")}`)}`, "Content-Type": "application/json", ...init.headers ?? {} }
+  });
+}
+async function toAffinity(form, result) {
+  const found = await (await aff(`/persons?term=${encodeURIComponent(form.email)}`)).json().catch(() => null);
+  let personId = found?.persons?.find((p) => (p.emails ?? []).map((e) => e.toLowerCase()).includes(form.email.toLowerCase()))?.id ?? null;
+  let orgId = null;
+  if (form.company) {
+    const orgs = await (await aff(`/organizations?term=${encodeURIComponent(form.company)}`)).json().catch(() => null);
+    orgId = orgs?.organizations?.find((o) => o.name.toLowerCase() === String(form.company).toLowerCase())?.id ?? null;
+    if (!orgId) {
+      const r = await aff("/organizations", { method: "POST", body: JSON.stringify({ name: form.company }) });
+      orgId = r.ok ? (await r.json()).id : null;
+    }
+  }
+  if (!personId) {
+    const parts = String(form.name).trim().split(/\s+/);
+    const last = parts.length > 1 ? parts.pop() : parts[0];
+    const r = await aff("/persons", { method: "POST", body: JSON.stringify({ first_name: parts.join(" ") || last, last_name: last, emails: [form.email], ...orgId ? { organization_ids: [orgId] } : {} }) });
+    if (!r.ok) return { personId: null, error: `person ${r.status}` };
+    personId = (await r.json()).id;
+  }
+  const listId = env("AFFINITY_LIST_ID");
+  if (listId) await aff(`/lists/${encodeURIComponent(listId)}/list-entries`, { method: "POST", body: JSON.stringify({ entity_id: personId }) });
+  const values = result.dimensions.map((d) => `${d.name}: ${d.displayIndex ?? "noch kein Wert"}`).join(" \xB7 ");
+  const content = [
+    "ExitIQ: ausf\xFChrlicher Bericht angefordert",
+    result.master ? `Gesamteinsch\xE4tzung: ${result.master.label} (Gesamtwert ${result.master.overall})` : "Gesamteinsch\xE4tzung: noch offen",
+    `Werte: ${values}`,
+    `Ma\xDFnahmen: ${result.measures.count.short} kurzfristig, ${result.measures.count.long} langfristig`,
+    form.phone ? `Telefon: ${form.phone}` : "",
+    form.techspheres ? "M\xF6chte sich f\xFCr TechSpheres registrieren." : "",
+    form.note ? `Nachricht: ${form.note}` : ""
+  ].filter(Boolean).join("\n");
+  await aff("/notes", { method: "POST", body: JSON.stringify({ person_ids: [personId], ...orgId ? { organization_ids: [orgId] } : {}, content }) });
+  return { personId, error: null };
 }
 function json(req, status, body) {
   return new Response(JSON.stringify(body), { status, headers: { ...cors(req), "Content-Type": "application/json" } });
@@ -2355,6 +2395,14 @@ Deno.serve(async (req) => {
     if (team.error) {
       console.error("report-request:team-mail-failed", requestId, team.error);
       return json(req, 502, { error: "send_failed", message: "Die Anfrage konnte gerade nicht versendet werden. Bitte versuchen Sie es sp\xE4ter erneut." });
+    }
+    if (env("AFFINITY_API_KEY")) {
+      try {
+        const aff2 = await toAffinity(form, result);
+        await rest(`report_requests?id=eq.${requestRowId}`, { method: "PATCH", body: JSON.stringify({ affinity_person_id: aff2.personId, affinity_error: aff2.error }) });
+      } catch (e) {
+        console.error("report-request:affinity-failed", requestId, String(e));
+      }
     }
     return json(req, 200, { ok: true, confirmationSent: !testSender && !confirm.error });
   } catch (e) {

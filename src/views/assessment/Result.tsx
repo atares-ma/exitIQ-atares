@@ -10,6 +10,7 @@ import { buildResult, type Task } from '../../model/plan';
 import { HORIZON_LABEL, type Horizon } from '../../model/measures';
 import { MASTER_THRESHOLDS } from '../../model/masterscore';
 import { intentLabel } from '../../model/routing';
+import { CHECKLIST_MAIL_ENABLED, ChecklistMail } from './ChecklistMail';
 import { REPORT_REQUEST_ENABLED, ReportRequest } from './ReportRequest';
 import { ValueCard } from './Values';
 
@@ -209,6 +210,7 @@ export function Result() {
             </section>
           )}
 
+          {CHECKLIST_MAIL_ENABLED && <ChecklistMail />}
           {REPORT_REQUEST_ENABLED && <ReportRequest />}
 
           <section className="next-card no-print" aria-labelledby="next-title">

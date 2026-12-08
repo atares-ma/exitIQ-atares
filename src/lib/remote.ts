@@ -467,3 +467,18 @@ export async function requestReport(input: ReportRequestInput): Promise<{ ok: tr
     return { ok: false, message: 'Die Anfrage konnte gerade nicht gesendet werden. Bitte versuchen Sie es später erneut oder schreiben Sie an exitiq@atares.team.' };
   }
 }
+
+/** Confirmation e-mail with the Checkliste Exit-Vorbereitung (Edge Function checklist-mail). */
+export async function requestChecklistMail(assessmentId: string, email: string): Promise<{ ok: true } | { ok: false; message: string }> {
+  const uid = await ensureUser();
+  if (!uid) return { ok: false, message: 'Die Online-Verbindung ist gerade nicht verfügbar. Bitte versuchen Sie es später erneut.' };
+  try {
+    const { data, error } = await supabase.functions.invoke('checklist-mail', { body: { assessmentId, email, consent: true } });
+    if (!error && (data as { ok?: boolean } | null)?.ok) return { ok: true };
+    const ctx = (error as { context?: Response } | null)?.context;
+    const message = ctx && typeof ctx.json === 'function' ? ((await ctx.json().catch(() => null)) as { message?: string } | null)?.message : undefined;
+    return { ok: false, message: message ?? 'Die E-Mail konnte gerade nicht versendet werden. Bitte versuchen Sie es später erneut.' };
+  } catch {
+    return { ok: false, message: 'Die E-Mail konnte gerade nicht versendet werden. Bitte versuchen Sie es später erneut.' };
+  }
+}

@@ -14,3 +14,6 @@ enable_anonymous_sign_ins = true
 # The function checks the caller's session itself (auth/v1/user) and ownership of the assessment.
 [functions.report-request]
 verify_jwt = true
+
+[functions.checklist-mail]
+verify_jwt = true

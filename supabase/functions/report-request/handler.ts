@@ -16,11 +16,14 @@
 //                   that account must be registered with exitiq@atares.team, and the
 //                   confirmation to the user is skipped). With a verified domain later, set
 //                   e.g. "atares ExitIQ <exitiq@atares.team>" here and the confirmation is sent.
-//   ALLOWED_ORIGINS default https://exitiq-atares.vercel.app,http://localhost:5173,http://localhost:4173
+//   AFFINITY_API_KEY optional: with it, every request is also entered in Affinity
+//                   (person, organisation, note with the results; Florian Dez. 2026, item 8)
+//   AFFINITY_LIST_ID optional: Affinity list the person is added to (e.g. the ExitIQ lead list)
+//   ALLOWED_ORIGINS default https://exitiq-atares.vercel.app,https://exitregeln.de,https://www.exitregeln.de,http://localhost:5173,http://localhost:4173
 // SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
 
 import { blankContext } from '../../../src/lib/context';
-import { teamEmailHtml, teamSubject, userEmailHtml, userEmailText, USER_SUBJECT, validateForm } from '../../../src/lib/reportEmail';
+import { teamEmailHtml, teamSubject, userEmailHtml, userEmailText, USER_SUBJECT, validateForm, type ReportRequestForm } from '../../../src/lib/reportEmail';
 import { migrateAnswers } from '../../../src/model/answers';
 import { buildResult } from '../../../src/model/plan';
 import type { AnswerMap, AssessmentContext } from '../../../src/model/types';
@@ -32,7 +35,7 @@ const MAX_PER_DAY = 3;
 const MAX_XLSX_B64 = 3_000_000;
 
 function cors(req: Request): Record<string, string> {
-  const allowed = env('ALLOWED_ORIGINS', 'https://exitiq-atares.vercel.app,http://localhost:5173,http://localhost:4173').split(',').map((s) => s.trim());
+  const allowed = env('ALLOWED_ORIGINS', 'https://exitiq-atares.vercel.app,https://exitregeln.de,https://www.exitregeln.de,http://localhost:5173,http://localhost:4173').split(',').map((s) => s.trim());
   const origin = req.headers.get('Origin') ?? '';
   return {
     'Access-Control-Allow-Origin': allowed.includes(origin) ? origin : allowed[0],
@@ -40,6 +43,50 @@ function cors(req: Request): Record<string, string> {
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     Vary: 'Origin',
   };
+}
+
+// ── Affinity (API v1, Basic auth with the key as password) ───────────────────
+async function aff(path: string, init: RequestInit = {}): Promise<Response> {
+  return fetch(`https://api.affinity.co${path}`, {
+    ...init,
+    headers: { Authorization: `Basic ${btoa(`:${env('AFFINITY_API_KEY')}`)}`, 'Content-Type': 'application/json', ...(init.headers ?? {}) },
+  });
+}
+
+async function toAffinity(form: ReportRequestForm, result: ReturnType<typeof buildResult>): Promise<{ personId: number | null; error: string | null }> {
+  // Person: reuse by e-mail, otherwise create.
+  const found = await (await aff(`/persons?term=${encodeURIComponent(form.email)}`)).json().catch(() => null) as { persons?: { id: number; emails?: string[] }[] } | null;
+  let personId = found?.persons?.find((p) => (p.emails ?? []).map((e) => e.toLowerCase()).includes(form.email.toLowerCase()))?.id ?? null;
+  let orgId: number | null = null;
+  if (form.company) {
+    const orgs = await (await aff(`/organizations?term=${encodeURIComponent(form.company)}`)).json().catch(() => null) as { organizations?: { id: number; name: string }[] } | null;
+    orgId = orgs?.organizations?.find((o) => o.name.toLowerCase() === String(form.company).toLowerCase())?.id ?? null;
+    if (!orgId) {
+      const r = await aff('/organizations', { method: 'POST', body: JSON.stringify({ name: form.company }) });
+      orgId = r.ok ? ((await r.json()) as { id: number }).id : null;
+    }
+  }
+  if (!personId) {
+    const parts = String(form.name).trim().split(/\s+/);
+    const last = parts.length > 1 ? parts.pop()! : parts[0];
+    const r = await aff('/persons', { method: 'POST', body: JSON.stringify({ first_name: parts.join(' ') || last, last_name: last, emails: [form.email], ...(orgId ? { organization_ids: [orgId] } : {}) }) });
+    if (!r.ok) return { personId: null, error: `person ${r.status}` };
+    personId = ((await r.json()) as { id: number }).id;
+  }
+  const listId = env('AFFINITY_LIST_ID');
+  if (listId) await aff(`/lists/${encodeURIComponent(listId)}/list-entries`, { method: 'POST', body: JSON.stringify({ entity_id: personId }) });
+  const values = result.dimensions.map((d) => `${d.name}: ${d.displayIndex ?? 'noch kein Wert'}`).join(' · ');
+  const content = [
+    'ExitIQ: ausführlicher Bericht angefordert',
+    result.master ? `Gesamteinschätzung: ${result.master.label} (Gesamtwert ${result.master.overall})` : 'Gesamteinschätzung: noch offen',
+    `Werte: ${values}`,
+    `Maßnahmen: ${result.measures.count.short} kurzfristig, ${result.measures.count.long} langfristig`,
+    form.phone ? `Telefon: ${form.phone}` : '',
+    form.techspheres ? 'Möchte sich für TechSpheres registrieren.' : '',
+    form.note ? `Nachricht: ${form.note}` : '',
+  ].filter(Boolean).join('\n');
+  await aff('/notes', { method: 'POST', body: JSON.stringify({ person_ids: [personId], ...(orgId ? { organization_ids: [orgId] } : {}), content }) });
+  return { personId, error: null };
 }
 
 function json(req: Request, status: number, body: unknown): Response {
@@ -150,6 +197,15 @@ Deno.serve(async (req: Request) => {
     if (team.error) {
       console.error('report-request:team-mail-failed', requestId, team.error);
       return json(req, 502, { error: 'send_failed', message: 'Die Anfrage konnte gerade nicht versendet werden. Bitte versuchen Sie es später erneut.' });
+    }
+    // Affinity (optional, never blocks the request).
+    if (env('AFFINITY_API_KEY')) {
+      try {
+        const aff = await toAffinity(form, result);
+        await rest(`report_requests?id=eq.${requestRowId}`, { method: 'PATCH', body: JSON.stringify({ affinity_person_id: aff.personId, affinity_error: aff.error }) });
+      } catch (e) {
+        console.error('report-request:affinity-failed', requestId, String(e));
+      }
     }
     return json(req, 200, { ok: true, confirmationSent: !testSender && !confirm.error });
   } catch (e) {
