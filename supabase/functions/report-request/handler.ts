@@ -16,6 +16,7 @@
 //                   that account must be registered with exitiq@atares.team, and the
 //                   confirmation to the user is skipped). With a verified domain later, set
 //                   e.g. "atares ExitIQ <exitiq@atares.team>" here and the confirmation is sent.
+//   CHECKLIST_PDF_URL default https://exitiq-atares.vercel.app/media/Checkliste_Exit-Vorbereitung.pdf (attached to the confirmation)
 //   AFFINITY_API_KEY optional: with it, every request is also entered in Affinity
 //                   (person, organisation, note with the results; Florian Dez. 2026, item 8)
 //   AFFINITY_LIST_ID optional: Affinity list the person is added to (e.g. the ExitIQ lead list)
@@ -43,6 +44,20 @@ function cors(req: Request): Record<string, string> {
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     Vary: 'Origin',
   };
+}
+
+/** The checklist PDF (CHECKLIST_PDF_URL, default: the file in the app). Null when it cannot be fetched. */
+async function checklistAttachment(): Promise<{ filename: string; content: string } | null> {
+  try {
+    const res = await fetch(env('CHECKLIST_PDF_URL', 'https://exitiq-atares.vercel.app/media/Checkliste_Exit-Vorbereitung.pdf'));
+    if (!res.ok || !(res.headers.get('content-type') ?? '').includes('pdf')) return null;
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return { filename: 'atares_Checkliste_Exit-Vorbereitung.pdf', content: btoa(bin) };
+  } catch {
+    return null;
+  }
 }
 
 // ── Affinity (API v1, Basic auth with the key as password) ───────────────────
@@ -186,8 +201,11 @@ Deno.serve(async (req: Request) => {
       html: teamEmailHtml(form, ctx, answers, result, { assessmentId, requestedAt: now }),
       ...(xlsx ? { attachments: [{ filename: `ExitIQ_Massnahmenplan_${(form.company || form.name).replace(/[^A-Za-z0-9_-]+/g, '_').slice(0, 60)}.xlsx`, content: xlsx }] } : {}),
     });
+    // Jan, Dez. 2026: the requester first gets the Checkliste Exit-Vorbereitung, the individual report follows.
+    const checklist = team.error || testSender ? null : await checklistAttachment();
     const confirm = team.error || testSender ? { id: null, error: null } : await sendMail({
       from, to: [form.email], reply_to: 'exitiq@atares.team', subject: USER_SUBJECT, html: userEmailHtml(form), text: userEmailText(form),
+      ...(checklist ? { attachments: [checklist] } : {}),
     });
 
     await rest(`report_requests?id=eq.${requestRowId}`, {

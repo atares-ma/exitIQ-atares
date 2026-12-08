@@ -44,7 +44,7 @@ export interface State {
   tasks: Record<string, TaskMeta>;
   lastSnapshotKey: string | null;
   /** When a detailed report was requested (ISO), and for which address. */
-  reportRequested?: { at: string; email: string } | null;
+  reportRequested?: { at: string; email: string; checklistSent?: boolean } | null;
   startedAt: string | null;
   savedAt: string | null;
 }
@@ -477,7 +477,7 @@ export async function submitReportRequest(form: { name: string; email: string; c
   }
   const res = await remote.requestReport({ assessmentId: state.remoteId, ...form, consent: true, xlsxBase64 });
   if (res.ok) {
-    write({ ...state, reportRequested: { at: new Date().toISOString(), email: form.email } });
+    write({ ...state, reportRequested: { at: new Date().toISOString(), email: form.email, checklistSent: res.confirmationSent } });
     remote.track('contact_request', state.remoteId, { stage: 'REPORT_REQUEST', profile: profileOf(state.ctx) });
   }
   return res;

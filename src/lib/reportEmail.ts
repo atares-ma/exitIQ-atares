@@ -130,7 +130,7 @@ ${h('Alle Antworten')}${answersHtml}
 </div></body></html>`;
 }
 
-export const USER_SUBJECT = 'Ihr ausführlicher ExitIQ-Bericht wird vorbereitet';
+export const USER_SUBJECT = 'Ihre Checkliste Exit-Vorbereitung – Ihr ExitIQ-Bericht folgt';
 
 /** Confirmation to the user. Fixed text; only the escaped name is filled in. */
 export function userEmailHtml(form: ReportRequestForm): string {
@@ -138,7 +138,8 @@ export function userEmailHtml(form: ReportRequestForm): string {
 <body style="margin:0;padding:24px;background:#f4f6f8;font-family:Aptos,'Segoe UI',Arial,sans-serif;color:#002336">
 <div style="max-width:600px;margin:0 auto;background:#fff;padding:28px;border-radius:12px;font-size:15px;line-height:1.6">
 <p>Guten Tag ${esc(form.name)},</p>
-<p>vielen Dank für Ihre Anfrage. Das atares-Team erstellt auf Basis Ihrer ExitIQ-Selbsteinschätzung einen ausführlichen Bericht und meldet sich in der Regel innerhalb von zwei Werktagen bei Ihnen.</p>
+<p>vielen Dank für Ihre Anfrage. Im Anhang finden Sie vorab unsere <b>Checkliste Exit-Vorbereitung</b>. Sie zeigt, was Käufer typischerweise prüfen und was Sie kurz- und langfristig angehen können.</p>
+<p>Ihre individuelle Auswertung erstellt das atares-Team auf Basis Ihrer ExitIQ-Selbsteinschätzung. Sie erhalten sie in der Regel innerhalb von zwei Werktagen.</p>
 <p>Ihre Selbsteinschätzung und Ihr Maßnahmenplan bleiben in ExitIQ für Sie abrufbar. Bei Fragen erreichen Sie uns unter <a href="mailto:exitiq@atares.team" style="color:#007775">exitiq@atares.team</a>.</p>
 <p>Mit freundlichen Grüßen<br>Ihr atares-Team</p>
 <p style="font-size:12px;color:#324e5e;margin-top:24px">Sie erhalten diese E-Mail, weil diese Adresse in ExitIQ für einen ausführlichen Bericht angegeben wurde. Falls Sie das nicht waren, können Sie diese E-Mail ignorieren.</p>
@@ -146,5 +147,5 @@ export function userEmailHtml(form: ReportRequestForm): string {
 }
 
 export function userEmailText(form: ReportRequestForm): string {
-  return `Guten Tag ${form.name},\n\nvielen Dank für Ihre Anfrage. Das atares-Team erstellt auf Basis Ihrer ExitIQ-Selbsteinschätzung einen ausführlichen Bericht und meldet sich in der Regel innerhalb von zwei Werktagen bei Ihnen.\n\nBei Fragen erreichen Sie uns unter exitiq@atares.team.\n\nMit freundlichen Grüßen\nIhr atares-Team`;
+  return `Guten Tag ${form.name},\n\nvielen Dank für Ihre Anfrage. Im Anhang finden Sie vorab unsere Checkliste Exit-Vorbereitung.\n\nIhre individuelle Auswertung erstellt das atares-Team auf Basis Ihrer ExitIQ-Selbsteinschätzung. Sie erhalten sie in der Regel innerhalb von zwei Werktagen.\n\nBei Fragen erreichen Sie uns unter exitiq@atares.team.\n\nMit freundlichen Grüßen\nIhr atares-Team`;
 }

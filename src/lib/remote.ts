@@ -453,12 +453,12 @@ export interface ReportRequestInput {
 }
 
 /** Sends the request for a detailed report to the Edge Function report-request. Resolves with a German message on failure. */
-export async function requestReport(input: ReportRequestInput): Promise<{ ok: true } | { ok: false; message: string }> {
+export async function requestReport(input: ReportRequestInput): Promise<{ ok: true; confirmationSent?: boolean } | { ok: false; message: string }> {
   const uid = await ensureUser();
   if (!uid) return { ok: false, message: 'Die Online-Verbindung ist gerade nicht verfügbar. Bitte versuchen Sie es später erneut.' };
   try {
     const { data, error } = await supabase.functions.invoke('report-request', { body: input });
-    if (!error && (data as { ok?: boolean } | null)?.ok) return { ok: true };
+    if (!error && (data as { ok?: boolean } | null)?.ok) return { ok: true, confirmationSent: !!(data as { confirmationSent?: boolean }).confirmationSent };
     let message: string | undefined;
     const ctx = (error as { context?: Response } | null)?.context;
     if (ctx && typeof ctx.json === 'function') message = ((await ctx.json().catch(() => null)) as { message?: string } | null)?.message;

@@ -40,12 +40,12 @@ export function ReportRequest() {
     <section className="report-req no-print" aria-labelledby="report-req-title">
       <div className="report-req-head">
         <h2 className="h3" id="report-req-title">Ausführlichen Bericht anfordern</h2>
-        <p>Das atares-Team erstellt aus Ihren Antworten einen ausführlichen Bericht mit Einordnung und Empfehlungen und meldet sich in der Regel innerhalb von zwei Werktagen bei Ihnen. Kostenlos und unverbindlich.</p>
+        <p>Sie erhalten sofort unsere Checkliste Exit-Vorbereitung per E-Mail. Danach erstellt das atares-Team aus Ihren Antworten Ihre individuelle Auswertung mit Einordnung und Empfehlungen, in der Regel innerhalb von zwei Werktagen. Kostenlos und unverbindlich.</p>
       </div>
 
       {done && !open ? (
         <div className="report-req-done" role="status">
-          <p><b>Vielen Dank, Ihre Anfrage ist bei atares eingegangen</b> ({formatDate(new Date(done.at))}). Wir melden uns unter {done.email} bei Ihnen.</p>
+          <p><b>Vielen Dank, Ihre Anfrage ist bei atares eingegangen</b> ({formatDate(new Date(done.at))}). {done.checklistSent ? `Unsere Checkliste Exit-Vorbereitung ist an ${done.email} unterwegs, Ihre individuelle Auswertung folgt in der Regel innerhalb von zwei Werktagen.` : `Wir melden uns unter ${done.email} bei Ihnen.`}</p>
           <button type="button" className="link-btn" onClick={() => setOpen(true)}>Erneut anfordern</button>
         </div>
       ) : !open ? (

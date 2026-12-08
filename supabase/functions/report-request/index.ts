@@ -1378,13 +1378,14 @@ ${h("Alle Antworten")}${answersHtml}
 <p style="font-size:12px;color:#324e5e;margin-top:24px">Antworten an diese E-Mail gehen direkt an ${esc(form.email)}. Modell ${esc(r.versions.catalogue)}, ${esc(r.versions.scoring)}.</p>
 </div></body></html>`;
 }
-var USER_SUBJECT = "Ihr ausf\xFChrlicher ExitIQ-Bericht wird vorbereitet";
+var USER_SUBJECT = "Ihre Checkliste Exit-Vorbereitung \u2013 Ihr ExitIQ-Bericht folgt";
 function userEmailHtml(form) {
   return `<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"></head>
 <body style="margin:0;padding:24px;background:#f4f6f8;font-family:Aptos,'Segoe UI',Arial,sans-serif;color:#002336">
 <div style="max-width:600px;margin:0 auto;background:#fff;padding:28px;border-radius:12px;font-size:15px;line-height:1.6">
 <p>Guten Tag ${esc(form.name)},</p>
-<p>vielen Dank f\xFCr Ihre Anfrage. Das atares-Team erstellt auf Basis Ihrer ExitIQ-Selbsteinsch\xE4tzung einen ausf\xFChrlichen Bericht und meldet sich in der Regel innerhalb von zwei Werktagen bei Ihnen.</p>
+<p>vielen Dank f\xFCr Ihre Anfrage. Im Anhang finden Sie vorab unsere <b>Checkliste Exit-Vorbereitung</b>. Sie zeigt, was K\xE4ufer typischerweise pr\xFCfen und was Sie kurz- und langfristig angehen k\xF6nnen.</p>
+<p>Ihre individuelle Auswertung erstellt das atares-Team auf Basis Ihrer ExitIQ-Selbsteinsch\xE4tzung. Sie erhalten sie in der Regel innerhalb von zwei Werktagen.</p>
 <p>Ihre Selbsteinsch\xE4tzung und Ihr Ma\xDFnahmenplan bleiben in ExitIQ f\xFCr Sie abrufbar. Bei Fragen erreichen Sie uns unter <a href="mailto:exitiq@atares.team" style="color:#007775">exitiq@atares.team</a>.</p>
 <p>Mit freundlichen Gr\xFC\xDFen<br>Ihr atares-Team</p>
 <p style="font-size:12px;color:#324e5e;margin-top:24px">Sie erhalten diese E-Mail, weil diese Adresse in ExitIQ f\xFCr einen ausf\xFChrlichen Bericht angegeben wurde. Falls Sie das nicht waren, k\xF6nnen Sie diese E-Mail ignorieren.</p>
@@ -1393,7 +1394,9 @@ function userEmailHtml(form) {
 function userEmailText(form) {
   return `Guten Tag ${form.name},
 
-vielen Dank f\xFCr Ihre Anfrage. Das atares-Team erstellt auf Basis Ihrer ExitIQ-Selbsteinsch\xE4tzung einen ausf\xFChrlichen Bericht und meldet sich in der Regel innerhalb von zwei Werktagen bei Ihnen.
+vielen Dank f\xFCr Ihre Anfrage. Im Anhang finden Sie vorab unsere Checkliste Exit-Vorbereitung.
+
+Ihre individuelle Auswertung erstellt das atares-Team auf Basis Ihrer ExitIQ-Selbsteinsch\xE4tzung. Sie erhalten sie in der Regel innerhalb von zwei Werktagen.
 
 Bei Fragen erreichen Sie uns unter exitiq@atares.team.
 
@@ -2247,6 +2250,18 @@ function cors(req) {
     Vary: "Origin"
   };
 }
+async function checklistAttachment() {
+  try {
+    const res = await fetch(env("CHECKLIST_PDF_URL", "https://exitiq-atares.vercel.app/media/Checkliste_Exit-Vorbereitung.pdf"));
+    if (!res.ok || !(res.headers.get("content-type") ?? "").includes("pdf")) return null;
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode(...bytes.subarray(i, i + 32768));
+    return { filename: "atares_Checkliste_Exit-Vorbereitung.pdf", content: btoa(bin) };
+  } catch {
+    return null;
+  }
+}
 async function aff(path, init = {}) {
   return fetch(`https://api.affinity.co${path}`, {
     ...init,
@@ -2380,13 +2395,15 @@ Deno.serve(async (req) => {
       html: teamEmailHtml(form, ctx, answers, result, { assessmentId, requestedAt: now }),
       ...xlsx ? { attachments: [{ filename: `ExitIQ_Massnahmenplan_${(form.company || form.name).replace(/[^A-Za-z0-9_-]+/g, "_").slice(0, 60)}.xlsx`, content: xlsx }] } : {}
     });
+    const checklist = team.error || testSender ? null : await checklistAttachment();
     const confirm = team.error || testSender ? { id: null, error: null } : await sendMail({
       from,
       to: [form.email],
       reply_to: "exitiq@atares.team",
       subject: USER_SUBJECT,
       html: userEmailHtml(form),
-      text: userEmailText(form)
+      text: userEmailText(form),
+      ...checklist ? { attachments: [checklist] } : {}
     });
     await rest(`report_requests?id=eq.${requestRowId}`, {
       method: "PATCH",
