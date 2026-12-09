@@ -28,7 +28,9 @@ describe('report request emails', () => {
     expect(html).not.toContain('<script>');
     expect(html).toContain('&lt;script&gt;');
     expect(html).toContain('Strategische Klarheit');
-    expect(html).toContain('Maßnahmenplan');
+    expect(html).toContain('Adhoc Maßnahmen');
+    expect(html).toContain('Detaillierter Maßnahmenplan');
+    expect(html).not.toContain('Checkliste Exit-Vorbereitung:');
     expect(html).toContain('Nicht relevant oder nicht bekannt');
     expect(html).toContain('Automatisch beantwortet');
     for (const x of deepList(ctx, answers)) expect(html).toContain(questionText(x.q, ctx, answers).question.slice(0, 25).replace(/&/g, '&amp;').replace(/"/g, '&quot;'));

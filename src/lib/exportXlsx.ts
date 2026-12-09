@@ -77,14 +77,14 @@ export async function buildActionPlanWorkbook({ result: r, ctx, answers, tasks, 
   const logoId = logo ? wb.addImage({ base64: logo, extension: 'png' }) : null;
   type Ws = ReturnType<typeof wb.addWorksheet>;
   const border = { bottom: { style: 'thin' as const, color: { argb: GREY_2 } } };
-  const sheet = (name: string, widths: number[]) => {
+  const sheet = (name: string, widths: number[], heading = 'ExitIQ Maßnahmenplan') => {
     const ws = wb.addWorksheet(name, { views: [{ showGridLines: false }], pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
     ws.columns = widths.map((width) => ({ width }));
     ws.getRow(1).height = 30;
     ws.getRow(2).height = 30;
     if (logoId != null) ws.addImage(logoId, { tl: { col: 0.1, row: 0.15 }, ext: { width: 152, height: 56 } });
     const title = ws.getCell(1, 3);
-    title.value = 'ExitIQ Maßnahmenplan';
+    title.value = heading;
     title.font = { name: 'Aptos', size: 18, bold: true, color: { argb: NAVY } };
     const sub = ws.getCell(2, 3);
     sub.value = `Erstellt am ${formatDate(now)}`;
@@ -129,29 +129,30 @@ export async function buildActionPlanWorkbook({ result: r, ctx, answers, tasks, 
   }
 
   // ── Maßnahmenplan ──────────────────────────────────────────────────────────
-  const plan = sheet('Maßnahmenplan', [6, 44, 50, 50, 20, 14, 14]);
+  // Max Förster, 09.12.2026: only the five most important steps, as on the result page.
+  const plan = sheet('Adhoc Maßnahmen', [6, 44, 50, 50, 20, 14, 14], 'Adhoc Maßnahmen');
   header(plan, 5, ['Nr.', 'Aufgabe', 'Warum', 'Nachweis', 'Zeitpunkt (Vorschlag)', 'Kapitel', 'Status']);
-  r.tasks.forEach((t, i) => {
+  r.topSteps.forEach((t, i) => {
     const rr = 6 + i;
     cell(plan, rr, 1, i + 1);
-    cell(plan, rr, 2, t.title, i < r.topSteps.length);
+    cell(plan, rr, 2, t.title, true);
     cell(plan, rr, 3, t.reason);
     cell(plan, rr, 4, t.evidence);
     cell(plan, rr, 5, t.suggestedTiming);
     cell(plan, rr, 6, t.chapter != null ? `${t.chapter + 1}` : '–');
     cell(plan, rr, 7, STATUS[tasks[t.key]?.status ?? 'open']);
   });
-  plan.autoFilter = { from: { row: 5, column: 1 }, to: { row: 5 + r.tasks.length, column: 7 } };
+  plan.autoFilter = { from: { row: 5, column: 1 }, to: { row: 5 + r.topSteps.length, column: 7 } };
 
   // ── Checkliste Exit-Vorbereitung (catalogue of measures) ───────────────────
-  const ms = sheet('Checkliste Maßnahmen', [12, 26, 26, 70, 18, 40]);
+  const ms = sheet('Detaillierter Maßnahmenplan', [12, 26, 26, 70, 18, 40], 'Detaillierter Maßnahmenplan');
   header(ms, 5, ['ID', 'Kapitel', 'Unterkapitel', 'Maßnahme', 'Horizont', 'Ausgelöst durch']);
   let mr = 6;
   for (const ch of r.measures.chapters) for (const sec of ch.sections) for (const m of sec.measures) {
     cell(ms, mr, 1, m.id);
     cell(ms, mr, 2, ch.title);
     cell(ms, mr, 3, sec.sub || null);
-    cell(ms, mr, 4, m.text, m.h === 'short');
+    cell(ms, mr, 4, m.text);
     cell(ms, mr, 5, m.h === 'short' ? '3 bis 12 Monate' : '12 bis 36 Monate');
     cell(ms, mr, 6, m.standard ? 'Standardmaßnahme (in ExitIQ nicht abgefragt)' : m.sources.join(', '));
     mr++;

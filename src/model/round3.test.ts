@@ -85,8 +85,8 @@ describe('Master score', () => {
 
 describe('Catalogue of measures', () => {
   it('has 183 measures and 96 mappings, every mapping points to a measure and a known question', () => {
-    expect(MEASURES).toHaveLength(183);
-    expect(MAPPINGS).toHaveLength(96);
+    expect(MEASURES).toHaveLength(186);
+    expect(MAPPINGS).toHaveLength(103);
     const ids = new Set(MEASURES.map((m) => m.id));
     for (const m of MAPPINGS) {
       expect(ids.has(m.m)).toBe(true);
@@ -98,13 +98,20 @@ describe('Catalogue of measures', () => {
     expect(has({ Q02: sub(50) })).toBe(true);
     expect(has({ Q02: sub(100) })).toBe(false);
   });
-  it('Q16 answer 1 ("noch nicht geprüft") triggers all seven Q16 measures; answer 6 none', () => {
-    const ids = (choices: string[], p: Points) => buildResult(owner, { Q16: sub(p, { choices }) }).measures.chapters.flatMap((c) => c.sections.flatMap((s) => s.measures.map((m) => m.id)));
-    const all = ['I.1-K-01', 'I.1-K-02', 'I.1-K-07', 'I.1-L-01', 'I.1-L-06', 'I.4-K-01', 'NEU-02'];
+  it('Q16 answer 1 ("noch nicht geprüft") triggers I.4-K-01 and NEU-02 only (Max Förster, Round 2)', () => {
+    const ids = (choices: string[], p: Points) => buildResult(owner, { Q16: sub(p, { choices }) }).measures.chapters.flatMap((c) => c.sections.flatMap((s) => s.measures.filter((m) => !m.standard).map((m) => m.id)));
     const got = ids(['1'], 0);
-    for (const m of all) expect(got).toContain(m);
-    const best = ids(['6'], 100);
-    for (const m of all) expect(best).not.toContain(m);
+    expect(got).toEqual(expect.arrayContaining(['I.4-K-01', 'NEU-02']));
+    for (const m of ['I.1-K-01', 'I.1-K-02', 'I.1-K-07', 'I.1-L-01', 'I.1-L-06']) expect(got).not.toContain(m);
+    for (const m of ['I.4-K-01', 'NEU-02']) expect(ids(['6'], 100)).not.toContain(m);
+  });
+  it('Round 2: Q01, Q05, Q47 and Q48 trigger their new measures at 0 and 50, not at 100', () => {
+    const ids = (a: AnswerMap, c = owner) => buildResult(c, a).measures.chapters.flatMap((ch) => ch.sections.flatMap((s) => s.measures.filter((m) => !m.standard).map((m) => m.id)));
+    expect(ids({ Q01: sub(50) })).toEqual(expect.arrayContaining(['NEU-08', 'II.1-L-04']));
+    expect(ids({ Q01: sub(100) })).not.toContain('NEU-08');
+    expect(ids({ Q05: sub(0) })).toContain('II.3-L-02');
+    const m = MAPPINGS.filter((x) => ['Q47', 'Q48'].includes(x.q)).map((x) => `${x.q}:${x.m}:${x.t}`);
+    expect(m).toEqual(['Q47:NEU-09:0+50', 'Q48:NEU-10:0+50']);
   });
   it('triggers the Q03 measures by answer: 3 → II.1-K-02, 2 → II.1-L-03', () => {
     const got = (choice: string, p: Points) => buildResult(owner, { Q03: sub(p, { choice }) }).measures.chapters.flatMap((c) => c.sections.flatMap((s) => s.measures.map((m) => m.id)));

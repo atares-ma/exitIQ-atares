@@ -6,7 +6,8 @@ export type Horizon = 'short' | 'long';
 /** 0+50: answer at 0 or 50 points; c:…: one of these options (Q03); m:…: option chosen (Q16); f:…: follow-up at 0 or 50 (Q16). */
 export type Trigger = '0+50' | '0' | `c:${string}` | `m:${string}` | `f:${'kpi' | 'digital'}`;
 export interface MeasureDef { id: string; h: Horizon; text: string; block: string; chapter: string; sub: string; code: string; question: boolean }
-export interface MappingDef { q: string; m: string; t: Trigger; fit: 'direct' | 'approx'; cond: 'scope' | null }
+/** extra: adds the measure but does not make its section count as asked (its standard measures stay). */
+export interface MappingDef { q: string; m: string; t: Trigger; fit: 'direct' | 'approx'; cond: 'scope' | null; extra?: boolean }
 
 export const MEASURES: MeasureDef[] = [
   { id: "I.1-L-01", h: 'long', text: "Intensivierung der Vermarktungs- und Vertriebsanstrengungen, um Wachstum zu generieren (Vertriebswege, Preissetzung, Neukunden)", block: "Umsatz", chapter: "I. Finanzen", sub: "1. Gewinn- und Verlustrechnung", code: "I.1", question: false },
@@ -192,6 +193,10 @@ export const MEASURES: MeasureDef[] = [
   { id: "NEU-05", h: 'long', text: "Value-Marketing-System aufbauen, das Kundennutzen misst (NPS, Nutzungs- oder ROI-Kennzahlen), mit Referenzfällen steigert und somit Kundenbindung, Preisdurchsetzung und Customer Lifetime Value verknüpft.", block: "", chapter: "VI. Marketing", sub: "", code: "VI", question: false },
   { id: "NEU-06", h: 'long', text: "In der Organisation verankerte Produkt-/Service-Roadmap entwickeln (unter Berücksichtigung von Kunden- und Mitarbeiterperspektiven), strukturiert umsetzen und monitoren.", block: "", chapter: "", sub: "", code: "", question: false },
   { id: "NEU-07", h: 'short', text: "Vermögensbereinigung vornehmen (Betriebs- und Privatvermögen trennen, nicht betriebsnotwendiges Vermögen veräußern, Sale-and-Lease-Back prüfen).", block: "", chapter: "I. Finanzen", sub: "2. Bilanz", code: "I.2", question: false },
+  // Max Förster, Änderungen an ExitIQ Round 2 (09.12.2026): three new measures for Q01, Q47 and Q48.
+  { id: "NEU-08", h: 'short', text: "Datiertes Zielpapier mit Rangfolge der Transaktionsziele erstellen.", block: "Transaktionsziele", chapter: "VII. Transaktionsdurchführung", sub: "", code: "VII", question: false },
+  { id: "NEU-09", h: 'short', text: "IT-Trennungsplan mit Lizenzrechten, Datentrennung, Ablauf und Übergangsbetrieb erstellen.", block: "", chapter: "IV. Digitalisierung", sub: "", code: "IV", question: false },
+  { id: "NEU-10", h: 'short', text: "Entwürfe der Übergangsvereinbarungen mit Leistungsverzeichnis, Preisen, Laufzeit und Ausstiegsplan erstellen.", block: "Übergangsvereinbarungen", chapter: "III. Recht", sub: "1. Verträge", code: "III.1", question: false },
 ];
 
 export const MAPPINGS: MappingDef[] = [
@@ -291,4 +296,12 @@ export const MAPPINGS: MappingDef[] = [
   { q: "Q54", m: "II.1-L-04", t: "0+50", fit: 'approx', cond: null },
   { q: "Q54", m: "II.2-L-04", t: "0+50", fit: 'approx', cond: null },
   { q: "Q55", m: "II.3-L-02", t: "0+50", fit: 'direct', cond: null },
+  // Max Förster, Änderungen an ExitIQ Round 2 (09.12.2026)
+  { q: "Q01", m: "NEU-08", t: "0+50", fit: 'direct', cond: null },
+  { q: "Q01", m: "II.1-L-04", t: "0+50", fit: 'direct', cond: null },
+  { q: "Q05", m: "II.3-L-02", t: "0+50", fit: 'direct', cond: null, extra: true },
+  { q: "Q16", m: "I.4-K-01", t: "m:1", fit: 'direct', cond: null },
+  { q: "Q16", m: "NEU-02", t: "m:1", fit: 'direct', cond: null },
+  { q: "Q47", m: "NEU-09", t: "0+50", fit: 'direct', cond: null },
+  { q: "Q48", m: "NEU-10", t: "0+50", fit: 'direct', cond: null },
 ];

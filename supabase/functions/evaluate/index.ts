@@ -1192,7 +1192,11 @@ var MEASURES = [
   { id: "NEU-04", h: "short", text: "Strukturierte Kundeninterviews f\xFChren, Kaufgr\xFCnde einheitlich im CRM erfassen und daraus ein belastbares Ideal Customer Profile (ICP) ableiten.", block: "", chapter: "VI. Marketing", sub: "", code: "VI", question: false },
   { id: "NEU-05", h: "long", text: "Value-Marketing-System aufbauen, das Kundennutzen misst (NPS, Nutzungs- oder ROI-Kennzahlen), mit Referenzf\xE4llen steigert und somit Kundenbindung, Preisdurchsetzung und Customer Lifetime Value verkn\xFCpft.", block: "", chapter: "VI. Marketing", sub: "", code: "VI", question: false },
   { id: "NEU-06", h: "long", text: "In der Organisation verankerte Produkt-/Service-Roadmap entwickeln (unter Ber\xFCcksichtigung von Kunden- und Mitarbeiterperspektiven), strukturiert umsetzen und monitoren.", block: "", chapter: "", sub: "", code: "", question: false },
-  { id: "NEU-07", h: "short", text: "Verm\xF6gensbereinigung vornehmen (Betriebs- und Privatverm\xF6gen trennen, nicht betriebsnotwendiges Verm\xF6gen ver\xE4u\xDFern, Sale-and-Lease-Back pr\xFCfen).", block: "", chapter: "I. Finanzen", sub: "2. Bilanz", code: "I.2", question: false }
+  { id: "NEU-07", h: "short", text: "Verm\xF6gensbereinigung vornehmen (Betriebs- und Privatverm\xF6gen trennen, nicht betriebsnotwendiges Verm\xF6gen ver\xE4u\xDFern, Sale-and-Lease-Back pr\xFCfen).", block: "", chapter: "I. Finanzen", sub: "2. Bilanz", code: "I.2", question: false },
+  // Max Förster, Änderungen an ExitIQ Round 2 (09.12.2026): three new measures for Q01, Q47 and Q48.
+  { id: "NEU-08", h: "short", text: "Datiertes Zielpapier mit Rangfolge der Transaktionsziele erstellen.", block: "Transaktionsziele", chapter: "VII. Transaktionsdurchf\xFChrung", sub: "", code: "VII", question: false },
+  { id: "NEU-09", h: "short", text: "IT-Trennungsplan mit Lizenzrechten, Datentrennung, Ablauf und \xDCbergangsbetrieb erstellen.", block: "", chapter: "IV. Digitalisierung", sub: "", code: "IV", question: false },
+  { id: "NEU-10", h: "short", text: "Entw\xFCrfe der \xDCbergangsvereinbarungen mit Leistungsverzeichnis, Preisen, Laufzeit und Ausstiegsplan erstellen.", block: "\xDCbergangsvereinbarungen", chapter: "III. Recht", sub: "1. Vertr\xE4ge", code: "III.1", question: false }
 ];
 var MAPPINGS = [
   { q: "A1", m: "II.3-K-03", t: "0+50", fit: "approx", cond: "scope" },
@@ -1290,7 +1294,15 @@ var MAPPINGS = [
   { q: "Q53", m: "III.2-K-01", t: "0+50", fit: "approx", cond: null },
   { q: "Q54", m: "II.1-L-04", t: "0+50", fit: "approx", cond: null },
   { q: "Q54", m: "II.2-L-04", t: "0+50", fit: "approx", cond: null },
-  { q: "Q55", m: "II.3-L-02", t: "0+50", fit: "direct", cond: null }
+  { q: "Q55", m: "II.3-L-02", t: "0+50", fit: "direct", cond: null },
+  // Max Förster, Änderungen an ExitIQ Round 2 (09.12.2026)
+  { q: "Q01", m: "NEU-08", t: "0+50", fit: "direct", cond: null },
+  { q: "Q01", m: "II.1-L-04", t: "0+50", fit: "direct", cond: null },
+  { q: "Q05", m: "II.3-L-02", t: "0+50", fit: "direct", cond: null, extra: true },
+  { q: "Q16", m: "I.4-K-01", t: "m:1", fit: "direct", cond: null },
+  { q: "Q16", m: "NEU-02", t: "m:1", fit: "direct", cond: null },
+  { q: "Q47", m: "NEU-09", t: "0+50", fit: "direct", cond: null },
+  { q: "Q48", m: "NEU-10", t: "0+50", fit: "direct", cond: null }
 ];
 
 // src/model/options.ts
@@ -1627,7 +1639,6 @@ function fires(map, ctx, answers, inScope) {
   if (t2 === "0+50") return a.points === 0 || a.points === 50;
   if (t2 === "0") return a.points === 0;
   if (t2.startsWith("c:")) return !!a.choice && t2.slice(2).split(",").includes(a.choice);
-  if (map.q === "Q16" && a.choices?.includes("1") && (t2.startsWith("m:") || t2.startsWith("f:"))) return true;
   if (t2.startsWith("m:")) return !!a.choices?.includes(t2.slice(2));
   if (t2.startsWith("f:")) {
     const v = a.follows?.[t2.slice(2)];
@@ -1642,7 +1653,7 @@ function buildMeasurePlan(ctx, answers, score) {
   for (const map of MAPPINGS) {
     const m = BY_ID[map.m];
     if (!m) continue;
-    if (map.q === "A1" ? isOpenScope(ctx) || isPart(ctx) : inScope.has(map.q)) askedCodes.add(m.code);
+    if (!map.extra && (map.q === "A1" ? isOpenScope(ctx) || isPart(ctx) : inScope.has(map.q))) askedCodes.add(m.code);
     if (!fires(map, ctx, answers, inScope)) continue;
     const name = map.q === "A1" ? "Verkaufsumfang (Ausgangslage)" : QUESTION_BY_ID[map.q]?.name ?? map.q;
     if (!sources.has(m.id)) sources.set(m.id, /* @__PURE__ */ new Set());
@@ -1662,7 +1673,7 @@ function buildMeasurePlan(ctx, answers, score) {
       if (asked || code === "") {
         picked = all.filter((m) => sources.has(m.id)).map((m) => ({ ...m, sources: [...sources.get(m.id)], standard: false }));
       } else {
-        picked = all.filter((m) => m.h === "short").map((m) => ({ ...m, sources: [], standard: true }));
+        picked = all.filter((m) => sources.has(m.id) || m.h === "short").map((m) => sources.has(m.id) ? { ...m, sources: [...sources.get(m.id)], standard: false } : { ...m, sources: [], standard: true });
       }
       if (!picked.length && asked) continue;
       for (const p of picked) {

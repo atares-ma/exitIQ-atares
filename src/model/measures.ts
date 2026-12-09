@@ -54,9 +54,6 @@ function fires(map: MappingDef, ctx: AssessmentContext, answers: AnswerMap, inSc
   if (t === '0+50') return a.points === 0 || a.points === 50;
   if (t === '0') return a.points === 0;
   if (t.startsWith('c:')) return !!a.choice && t.slice(2).split(',').includes(a.choice);
-  // Esma, 09.12.2026: Q16 answer 1 ("Nein, das haben wir noch nicht geprüft") leaves every lever open,
-  // so it triggers all Q16 measures (the workbook links them only to answers 2 to 5 and their follow-ups).
-  if (map.q === 'Q16' && a.choices?.includes('1') && (t.startsWith('m:') || t.startsWith('f:'))) return true;
   if (t.startsWith('m:')) return !!a.choices?.includes(t.slice(2));
   if (t.startsWith('f:')) {
     const v = a.follows?.[t.slice(2) as 'kpi' | 'digital'];
@@ -74,7 +71,7 @@ export function buildMeasurePlan(ctx: AssessmentContext, answers: AnswerMap, sco
     const m = BY_ID[map.m];
     if (!m) continue;
     // A chapter counts as asked when a question in scope (or the starting position) maps into it.
-    if (map.q === 'A1' ? isOpenScope(ctx) || isPart(ctx) : inScope.has(map.q)) askedCodes.add(m.code);
+    if (!map.extra && (map.q === 'A1' ? isOpenScope(ctx) || isPart(ctx) : inScope.has(map.q))) askedCodes.add(m.code);
     if (!fires(map, ctx, answers, inScope)) continue;
     const name = map.q === 'A1' ? 'Verkaufsumfang (Ausgangslage)' : QUESTION_BY_ID[map.q]?.name ?? map.q;
     if (!sources.has(m.id)) sources.set(m.id, new Set());
@@ -93,7 +90,9 @@ export function buildMeasurePlan(ctx: AssessmentContext, answers: AnswerMap, sco
         picked = all.filter((m) => sources.has(m.id)).map((m) => ({ ...m, sources: [...sources.get(m.id)!], standard: false }));
       } else {
         // Open point 10, approved by Jan Pörschmann: the short-term measures of a chapter not asked are its standard measures.
-        picked = all.filter((m) => m.h === 'short').map((m) => ({ ...m, sources: [], standard: true }));
+        // Measures triggered through an "extra" link stay triggered; the other short-term ones are standard.
+        picked = all.filter((m) => sources.has(m.id) || m.h === 'short')
+          .map((m) => (sources.has(m.id) ? { ...m, sources: [...sources.get(m.id)!], standard: false } : { ...m, sources: [], standard: true }));
       }
       if (!picked.length && asked) continue;
       for (const p of picked) { if (p.standard) standard++; else if (p.h === 'short') short++; else long++; }

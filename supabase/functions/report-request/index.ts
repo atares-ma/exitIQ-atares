@@ -1376,8 +1376,8 @@ ${h("Gesamteinsch\xE4tzung")}<p style="font-size:15px;margin:0"><b>${esc(r.maste
 ${r.master && (r.master.knockoutsAt0.length || r.master.knockoutsAt50.length) ? `<p style="font-size:13px;color:#324e5e;margin:6px 0 0">K.O.-Fragen bei 0: ${esc(r.master.knockoutsAt0.map((id) => QUESTION_BY_ID[id].name).join(", ") || "keine")} \xB7 bei 50: ${esc(r.master.knockoutsAt50.map((id) => QUESTION_BY_ID[id].name).join(", ") || "keine")}</p>` : ""}
 ${h("Werte")}<table style="font-size:14px">${r.dimensions.map((d) => row(d.name, valueText(d))).join("")}</table>
 ${r.risks.length ? `${h("Kritische Voraussetzungen und Hinweise")}<ul style="font-size:14px;padding-left:18px">${r.risks.map((k) => `<li><b>${esc(k.title)}.</b> ${esc(k.text)}</li>`).join("")}</ul>` : ""}
-${h(`Ma\xDFnahmenplan (${r.tasks.length} Aufgaben)`)}<p style="font-size:13px;margin:0 0 6px;color:#324e5e">Die ersten f\xFCnf sind die wichtigsten Schritte.</p><ol style="font-size:14px;padding-left:20px">${r.tasks.map(taskLi).join("")}</ol>
-${h(`Checkliste Exit-Vorbereitung: ${r.measures.count.short} kurzfristige, ${r.measures.count.long} langfristige Ma\xDFnahmen`)}${r.measures.chapters.map((ch) => `<h3 style="font-size:14px;color:#003e5f;margin:14px 0 4px">${esc(ch.title)}</h3>${ch.sections.map((sec) => `${sec.sub ? `<p style="font-size:13px;margin:6px 0 2px;color:#007775"><b>${esc(sec.sub)}</b></p>` : ""}${sec.asked ? "" : '<p style="font-size:12px;margin:0;color:#324e5e"><i>In ExitIQ nicht abgefragt, Standardma\xDFnahmen</i></p>'}<ul style="font-size:13px;padding-left:18px;margin:4px 0">${sec.measures.map((m) => `<li style="margin-bottom:4px">[${m.h === "short" ? "3\u201312 Mon." : "12\u201336 Mon."}] ${esc(m.text)} <span style="color:#98a6ae">(${esc(m.id)}${m.sources.length ? `; ${esc(m.sources.join(", "))}` : ""})</span></li>`).join("")}</ul>`).join("")}`).join("")}
+${h("Adhoc Ma\xDFnahmen")}<p style="font-size:13px;margin:0 0 6px;color:#324e5e">Die f\xFCnf wichtigsten Schritte, wie auf der Ergebnisseite.</p><ol style="font-size:14px;padding-left:20px">${r.topSteps.map(taskLi).join("")}</ol>
+${h(`Detaillierter Ma\xDFnahmenplan: ${r.measures.count.short} kurzfristige, ${r.measures.count.long} langfristige Ma\xDFnahmen`)}${r.measures.chapters.map((ch) => `<h3 style="font-size:14px;color:#003e5f;margin:14px 0 4px">${esc(ch.title)}</h3>${ch.sections.map((sec) => `${sec.sub ? `<p style="font-size:13px;margin:6px 0 2px;color:#007775"><b>${esc(sec.sub)}</b></p>` : ""}${sec.asked ? "" : '<p style="font-size:12px;margin:0;color:#324e5e"><i>In ExitIQ nicht abgefragt, Standardma\xDFnahmen</i></p>'}<ul style="font-size:13px;padding-left:18px;margin:4px 0">${sec.measures.map((m) => `<li style="margin-bottom:4px">[${m.h === "short" ? "3\u201312 Mon." : "12\u201336 Mon."}] ${esc(m.text)} <span style="color:#98a6ae">(${esc(m.id)}${m.sources.length ? `; ${esc(m.sources.join(", "))}` : ""})</span></li>`).join("")}</ul>`).join("")}`).join("")}
 ${r.checklist.length ? `${h("Unterlagen")}<ul style="font-size:14px;padding-left:18px">${r.checklist.map((c2) => `<li>${esc(c2.title)}</li>`).join("")}</ul>` : ""}
 ${h("Alle Antworten")}${answersHtml}
 <p style="font-size:12px;color:#324e5e;margin-top:24px">Antworten an diese E-Mail gehen direkt an ${esc(form.email)}. Modell ${esc(r.versions.catalogue)}, ${esc(r.versions.scoring)}.</p>
@@ -1710,7 +1710,11 @@ var MEASURES = [
   { id: "NEU-04", h: "short", text: "Strukturierte Kundeninterviews f\xFChren, Kaufgr\xFCnde einheitlich im CRM erfassen und daraus ein belastbares Ideal Customer Profile (ICP) ableiten.", block: "", chapter: "VI. Marketing", sub: "", code: "VI", question: false },
   { id: "NEU-05", h: "long", text: "Value-Marketing-System aufbauen, das Kundennutzen misst (NPS, Nutzungs- oder ROI-Kennzahlen), mit Referenzf\xE4llen steigert und somit Kundenbindung, Preisdurchsetzung und Customer Lifetime Value verkn\xFCpft.", block: "", chapter: "VI. Marketing", sub: "", code: "VI", question: false },
   { id: "NEU-06", h: "long", text: "In der Organisation verankerte Produkt-/Service-Roadmap entwickeln (unter Ber\xFCcksichtigung von Kunden- und Mitarbeiterperspektiven), strukturiert umsetzen und monitoren.", block: "", chapter: "", sub: "", code: "", question: false },
-  { id: "NEU-07", h: "short", text: "Verm\xF6gensbereinigung vornehmen (Betriebs- und Privatverm\xF6gen trennen, nicht betriebsnotwendiges Verm\xF6gen ver\xE4u\xDFern, Sale-and-Lease-Back pr\xFCfen).", block: "", chapter: "I. Finanzen", sub: "2. Bilanz", code: "I.2", question: false }
+  { id: "NEU-07", h: "short", text: "Verm\xF6gensbereinigung vornehmen (Betriebs- und Privatverm\xF6gen trennen, nicht betriebsnotwendiges Verm\xF6gen ver\xE4u\xDFern, Sale-and-Lease-Back pr\xFCfen).", block: "", chapter: "I. Finanzen", sub: "2. Bilanz", code: "I.2", question: false },
+  // Max Förster, Änderungen an ExitIQ Round 2 (09.12.2026): three new measures for Q01, Q47 and Q48.
+  { id: "NEU-08", h: "short", text: "Datiertes Zielpapier mit Rangfolge der Transaktionsziele erstellen.", block: "Transaktionsziele", chapter: "VII. Transaktionsdurchf\xFChrung", sub: "", code: "VII", question: false },
+  { id: "NEU-09", h: "short", text: "IT-Trennungsplan mit Lizenzrechten, Datentrennung, Ablauf und \xDCbergangsbetrieb erstellen.", block: "", chapter: "IV. Digitalisierung", sub: "", code: "IV", question: false },
+  { id: "NEU-10", h: "short", text: "Entw\xFCrfe der \xDCbergangsvereinbarungen mit Leistungsverzeichnis, Preisen, Laufzeit und Ausstiegsplan erstellen.", block: "\xDCbergangsvereinbarungen", chapter: "III. Recht", sub: "1. Vertr\xE4ge", code: "III.1", question: false }
 ];
 var MAPPINGS = [
   { q: "A1", m: "II.3-K-03", t: "0+50", fit: "approx", cond: "scope" },
@@ -1808,7 +1812,15 @@ var MAPPINGS = [
   { q: "Q53", m: "III.2-K-01", t: "0+50", fit: "approx", cond: null },
   { q: "Q54", m: "II.1-L-04", t: "0+50", fit: "approx", cond: null },
   { q: "Q54", m: "II.2-L-04", t: "0+50", fit: "approx", cond: null },
-  { q: "Q55", m: "II.3-L-02", t: "0+50", fit: "direct", cond: null }
+  { q: "Q55", m: "II.3-L-02", t: "0+50", fit: "direct", cond: null },
+  // Max Förster, Änderungen an ExitIQ Round 2 (09.12.2026)
+  { q: "Q01", m: "NEU-08", t: "0+50", fit: "direct", cond: null },
+  { q: "Q01", m: "II.1-L-04", t: "0+50", fit: "direct", cond: null },
+  { q: "Q05", m: "II.3-L-02", t: "0+50", fit: "direct", cond: null, extra: true },
+  { q: "Q16", m: "I.4-K-01", t: "m:1", fit: "direct", cond: null },
+  { q: "Q16", m: "NEU-02", t: "m:1", fit: "direct", cond: null },
+  { q: "Q47", m: "NEU-09", t: "0+50", fit: "direct", cond: null },
+  { q: "Q48", m: "NEU-10", t: "0+50", fit: "direct", cond: null }
 ];
 
 // src/model/scoring.ts
@@ -1931,7 +1943,6 @@ function fires(map, ctx, answers, inScope) {
   if (t2 === "0+50") return a.points === 0 || a.points === 50;
   if (t2 === "0") return a.points === 0;
   if (t2.startsWith("c:")) return !!a.choice && t2.slice(2).split(",").includes(a.choice);
-  if (map.q === "Q16" && a.choices?.includes("1") && (t2.startsWith("m:") || t2.startsWith("f:"))) return true;
   if (t2.startsWith("m:")) return !!a.choices?.includes(t2.slice(2));
   if (t2.startsWith("f:")) {
     const v = a.follows?.[t2.slice(2)];
@@ -1946,7 +1957,7 @@ function buildMeasurePlan(ctx, answers, score) {
   for (const map of MAPPINGS) {
     const m = BY_ID[map.m];
     if (!m) continue;
-    if (map.q === "A1" ? isOpenScope(ctx) || isPart(ctx) : inScope.has(map.q)) askedCodes.add(m.code);
+    if (!map.extra && (map.q === "A1" ? isOpenScope(ctx) || isPart(ctx) : inScope.has(map.q))) askedCodes.add(m.code);
     if (!fires(map, ctx, answers, inScope)) continue;
     const name = map.q === "A1" ? "Verkaufsumfang (Ausgangslage)" : QUESTION_BY_ID[map.q]?.name ?? map.q;
     if (!sources.has(m.id)) sources.set(m.id, /* @__PURE__ */ new Set());
@@ -1966,7 +1977,7 @@ function buildMeasurePlan(ctx, answers, score) {
       if (asked || code === "") {
         picked = all.filter((m) => sources.has(m.id)).map((m) => ({ ...m, sources: [...sources.get(m.id)], standard: false }));
       } else {
-        picked = all.filter((m) => m.h === "short").map((m) => ({ ...m, sources: [], standard: true }));
+        picked = all.filter((m) => sources.has(m.id) || m.h === "short").map((m) => sources.has(m.id) ? { ...m, sources: [...sources.get(m.id)], standard: false } : { ...m, sources: [], standard: true });
       }
       if (!picked.length && asked) continue;
       for (const p of picked) {

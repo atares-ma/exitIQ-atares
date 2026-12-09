@@ -12,6 +12,15 @@ describe('Excel export', () => {
     const ExcelJS = (await import('exceljs')).default;
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(bytes);
-    expect(wb.worksheets.map((w) => w.name)).toEqual(['Übersicht', 'Maßnahmenplan', 'Checkliste Maßnahmen', 'Unterlagen', 'Antworten']);
+    expect(wb.worksheets.map((w) => w.name)).toEqual(['Übersicht', 'Adhoc Maßnahmen', 'Detaillierter Maßnahmenplan', 'Unterlagen', 'Antworten']);
+    // Max Förster, 09.12.2026: headings in C1, top five only, column D of the measures not bold.
+    const adhoc = wb.getWorksheet('Adhoc Maßnahmen')!;
+    expect(adhoc.getCell('C1').value).toBe('Adhoc Maßnahmen');
+    const result = buildResult(ctx, answers);
+    let rows = 0; adhoc.eachRow((_r, n) => { if (n >= 6) rows++; });
+    expect(rows).toBe(Math.min(5, result.tasks.length));
+    const det = wb.getWorksheet('Detaillierter Maßnahmenplan')!;
+    expect(det.getCell('C1').value).toBe('Detaillierter Maßnahmenplan');
+    expect(det.getCell('D6').font?.bold).toBeFalsy();
   });
 });
