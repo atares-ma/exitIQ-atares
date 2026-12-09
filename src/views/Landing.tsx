@@ -119,17 +119,31 @@ export default function Landing() {
         </section>
       </main>
 
-      <footer style={{ background: 'var(--navy)', color: 'var(--white)' }}>
-        <div className="wrap landing-foot">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 820 }}>
-            <img src="/media/atares-logo-white.png" alt="atares" style={{ height: 26, width: 'auto', alignSelf: 'flex-start' }} />
-            <p className="landing-disclaimer">ExitIQ ist eine strukturierte Selbsteinschätzung. Sie ersetzt keine rechtliche, steuerliche oder finanzielle Beratung.</p>
+      {/* Footer as on the atares website: dark gradient, link columns, address line. */}
+      <footer className="site-foot">
+        <div className="wrap">
+          <div className="site-foot-grid">
+            <nav aria-label="ExitIQ">
+              <h2>ExitIQ</h2>
+              <button type="button" className="link-plain" onClick={startCta}>Einschätzung starten</button>
+              <a href="#worum-es-geht">Worum es geht</a>
+            </nav>
+            <nav aria-label="atares">
+              <h2>atares</h2>
+              <a href="https://atares.team">atares.team</a>
+              <a href="mailto:atares@exitregeln.de">Kontakt</a>
+            </nav>
+            <nav aria-label="Rechtliches">
+              <h2>Rechtliches</h2>
+              <a href={imprintUrl()}>Impressum</a>
+              <a href={privacyUrl()}>Datenschutzerklärung</a>
+            </nav>
+            <div className="site-foot-brand">
+              <img src="/media/atares-logo-white.png" alt="atares" />
+              <p>ExitIQ ist eine strukturierte Selbsteinschätzung. Sie ersetzt keine rechtliche, steuerliche oder finanzielle Beratung.</p>
+            </div>
           </div>
-          <nav aria-label="Rechtliches" style={{ display: 'flex', gap: 20, fontSize: 13 }}>
-            <a href={imprintUrl()}>Impressum</a>
-            <a href={privacyUrl()}>Datenschutz</a>
-            <a href="https://atares.team">atares.team</a>
-          </nav>
+          <p className="site-foot-line">atares GmbH · Prinz-Ludwig-Str. 7 · 80333 München · atares@exitregeln.de</p>
         </div>
       </footer>
     </div>
