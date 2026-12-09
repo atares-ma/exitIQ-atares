@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { formatDate } from '../../lib/i18n';
+import { ReportIcon } from '../../components/ui';
 import { contactMailto, CONTACT_EMAIL, privacyUrl } from '../../lib/links';
 import { track } from '../../lib/remote';
 import type { MasterLevel } from '../../model/masterscore';
@@ -54,7 +55,7 @@ export function ReportRequest({ level = 0, adviserMissing = false }: { level?: M
     <section className="report-req no-print" id="report-req" aria-labelledby="report-req-title">
       <div className="report-req-head">
         <span className="report-req-kicker">Kostenlos und unverbindlich</span>
-        <h2 className="h3" id="report-req-title">Ihre individuelle Auswertung von atares</h2>
+        <h2 className="h3 report-req-title" id="report-req-title"><span className="report-req-icon"><ReportIcon size={22} /></span>Ihre individuelle Auswertung von atares</h2>
         <p className="report-req-lead">{INTRO[level]}{adviserMissing ? ' Sie haben angegeben, dass ein erfahrener Berater noch fehlt; atares begleitet Unternehmer durch den ganzen Prozess.' : ''}</p>
         <p>Sie erhalten sofort unsere Checkliste Exit-Vorbereitung per E-Mail. Danach erstellt das atares-Team aus Ihren Antworten Ihre individuelle Auswertung mit Einordnung und Empfehlungen, in der Regel innerhalb von zwei Werktagen.</p>
       </div>
@@ -66,7 +67,7 @@ export function ReportRequest({ level = 0, adviserMissing = false }: { level?: M
         </div>
       ) : !open ? (
         <div className="report-req-actions">
-          <button type="button" className="btn btn-navy" onClick={() => { setOpen(true); track('stage_view', s.remoteId, { stage: 'CTA_FORM_OPEN' }); }}>Auswertung anfordern</button>
+          <button type="button" className="btn btn-lime report-req-open" onClick={() => { setOpen(true); track('stage_view', s.remoteId, { stage: 'CTA_FORM_OPEN' }); }}><ReportIcon size={18} /> Auswertung anfordern</button>
           <a className="link-inline report-req-alt" href={contactMailto()} title={CONTACT_EMAIL}
             onClick={() => track('contact_request', s.remoteId, { stage: 'RESULT_DIRECT' })}>Lieber direkt sprechen? Gespräch vereinbaren</a>
         </div>

@@ -1154,8 +1154,13 @@ textarea.input { border-radius: 14px; }
 }
 
 /* Result page call to action (Dez. 2026): visible, not pushy */
-.hero-cta { align-self: flex-start; display: inline-flex; gap: 8px; align-items: center; font-size: 15px; color: var(--white); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255, 255, 255, 0.5); }
-.hero-cta:hover { color: var(--lime); text-decoration-color: var(--lime); }
+.hero-cta { align-self: flex-start; display: inline-flex; gap: 10px; align-items: center; padding: 10px 22px 10px 10px; border-radius: 999px; background: var(--lime); color: var(--navy); font-size: 15px; font-weight: 600; text-decoration: none; box-shadow: 0 14px 32px -12px rgba(190, 252, 0, 0.55); transition: background 0.15s, transform 0.15s; }
+.hero-cta:hover { background: var(--lime-2); color: var(--navy); transform: translateY(-1px); }
+.hero-cta-icon { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--navy); color: var(--lime); flex: none; }
+@media (max-width: 640px) { .hero-cta { align-self: stretch; border-radius: 18px; } }
+.report-req-title { display: flex; align-items: center; gap: 12px; }
+.report-req-icon { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--lime); color: var(--navy); flex: none; }
+.report-req-open { display: inline-flex; align-items: center; gap: 8px; }
 .report-req { scroll-margin-top: 90px; border-color: var(--card-border); }
 .report-req-kicker { font-size: 13px; color: var(--teal-dark); }
 .report-req-lead { color: var(--navy) !important; font-size: 16px !important; }
@@ -1177,3 +1182,5 @@ textarea.input { border-radius: 14px; }
   .site-foot-grid { grid-template-columns: 1fr 1fr; }
   .site-foot-brand { grid-column: 1 / -1; justify-self: start; align-items: flex-start; text-align: left; }
 }
+.report-req .btn-lime.report-req-open { background: var(--lime); color: var(--navy); border-color: var(--lime); box-shadow: 0 14px 32px -14px rgba(0, 35, 54, 0.45); }
+.report-req .btn-lime.report-req-open:hover { background: var(--lime-2); color: var(--navy); }
