@@ -93,7 +93,7 @@ export function ReportRequest({ level = 0, adviserMissing = false }: { level?: M
             <button type="submit" className="btn btn-navy" disabled={busy} aria-busy={busy}>{busy ? 'Wird gesendet …' : 'Auswertung anfordern'}</button>
             <button type="button" className="btn btn-outline" onClick={() => { setOpen(false); setError(null); }}>Abbrechen</button>
           </div>
-          <p className="report-req-note">* Pflichtangaben. Ihre Antworten, Werte und Ihr Maßnahmenplan werden an atares@exitregeln.de übermittelt.</p>
+          <p className="report-req-note">* Pflichtangaben. Ihre Antworten, Werte und Ihr Maßnahmenplan werden an das atares-Team (atares@exitregeln.de und exitiq@atares.team) übermittelt.</p>
         </form>
       )}
     </section>

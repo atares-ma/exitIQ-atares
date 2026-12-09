@@ -2441,7 +2441,7 @@ Deno.serve(async (req) => {
     const requestRowId = inserted[0].id;
     const from = env2("REPORT_FROM", env2("SMTP_USER") ? `atares ExitIQ <${env2("SMTP_USER")}>` : "ExitIQ <onboarding@resend.dev>");
     const testSender = onlyTestDelivery(from);
-    const to = env2("REPORT_TO", "atares@exitregeln.de").split(",").map((s) => s.trim()).filter(Boolean);
+    const to = [.../* @__PURE__ */ new Set(["atares@exitregeln.de", "exitiq@atares.team", ...env2("REPORT_TO").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean)])];
     const team = await sendMail({
       from,
       to,

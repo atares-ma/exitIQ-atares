@@ -10,7 +10,7 @@
 //
 // Secrets / variables (Dashboard → Edge Functions → Secrets):
 //   Mail: Strato SMTP (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS; preferred) or RESEND_API_KEY, see ../_shared/mail.ts
-//   REPORT_TO       default atares@exitregeln.de (comma-separated list allowed)
+//   REPORT_TO       extra team recipients (comma-separated); atares@exitregeln.de and exitiq@atares.team always get the request
 //   REPORT_FROM     default "ExitIQ <onboarding@resend.dev>" (Resend's test sender, no own domain
 //                   needed; it can only deliver to the email address of the Resend account, so
 //                   that account must be registered with atares@exitregeln.de, and the
@@ -187,7 +187,8 @@ Deno.serve(async (req: Request) => {
 
     const from = env('REPORT_FROM', env('SMTP_USER') ? `atares ExitIQ <${env('SMTP_USER')}>` : 'ExitIQ <onboarding@resend.dev>');
     const testSender = onlyTestDelivery(from);
-    const to = env('REPORT_TO', 'atares@exitregeln.de').split(',').map((s) => s.trim()).filter(Boolean);
+    // Dec. 2026: every request goes to both team mailboxes, plus any extra ones in REPORT_TO.
+    const to = [...new Set(['atares@exitregeln.de', 'exitiq@atares.team', ...env('REPORT_TO').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)])];
     const team = await sendMail({
       from, to, reply_to: form.email, subject: teamSubject(form),
       html: teamEmailHtml(form, ctx, answers, result, { assessmentId, requestedAt: now }),
