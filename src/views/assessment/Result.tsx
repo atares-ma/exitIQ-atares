@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { navigate } from '../../App';
-import { ReportIcon } from '../../components/ui';
+import { ReportIcon, TalkIcon } from '../../components/ui';
+import { contactMailto, CONTACT_EMAIL } from '../../lib/links';
 import { fileDate, formatDate } from '../../lib/i18n';
 import { track } from '../../lib/remote';
 import { deleteEverything, go, openQuestion, recordResult, taskMetaOf, updateTasks, useAssessment, type TaskStatus } from '../../lib/store';
@@ -119,12 +120,18 @@ export function Result() {
                   {r.master.levelFromKnockouts > r.master.levelFromScores && <span className="master-n">Begrenzt durch {r.master.knockoutsAt0.length + r.master.knockoutsAt50.length === 1 ? 'eine Grundvoraussetzung' : 'mehrere Grundvoraussetzungen'}: {[...r.master.knockoutsAt0, ...r.master.knockoutsAt50].map((id) => QUESTION_BY_ID[id].name).join(', ')}</span>}</>
               : <span className="master-n">Erscheint, sobald alle drei Werte feststehen.</span>}
           </div>
-          {REPORT_REQUEST_ENABLED && (
-            <a href="#report-req" className="hero-cta no-print" onClick={() => track('stage_view', s.remoteId, { stage: 'CTA_HERO' })}>
-              <span className="hero-cta-icon"><ReportIcon /></span>
-              Ihre individuelle Auswertung von atares – kostenlos anfordern <span aria-hidden="true">→</span>
+          <div className="hero-ctas no-print">
+            {REPORT_REQUEST_ENABLED && (
+              <a href="#report-req" className="hero-cta" onClick={() => track('stage_view', s.remoteId, { stage: 'CTA_HERO' })}>
+                <span className="hero-cta-icon"><ReportIcon /></span>
+                Ihre individuelle Auswertung von atares – kostenlos anfordern <span aria-hidden="true">→</span>
+              </a>
+            )}
+            <a href={contactMailto()} title={CONTACT_EMAIL} className="hero-cta hero-cta-talk" onClick={() => track('contact_request', s.remoteId, { stage: 'RESULT_DIRECT' })}>
+              <span className="hero-cta-icon"><TalkIcon /></span>
+              Lieber direkt sprechen? Gespräch vereinbaren
             </a>
-          )}
+          </div>
           <ul className="glance">
             <li className={critical.length ? 'alert' : ''}>
               <a href="#steps-title"><b>{critical.length}</b> {critical.length === 1 ? 'kritische Voraussetzung' : 'kritische Voraussetzungen'}</a>

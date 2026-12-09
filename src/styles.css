@@ -1184,3 +1184,10 @@ textarea.input { border-radius: 14px; }
 }
 .report-req .btn-lime.report-req-open { background: var(--lime); color: var(--navy); border-color: var(--lime); box-shadow: 0 14px 32px -14px rgba(0, 35, 54, 0.45); }
 .report-req .btn-lime.report-req-open:hover { background: var(--lime-2); color: var(--navy); }
+.hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.hero-cta.hero-cta-talk { background: transparent; color: var(--white); border: 2px solid rgba(255, 255, 255, 0.85); padding: 8px 22px 8px 8px; box-shadow: none; }
+.hero-cta.hero-cta-talk:hover { background: rgba(255, 255, 255, 0.12); color: var(--white); }
+.hero-cta-talk .hero-cta-icon { background: var(--white); color: var(--navy); }
+.report-req-actions { align-items: center; }
+.report-req .report-req-talk { display: inline-flex; align-items: center; gap: 8px; border: 2px solid var(--navy); color: var(--navy); background: rgba(255, 255, 255, 0.6); }
+.report-req .report-req-talk:hover { background: var(--navy); color: var(--white); }

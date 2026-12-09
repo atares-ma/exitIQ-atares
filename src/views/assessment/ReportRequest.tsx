@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { formatDate } from '../../lib/i18n';
-import { ReportIcon } from '../../components/ui';
+import { ReportIcon, TalkIcon } from '../../components/ui';
 import { contactMailto, CONTACT_EMAIL, privacyUrl } from '../../lib/links';
 import { track } from '../../lib/remote';
 import type { MasterLevel } from '../../model/masterscore';
@@ -68,8 +68,8 @@ export function ReportRequest({ level = 0, adviserMissing = false }: { level?: M
       ) : !open ? (
         <div className="report-req-actions">
           <button type="button" className="btn btn-lime report-req-open" onClick={() => { setOpen(true); track('stage_view', s.remoteId, { stage: 'CTA_FORM_OPEN' }); }}><ReportIcon size={18} /> Auswertung anfordern</button>
-          <a className="link-inline report-req-alt" href={contactMailto()} title={CONTACT_EMAIL}
-            onClick={() => track('contact_request', s.remoteId, { stage: 'RESULT_DIRECT' })}>Lieber direkt sprechen? Gespräch vereinbaren</a>
+          <a className="btn btn-outline report-req-talk" href={contactMailto()} title={CONTACT_EMAIL}
+            onClick={() => track('contact_request', s.remoteId, { stage: 'RESULT_DIRECT' })}><TalkIcon size={18} /> Lieber direkt sprechen? Gespräch vereinbaren</a>
         </div>
       ) : (
         <form className="report-req-form" onSubmit={submit} noValidate>
