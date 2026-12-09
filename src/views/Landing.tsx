@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { navigate } from '../App';
 import { Brand } from '../components/ui';
 import { contextComplete } from '../lib/journey';
@@ -30,11 +30,9 @@ const VALUES: [string, string][] = [
 export default function Landing() {
   const state = useAssessment();
   const resumable = hasProgress(state) && contextComplete(state.ctx);
-  const [video, setVideo] = useState(true);
 
   useEffect(() => {
     document.title = 'ExitIQ von atares M&A';
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) setVideo(false);
   }, []);
 
   const resume = () => navigate('/assessment');
@@ -56,7 +54,6 @@ export default function Landing() {
 
       <main id="main">
         <section id="top" className="hero">
-          {video && <video src="/media/hero-loop.mp4" poster="/media/bg-dark.jpg" autoPlay muted loop playsInline aria-hidden="true" />}
           <div className="wrap hero-grid">
             <div className="hero-copy">
               <div className="kicker fade-up">Kostenlose Exit-Readiness-Selbsteinschätzung</div>
