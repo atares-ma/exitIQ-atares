@@ -54,6 +54,9 @@ function fires(map: MappingDef, ctx: AssessmentContext, answers: AnswerMap, inSc
   if (t === '0+50') return a.points === 0 || a.points === 50;
   if (t === '0') return a.points === 0;
   if (t.startsWith('c:')) return !!a.choice && t.slice(2).split(',').includes(a.choice);
+  // Esma, 09.12.2026: Q16 answer 1 ("Nein, das haben wir noch nicht geprüft") leaves every lever open,
+  // so it triggers all Q16 measures (the workbook links them only to answers 2 to 5 and their follow-ups).
+  if (map.q === 'Q16' && a.choices?.includes('1') && (t.startsWith('m:') || t.startsWith('f:'))) return true;
   if (t.startsWith('m:')) return !!a.choices?.includes(t.slice(2));
   if (t.startsWith('f:')) {
     const v = a.follows?.[t.slice(2) as 'kpi' | 'digital'];

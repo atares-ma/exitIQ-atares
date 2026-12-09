@@ -98,6 +98,14 @@ describe('Catalogue of measures', () => {
     expect(has({ Q02: sub(50) })).toBe(true);
     expect(has({ Q02: sub(100) })).toBe(false);
   });
+  it('Q16 answer 1 ("noch nicht geprüft") triggers all seven Q16 measures; answer 6 none', () => {
+    const ids = (choices: string[], p: Points) => buildResult(owner, { Q16: sub(p, { choices }) }).measures.chapters.flatMap((c) => c.sections.flatMap((s) => s.measures.map((m) => m.id)));
+    const all = ['I.1-K-01', 'I.1-K-02', 'I.1-K-07', 'I.1-L-01', 'I.1-L-06', 'I.4-K-01', 'NEU-02'];
+    const got = ids(['1'], 0);
+    for (const m of all) expect(got).toContain(m);
+    const best = ids(['6'], 100);
+    for (const m of all) expect(best).not.toContain(m);
+  });
   it('triggers the Q03 measures by answer: 3 → II.1-K-02, 2 → II.1-L-03', () => {
     const got = (choice: string, p: Points) => buildResult(owner, { Q03: sub(p, { choice }) }).measures.chapters.flatMap((c) => c.sections.flatMap((s) => s.measures.map((m) => m.id)));
     expect(got('3', 50)).toContain('II.1-K-02');

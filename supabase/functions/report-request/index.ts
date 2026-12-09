@@ -1931,6 +1931,7 @@ function fires(map, ctx, answers, inScope) {
   if (t2 === "0+50") return a.points === 0 || a.points === 50;
   if (t2 === "0") return a.points === 0;
   if (t2.startsWith("c:")) return !!a.choice && t2.slice(2).split(",").includes(a.choice);
+  if (map.q === "Q16" && a.choices?.includes("1") && (t2.startsWith("m:") || t2.startsWith("f:"))) return true;
   if (t2.startsWith("m:")) return !!a.choices?.includes(t2.slice(2));
   if (t2.startsWith("f:")) {
     const v = a.follows?.[t2.slice(2)];
