@@ -3,11 +3,14 @@ import { withTerms } from '../model/glossary';
 
 export function Brand({ href = '/', light = false }: { href?: string; light?: boolean }) {
   return (
-    <a href={href} className={`brand${light ? ' brand-light' : ''}`} aria-label="ExitIQ von atares, zur Startseite">
-      <img src={light ? '/media/atares-logo-navy.png' : '/media/atares-logo-white.png'} alt="atares" />
+    // The atares logo opens atares.team in a new tab (Esma, 10.12.2026); "ExitIQ" goes to the start page.
+    <span className={`brand${light ? ' brand-light' : ''}`}>
+      <a href="https://atares.team" target="_blank" rel="noopener noreferrer" className="brand-logo" aria-label="atares Website (öffnet in neuem Tab)">
+        <img src={light ? '/media/atares-logo-navy.png' : '/media/atares-logo-white.png'} alt="atares" />
+      </a>
       <span className="divider" aria-hidden="true" />
-      <span className="name">Exit<b>IQ</b></span>
-    </a>
+      <a href={href} className="name" aria-label="ExitIQ, zur Startseite">Exit<b>IQ</b></a>
+    </span>
   );
 }
 
