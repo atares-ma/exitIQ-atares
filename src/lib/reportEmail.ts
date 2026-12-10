@@ -4,6 +4,7 @@
 // report-request recomputes the result from the stored answers and calls
 // these; tests call them directly.
 
+import { HOLIDAY, HOLIDAY_NOTE, isHolidayPeriod } from './holiday';
 import { answerLabel } from '../model/answers';
 import { CHAPTERS, PROFILE_NAMES, QUESTION_BY_ID, ROUTE_LABELS } from '../model/catalogue';
 import {
@@ -114,7 +115,7 @@ export function teamEmailHtml(form: ReportRequestForm, ctx: AssessmentContext, a
 <div style="max-width:760px;margin:0 auto;background:#fff;padding:28px;border-radius:12px">
 <h1 style="font-size:20px;margin:0 0 4px">Ausführlicher Bericht angefordert</h1>
 <p style="margin:0 0 16px;color:#324e5e;font-size:13px">${esc(meta.requestedAt.toLocaleString('de-DE', { timeZone: 'Europe/Berlin' }))} · Assessment ${esc(meta.assessmentId)}</p>
-<p style="margin:0 0 16px;font-size:14px;background:#e6f5f5;border-left:3px solid #00c3bf;padding:10px 12px;border-radius:0 8px 8px 0"><b>Ablauf:</b> Bericht bis spätestens ${esc(new Date(meta.requestedAt.getTime() + 48 * 3600 * 1000).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))} Uhr erstellen (48 Stunden). Vor dem Versand gibt ein Partner den Bericht nach der Qualitätskontrolle frei.</p>
+<p style="margin:0 0 16px;font-size:14px;background:#e6f5f5;border-left:3px solid #00c3bf;padding:10px 12px;border-radius:0 8px 8px 0"><b>Ablauf:</b> ${isHolidayPeriod(meta.requestedAt) ? `Anfrage zwischen den Jahren: Dem Anfragenden wurde die Auslieferung in der Woche ab dem ${HOLIDAY.deliveryWeek} zugesagt.` : `Bericht bis spätestens ${esc(new Date(meta.requestedAt.getTime() + 48 * 3600 * 1000).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))} Uhr erstellen (48 Stunden).`} Vor dem Versand gibt ein Partner den Bericht nach der Qualitätskontrolle frei.</p>
 ${h('Kontakt')}<table style="font-size:14px">${row('Name', form.name)}${row('E-Mail', form.email)}${form.company ? row('Unternehmen', form.company) : ''}${form.phone ? row('Telefon', form.phone) : ''}${row('TechSpheres', form.techspheres ? 'Ja, möchte sich für TechSpheres registrieren' : 'Nein')}</table>
 ${form.note ? `<p style="font-size:14px;background:#f2f3f4;padding:10px 12px;border-radius:8px;white-space:pre-wrap">${esc(form.note)}</p>` : ''}
 ${h('Ausgangslage')}<table style="font-size:14px">${contextRows(ctx, r).map(([k, v]) => row(k, v)).join('')}</table>
@@ -133,19 +134,19 @@ ${h('Alle Antworten')}${answersHtml}
 export const USER_SUBJECT = 'Ihre Checkliste Exit-Vorbereitung – Ihr ExitIQ-Bericht folgt';
 
 /** Confirmation to the user. Fixed text; only the escaped name is filled in. */
-export function userEmailHtml(form: ReportRequestForm): string {
+export function userEmailHtml(form: ReportRequestForm, now: Date = new Date()): string {
   return `<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"></head>
 <body style="margin:0;padding:24px;background:#f4f6f8;font-family:Aptos,'Segoe UI',Arial,sans-serif;color:#002336">
 <div style="max-width:600px;margin:0 auto;background:#fff;padding:28px;border-radius:12px;font-size:15px;line-height:1.6">
 <p>Guten Tag ${esc(form.name)},</p>
 <p>vielen Dank für Ihre Anfrage. Im Anhang finden Sie vorab unsere <b>Checkliste Exit-Vorbereitung</b>. Sie zeigt, was Käufer typischerweise prüfen und was Sie kurz- und langfristig angehen können.</p>
-<p>Ihre individuelle Auswertung erstellt das atares-Team auf Basis Ihrer ExitIQ-Selbsteinschätzung. Sie erhalten sie in der Regel innerhalb von zwei Werktagen.</p>
+<p>Ihre individuelle Auswertung erstellt das atares-Team auf Basis Ihrer ExitIQ-Selbsteinschätzung. ${isHolidayPeriod(now) ? `<b>${HOLIDAY_NOTE}</b>` : 'Sie erhalten sie in der Regel innerhalb von zwei Werktagen.'}</p>
 <p>Ihre Selbsteinschätzung und Ihr Maßnahmenplan bleiben in ExitIQ für Sie abrufbar. Bei Fragen erreichen Sie uns unter <a href="mailto:atares@exitregeln.de" style="color:#007775">atares@exitregeln.de</a>.</p>
 <p>Mit freundlichen Grüßen<br>Ihr atares-Team</p>
 <p style="font-size:12px;color:#324e5e;margin-top:24px">Sie erhalten diese E-Mail, weil diese Adresse in ExitIQ für einen ausführlichen Bericht angegeben wurde. Falls Sie das nicht waren, können Sie diese E-Mail ignorieren.</p>
 </div></body></html>`;
 }
 
-export function userEmailText(form: ReportRequestForm): string {
-  return `Guten Tag ${form.name},\n\nvielen Dank für Ihre Anfrage. Im Anhang finden Sie vorab unsere Checkliste Exit-Vorbereitung.\n\nIhre individuelle Auswertung erstellt das atares-Team auf Basis Ihrer ExitIQ-Selbsteinschätzung. Sie erhalten sie in der Regel innerhalb von zwei Werktagen.\n\nBei Fragen erreichen Sie uns unter atares@exitregeln.de.\n\nMit freundlichen Grüßen\nIhr atares-Team`;
+export function userEmailText(form: ReportRequestForm, now: Date = new Date()): string {
+  return `Guten Tag ${form.name},\n\nvielen Dank für Ihre Anfrage. Im Anhang finden Sie vorab unsere Checkliste Exit-Vorbereitung.\n\nIhre individuelle Auswertung erstellt das atares-Team auf Basis Ihrer ExitIQ-Selbsteinschätzung. ${isHolidayPeriod(now) ? HOLIDAY_NOTE : 'Sie erhalten sie in der Regel innerhalb von zwei Werktagen.'}\n\nBei Fragen erreichen Sie uns unter atares@exitregeln.de.\n\nMit freundlichen Grüßen\nIhr atares-Team`;
 }

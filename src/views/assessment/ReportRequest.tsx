@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { formatDate } from '../../lib/i18n';
 import { ReportIcon, TalkIcon } from '../../components/ui';
+import { deliveryPhrase, HOLIDAY_NOTE, isHolidayPeriod } from '../../lib/holiday';
 import { contactMailto, CONTACT_EMAIL, privacyUrl } from '../../lib/links';
 import { track } from '../../lib/remote';
 import type { MasterLevel } from '../../model/masterscore';
@@ -57,12 +58,13 @@ export function ReportRequest({ level = 0, adviserMissing = false }: { level?: M
         <span className="report-req-kicker">Kostenlos und unverbindlich</span>
         <h2 className="h3 report-req-title" id="report-req-title"><span className="report-req-icon"><ReportIcon size={22} /></span>Ihre individuelle Auswertung von atares</h2>
         <p className="report-req-lead">{INTRO[level]}{adviserMissing ? ' Sie haben angegeben, dass ein erfahrener Berater noch fehlt; atares begleitet Unternehmer durch den ganzen Prozess.' : ''}</p>
-        <p>Sie erhalten sofort unsere Checkliste Exit-Vorbereitung per E-Mail. Danach erstellt das atares-Team aus Ihren Antworten Ihre individuelle Auswertung mit Einordnung und Empfehlungen, in der Regel innerhalb von zwei Werktagen.</p>
+        <p>Sie erhalten sofort unsere Checkliste Exit-Vorbereitung per E-Mail. Danach erstellt das atares-Team aus Ihren Antworten Ihre individuelle Auswertung mit Einordnung und Empfehlungen{isHolidayPeriod() ? '' : `, ${deliveryPhrase()}`}.</p>
+        {isHolidayPeriod() && <p className="report-req-holiday" role="note">{HOLIDAY_NOTE}</p>}
       </div>
 
       {done && !open ? (
         <div className="report-req-done" role="status">
-          <p><b>Vielen Dank, Ihre Anfrage ist bei atares eingegangen</b> ({formatDate(new Date(done.at))}). {done.checklistSent ? `Unsere Checkliste Exit-Vorbereitung ist an ${done.email} unterwegs, Ihre individuelle Auswertung folgt in der Regel innerhalb von zwei Werktagen.` : `Wir melden uns unter ${done.email} bei Ihnen.`}</p>
+          <p><b>Vielen Dank, Ihre Anfrage ist bei atares eingegangen</b> ({formatDate(new Date(done.at))}). {done.checklistSent ? `Unsere Checkliste Exit-Vorbereitung ist an ${done.email} unterwegs, Ihre individuelle Auswertung folgt ${deliveryPhrase()}.` : `Wir melden uns unter ${done.email} bei Ihnen.`}</p>
           <button type="button" className="link-btn" onClick={() => setOpen(true)}>Erneut anfordern</button>
         </div>
       ) : !open ? (

@@ -1191,3 +1191,4 @@ textarea.input { border-radius: 14px; }
 .report-req-actions { align-items: center; }
 .report-req .report-req-talk { display: inline-flex; align-items: center; gap: 8px; border: 2px solid var(--navy); color: var(--navy); background: rgba(255, 255, 255, 0.6); }
 .report-req .report-req-talk:hover { background: var(--navy); color: var(--white); }
+.report-req-head .report-req-holiday { margin-top: 4px; padding: 10px 14px; border-left: 3px solid var(--lime); background: rgba(190, 252, 0, 0.16); border-radius: 0 8px 8px 0; color: var(--navy); }
