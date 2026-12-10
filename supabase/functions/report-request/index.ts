@@ -23,7 +23,7 @@ function blankContext() {
 }
 
 // src/lib/holiday.ts
-var HOLIDAY = { from: "2026-12-24", to: "2026-12-31", deliveryWeek: "4. Januar 2027" };
+var HOLIDAY = { from: "2026-12-24", to: "2027-01-03", deliveryWeek: "4. Januar 2027" };
 function berlinDay(d) {
   return d.toLocaleDateString("en-CA", { timeZone: "Europe/Berlin" });
 }
@@ -31,7 +31,7 @@ function isHolidayPeriod(now = /* @__PURE__ */ new Date()) {
   const day = berlinDay(now);
   return day >= HOLIDAY.from && day <= HOLIDAY.to;
 }
-var HOLIDAY_NOTE = `Zwischen Weihnachten und Neujahr erhalten Sie Ihre individuelle Auswertung in der Woche ab dem ${HOLIDAY.deliveryWeek}. Denn wir erstellen sie nicht mit k\xFCnstlicher, sondern mit menschlicher Intelligenz: Erfahrene M&A-Berater von atares lesen Ihre Antworten und ordnen sie pers\xF6nlich ein.`;
+var HOLIDAY_NOTE = `\xDCber die Feiertage erhalten Sie Ihre individuelle Auswertung in der Woche ab dem ${HOLIDAY.deliveryWeek}. Denn wir erstellen sie nicht mit k\xFCnstlicher, sondern mit menschlicher Intelligenz: Erfahrene M&A-Berater von atares lesen Ihre Antworten und ordnen sie pers\xF6nlich ein.`;
 
 // src/model/catalogue.ts
 var CATALOGUE_VERSION = "catalogue-2026.12-v3.0";
@@ -1379,7 +1379,7 @@ function teamEmailHtml(form, ctx, answers, r, meta) {
 <div style="max-width:760px;margin:0 auto;background:#fff;padding:28px;border-radius:12px">
 <h1 style="font-size:20px;margin:0 0 4px">Ausf\xFChrlicher Bericht angefordert</h1>
 <p style="margin:0 0 16px;color:#324e5e;font-size:13px">${esc(meta.requestedAt.toLocaleString("de-DE", { timeZone: "Europe/Berlin" }))} \xB7 Assessment ${esc(meta.assessmentId)}</p>
-<p style="margin:0 0 16px;font-size:14px;background:#e6f5f5;border-left:3px solid #00c3bf;padding:10px 12px;border-radius:0 8px 8px 0"><b>Ablauf:</b> ${isHolidayPeriod(meta.requestedAt) ? `Anfrage zwischen den Jahren: Dem Anfragenden wurde die Auslieferung in der Woche ab dem ${HOLIDAY.deliveryWeek} zugesagt.` : `Bericht bis sp\xE4testens ${esc(new Date(meta.requestedAt.getTime() + 48 * 3600 * 1e3).toLocaleString("de-DE", { timeZone: "Europe/Berlin", weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }))} Uhr erstellen (48 Stunden).`} Vor dem Versand gibt ein Partner den Bericht nach der Qualit\xE4tskontrolle frei.</p>
+<p style="margin:0 0 16px;font-size:14px;background:#e6f5f5;border-left:3px solid #00c3bf;padding:10px 12px;border-radius:0 8px 8px 0"><b>Ablauf:</b> ${isHolidayPeriod(meta.requestedAt) ? `Anfrage \xFCber die Feiertage: Dem Anfragenden wurde die Auslieferung in der Woche ab dem ${HOLIDAY.deliveryWeek} zugesagt.` : `Bericht bis sp\xE4testens ${esc(new Date(meta.requestedAt.getTime() + 48 * 3600 * 1e3).toLocaleString("de-DE", { timeZone: "Europe/Berlin", weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }))} Uhr erstellen (48 Stunden).`} Vor dem Versand gibt ein Partner den Bericht nach der Qualit\xE4tskontrolle frei.</p>
 ${h("Kontakt")}<table style="font-size:14px">${row("Name", form.name)}${row("E-Mail", form.email)}${form.company ? row("Unternehmen", form.company) : ""}${form.phone ? row("Telefon", form.phone) : ""}${row("TechSpheres", form.techspheres ? "Ja, m\xF6chte sich f\xFCr TechSpheres registrieren" : "Nein")}</table>
 ${form.note ? `<p style="font-size:14px;background:#f2f3f4;padding:10px 12px;border-radius:8px;white-space:pre-wrap">${esc(form.note)}</p>` : ""}
 ${h("Ausgangslage")}<table style="font-size:14px">${contextRows(ctx, r).map(([k, v]) => row(k, v)).join("")}</table>
