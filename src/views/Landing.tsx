@@ -3,7 +3,7 @@ import { navigate } from '../App';
 import { Brand } from '../components/ui';
 import { contextComplete } from '../lib/journey';
 import { imprintUrl, privacyUrl } from '../lib/links';
-import { markLandingEntry } from '../lib/remote';
+import { markLandingEntry, trackPageView } from '../lib/remote';
 import { hasProgress, useAssessment } from '../lib/store';
 
 /*
@@ -33,6 +33,7 @@ export default function Landing() {
 
   useEffect(() => {
     document.title = 'ExitIQ von atares M&A';
+    trackPageView('LANDING');
   }, []);
 
   const resume = () => navigate('/assessment');

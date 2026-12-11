@@ -482,3 +482,15 @@ export async function requestChecklistMail(assessmentId: string, email: string):
     return { ok: false, message: 'Die E-Mail konnte gerade nicht versendet werden. Bitte versuchen Sie es später erneut.' };
   }
 }
+
+/** Anonymous start-page count for the daily report: no login, nothing stored on the device. */
+let pageViewSent = false;
+export function trackPageView(page: 'LANDING'): void {
+  if (pageViewSent || !remoteAvailable()) return;
+  pageViewSent = true;
+  const w = typeof window !== 'undefined' ? window.innerWidth : 1200;
+  const device = w < 640 ? 'mobile' : w < 1024 ? 'tablet' : 'desktop';
+  const search = typeof location !== 'undefined' ? location.search : null;
+  const utm = search ? new URLSearchParams(search).get('utm_source') : null;
+  void supabase.rpc('log_page_view', { p_page: page, p_device: device, p_channel: utm, p_internal: isInternal(search) }).then(() => undefined, () => undefined);
+}

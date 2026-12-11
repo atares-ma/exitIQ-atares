@@ -1,0 +1,8 @@
+-- Applied to project lisurbwzxrvqnvhjmdrn on 11.12.2026 (via MCP).
+-- 1. Start-page views: event 'page_view', written by public.log_page_view() (anon, no login, no device storage).
+-- 2. Daily analytics email: Edge Function daily-analytics, figures from public.analytics_report(from, to),
+--    recipients and token in private.report_settings, sent by pg_cron job 'exitiq-daily-analytics' at 06:31 UTC
+--    (07:31 Berlin in winter, 08:31 in summer).
+-- Change recipients:  update private.report_settings set recipients = array['a@atares.team','b@atares.team'];
+-- Pause the email:    select cron.unschedule('exitiq-daily-analytics');
+-- Full SQL: see the migration 'daily_analytics_report' in the Supabase dashboard (Database → Migrations).
