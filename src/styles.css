@@ -1195,3 +1195,4 @@ textarea.input { border-radius: 14px; }
 .brand a { text-decoration: none; }
 .brand .brand-logo { display: inline-flex; border-radius: 4px; transition: opacity 0.15s; }
 .brand .brand-logo:hover { opacity: 0.8; }
+.deep-remaining { align-self: flex-start; margin: 2px 0 0; padding: 4px 12px; border-radius: 999px; background: rgba(190, 252, 0, 0.28); color: var(--navy); font-size: 13px; font-weight: 600; }

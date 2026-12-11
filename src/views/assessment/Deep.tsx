@@ -84,8 +84,16 @@ export function Deep() {
     <>
       <TrackQuestion id={q.id} />
       <div className="deep-top">
-        <span className="kicker">Kapitel {chapter + 1} · {CHAPTERS[chapter].title}</span>
+        <span className="kicker">Kapitel {chapter + 1} von {CHAPTERS.length} · {CHAPTERS[chapter].title}</span>
         <ProgressCounter label={`Frage ${questionPosition(s.ctx, qi)}`} />
+        {/* Viktoria, 11.12.2026: from chapter 5 on, show how close the result is (late drop-offs). */}
+        {chapter >= INTERIM_AFTER_CHAPTER + 1 && !s.openRun && !s.returnTo && (
+          <p className="deep-remaining" aria-live="polite">
+            {list.length - qi <= 1
+              ? 'Letzte Frage – danach sehen Sie Ihr Ergebnis.'
+              : `Noch ${list.length - qi} Fragen bis zu Ihrem Ergebnis`}
+          </p>
+        )}
       </div>
       <Notice />
 
