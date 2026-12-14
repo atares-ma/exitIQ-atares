@@ -94,7 +94,16 @@ var section = (title, body) => `<tr><td style="padding:22px 28px 0"><h2 style="m
 var STOP_ORDER = ["Schritt 1: Kontext", "Schritt 2: Einrichtung", "In Kapitel 1", ...[1, 2, 3, 4, 5, 6, 7].map((k) => `Nach Kapitel ${k} von 8`)];
 var STOP_EN = { "Schritt 1: Kontext": "Step 1: Context", "Schritt 2: Einrichtung": "Step 2: Setup", "In Kapitel 1": "During chapter 1" };
 var stopLabel = (s) => STOP_EN[s] ?? s.replace(/^Nach Kapitel (\d) von 8$/, "After chapter $1 of 8");
-function renderEmail(r, total, from, to, label) {
+function weekTable(days) {
+  const sum = (f) => days.reduce((a, d) => a + f(d.r), 0);
+  const th = (t, left = false) => `<th style="padding:6px 8px;font-size:12px;font-weight:600;color:${GREY};text-align:${left ? "left" : "right"};border-bottom:2px solid ${NAVY}">${t}</th>`;
+  const td = (v, left = false, bold = false) => `<td style="padding:6px 8px;font-size:13px;color:${NAVY};text-align:${left ? "left" : "right"};border-bottom:1px solid ${LINE}${bold ? ";font-weight:700" : ""}">${v}</td>`;
+  const rows = days.map((d) => `<tr>${td(esc(d.day.toLocaleDateString("de-DE", { timeZone: "Europe/Berlin", weekday: "short", day: "2-digit", month: "2-digit" })), true)}${td(d.r.page_views)}${td(d.r.starts)}${td(d.r.results)}${td(d.r.report_requests)}</tr>`).join("");
+  const total = `<tr style="background:${BG}">${td("Total", true, true)}${td(sum((r) => r.page_views), false, true)}${td(sum((r) => r.starts), false, true)}${td(sum((r) => r.results), false, true)}${td(sum((r) => r.report_requests), false, true)}</tr>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" width="100%"><tr>${th("Day", true)}${th("Visits")}${th("Starts")}${th("Completed")}${th("Requests")}</tr>${rows}${total}</table>
+<p style="margin:8px 0 0;font-size:12px;color:${GREY}">Each daily email covers one day (00:00\u201324:00 Berlin time). Visits = external visits to the start page, counted since 11.12.2026, 13:20. Vercel Analytics counts every page and also team tests, so its figures are higher.</p>`;
+}
+function renderEmail(r, total, from, to, label, week = []) {
   const stops = STOP_ORDER.filter((s) => r.stops[s]).map((s) => bar(stopLabel(s), r.stops[s], r.starts)).join("");
   const insights = [];
   if (r.page_views > 0) insights.push(`${pct(r.starts, r.page_views)} of start-page visits began the questionnaire.`);
@@ -117,6 +126,7 @@ ${tile("Questionnaire starts", r.starts, r.page_views ? `${pct(r.starts, r.page_
 ${tile("Completed", r.results, `${pct(r.results, r.starts)} of starts`)}
 ${tile("Report requests", r.report_requests, `since launch: ${total.report_requests}`, true)}
 </tr></table></td></tr>
+${week.length ? section("Last 7 days", weekTable(week)) : ""}
 ${section("At a glance", `<ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.6;color:${NAVY}">${insights.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`)}
 ${section("Funnel", `<table role="presentation" cellpadding="0" cellspacing="0" width="100%">
 ${bar("Questionnaire started", r.starts, r.starts)}
@@ -156,13 +166,21 @@ Deno.serve(async (req) => {
       rpc("analytics_report", { p_from: from.toISOString(), p_to: to.toISOString() }),
       rpc("analytics_report", { p_from: LAUNCH, p_to: to.toISOString() })
     ]);
-    const recipients = await rpc("daily_report_recipients", {});
+    const week = [];
+    for (let k = 6; k >= 0; k--) {
+      const dayStart = berlinMidnight(berlinDay(new Date(to.getTime() - (k * 24 + 12) * 3600 * 1e3)));
+      if (dayStart.getTime() < new Date(LAUNCH).getTime()) continue;
+      const dayEnd = berlinMidnight(berlinDay(new Date(dayStart.getTime() + 36 * 3600 * 1e3)));
+      week.push({ day: dayStart, r: await rpc("analytics_report", { p_from: dayStart.toISOString(), p_to: (dayEnd < to ? dayEnd : to).toISOString() }) });
+    }
+    const all = await rpc("daily_report_recipients", {});
+    const recipients = body.preview ? all.slice(0, 1) : all;
     const from_ = env2("REPORT_FROM", env2("SMTP_USER") ? `atares ExitIQ <${env2("SMTP_USER")}>` : "ExitIQ <onboarding@resend.dev>");
     const out = await sendMail({
       from: from_,
       to: recipients,
       subject: `ExitIQ ${label}: ${r.page_views} visits \xB7 ${r.starts} starts \xB7 ${r.results} completed \xB7 ${r.report_requests} requests`,
-      html: renderEmail(r, total, from, to, label),
+      html: renderEmail(r, total, from, to, label, week),
       text: `ExitIQ ${label}
 Visits: ${r.page_views}
 Starts: ${r.starts}
